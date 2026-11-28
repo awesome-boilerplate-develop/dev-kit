@@ -36,7 +36,7 @@ Then one read-back of everything, and the files are written.
 
 ## Probe first, no questions, graph first
 
-When step 4 built the indexes (`graph.codegraph` / `graph.crg` true), find the structure with the graph before reading files (rule G1, `${CLAUDE_PLUGIN_ROOT}/rules/graph-playbook.md`); grep and file reads are for what the graph cannot answer. Run once, in this order:
+When step 4 built the indexes (`graph.codegraph` / `graph.crg` true), find the structure with the graph before reading files (rule G1, `${CLAUDE_PLUGIN_ROOT}/rules/graph-playbook.md`); grep and file reads are for what the graph cannot answer. A small repo, a quick setup or a headless run is not a reason to skip the graph commands. Run once, in this order:
 
 1. Freshness: `codegraph sync` and `code-review-graph update -q`.
 2. **Areas of the code:** `code-review-graph architecture --detail-level minimal`: the communities (name, size) and warnings are the starting list for the architecture group.
@@ -129,7 +129,7 @@ Neither is a question of its own: draft them, show them, and let the user change
 After stage 3, read everything back as its own question; write only after the user confirms.
 
 - It is its own message and shows what will be written, grouped by stage: every drafted repo rule and check in full (ID, trigger, what it asks, severity, file), the kit files kept and the items switched off, the user's own items, then the Do-not-flag lines with the file each goes to. Never "as above" without the list.
-- Nothing else is asked in it (not `CONSTRAINTS.md`).
+- Its choices: `A` write as shown (Recommended), `B` change something (the user says what), `C` stop without writing, Other. Nothing else is asked in it (not `CONSTRAINTS.md`).
 - On a change, confirm an item the user adds as in "Items the user adds", then send the read-back again with the change.
 - Wait for the answer and write only after a yes. Never decide an answer for the user: no reply is not a "no".
 
