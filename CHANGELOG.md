@@ -1,6 +1,6 @@
 # dev-kit changelog
 
-## Unreleased
+## 1.10.0 (2026-11-29)
 `dk:init` rearranged around what it is for: scan the repo, propose standards, let the user add their own.
 - **Standards in three stages instead of two passes:** found in the code (architecture, in-house libraries, review-only checks on a change), suggested from the kit (one group per kit file), then one loop for the user's own conventions and checks. Severity and the Do-not-flag list are drafted by the agent and shown with the items, no longer asked as two groups; one read-back instead of two.
 - **`dk:init standards [found|kit|own]`** reruns one stage (replaces `[rules|review]`).
