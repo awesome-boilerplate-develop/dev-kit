@@ -101,7 +101,7 @@ lab では SWE の Django タスク 17 件（Haiku）を測定しました。イ
 Use skill dk:init for this repo.
 ```
 
-エージェントはまずリポジトリを調べ、そのあと質問を 1 つずつ順番に行います: コマンドとベースブランチ、グラフのインデックス、クイック設定か詳細設定か（クイックは Recommended 行を採用し、最後に 1 回だけ尋ねる。Recommended の項目にチェック済みのチェックリストで、追加や削除ができる）、baseline（red の場合のみ）、2 つのパスに分けた standards（コードを書くための rule、続いてレビューのチェックリスト。それぞれがグループの一覧と、あなた自身の規約のためのループです）、そして任意の `CONSTRAINTS.md` です。各質問には根拠と Recommended の行が示されます。「default」「skip」またはあなたの答えを返してください。`.dev-kit/`（git に無視され、コミットするものはありません）を作成します。あとで 1 つの部分だけやり直すには: `dk:init index`、`dk:init baseline`、`dk:init standards [rules|review]`。
+エージェントはまずリポジトリを調べ、そのあと質問を 1 つずつ順番に行います: コマンドとベースブランチ、グラフのインデックス、baseline（red の場合のみ）、クイック設定か詳細設定か（クイックは Recommended 行を採用し、最後に 1 回だけ尋ねる。Recommended の項目にチェック済みのチェックリストで、追加や削除ができる）、3 つの段階に分けた standards（スキャンがあなたのコードから見つけたもの、kit が提案するもの、続いてあなた自身の規約とチェックのためのループ。最後に 1 回の読み返しがあります）、そして任意の `CONSTRAINTS.md` です。各質問には根拠と Recommended の行が示されます。「default」「skip」またはあなたの答えを返してください。`.dev-kit/`（git に無視され、コミットするものはありません）を作成します。あとで 1 つの部分だけやり直すには: `dk:init index`、`dk:init baseline`、`dk:init standards [found|kit|own]`。
 
 **各 CLI での `dk:init` の始め方**（dev-kit 1.4.x、2026-10-15 に 1 つの非公開リポジトリで実行。必要なら最初のメッセージに「ベトナム語で質問と回答」などの言語指定を加える）:
 

@@ -21,7 +21,7 @@
 
 ## 3.1 `dk:init`
 
-**使う場面:** マシンまたはリポジトリで初めて dev-kit を使うとき。セットアップを再確認するとき。または 1 つの部分だけやり直すとき: `dk:init index`（例えば新しい worktree で）、`dk:init baseline`、`dk:init standards [rules|review]`。
+**使う場面:** マシンまたはリポジトリで初めて dev-kit を使うとき。セットアップを再確認するとき。または 1 つの部分だけやり直すとき: `dk:init index`（例えば新しい worktree で）、`dk:init baseline`、`dk:init standards [found|kit|own]`。
 
 **原則:**
 - **まず調査し、そのあと質問を 1 つずつ、決まった順番で行う。** 各質問には、エージェントが見つけたものと、文字付きの選択肢が示される: `A` は推奨の答えで「(Recommended)」と付けて内容を書き切り、`B`〜`D` は実際の代替案、最後の行は常に自分で答えを入力する「Other」（CLI に選択ツールがあればそれを使う。例: Antigravity の `ask_question`、Copilot の `ask_user`、omp の `ask`。Antigravity は自由入力用の「Write-in...」行を自分で追加する）。あなたの答えを待ってから次へ進む。「default」と「skip」は常に使える。コードがすでに答えているものは決して尋ねない。
@@ -32,35 +32,28 @@
 
 **ステップと質問（順番どおり）:**
 1. **グラフツール:** `scripts/install-graph-tools.sh --check` で確認する。*質問は、足りないものがあるときだけ:* インストールするか。断られた場合は「G1 off」で続行する。`codegraph install` と `code-review-graph install` は決して実行しない（MCP、hook、指示ファイルを登録するため）。
-2. **個人設定:** 現時点ではなし。dev-kit はリポジトリごとに設定する。
-3. **調査のみ、質問なし:** コマンド、ベースブランチ、スタック、linter がすでに強制しているもの、すでに `.dev-kit/` の下で追跡されているファイル、プロジェクト自身の `GLOSSARY.md`、`docs/adr/`、`CONSTRAINTS.md`。
-4. *質問:* **コマンドとベースブランチ**（確認または修正）。ベースブランチは `origin/HEAD` だけでなく、最近の PR がマージされているブランチと照らし合わせる。両者が違う場合は、コミット日とコミット数の差を添えて選択肢として尋ねる。そのあと `*` を含む `.gitignore` を置いた `.dev-kit/` を作成し、`config.yml` を書く。
-5. *質問:* **グラフのインデックス**（既定は yes。想定サイズはインデックス対象 1 ファイルあたり約 0.16 MB と 0.6 MB。約 850 ファイルで 136 MB と 529 MB を実測）。インデックスのフォルダが `git status` にまだ表示される場合（codegraph は自身の `.gitignore` を表示されたままにする）は、リポジトリの exclude ファイル（`git rev-parse --git-path info/exclude`。すべての worktree で共有）に追加する。`.dev-kit/` は決して追加しない。 そのあと *質問:* **standards をクイック設定にするか詳細設定にするか**: クイック（Recommended）はエージェントが各 Recommended 行を自分で採用し、書き込む内容すべてを 1 回読み返して 1 回だけ尋ねる。読み返しはチェックリスト形式で、Recommended の項目にはチェックが入り（☑）、それ以外は空（☐）。`+ID`/`-ID`（ID が他のファイルと重なる場合は `file#ID`）で変えるか、kit ファイルごとの複数選択フォームで変える（チェックした項目は状態が切り替わる）。詳細はグループごとに尋ね、自分の規約のループと `CONSTRAINTS.md` の質問も含む。baseline が red のときはどちらでも尋ねる。仕様: [`skills/init/references/quick-setup.md`](../../skills/init/references/quick-setup.md)。実行記録（英語）: [1.6.0](../en/06-evidence.md#quick-setup-and-not-offered-items-on-omp-dev-kit-160)、[1.7.0](../en/06-evidence.md#pre-ticked-checklist-and-tick-forms-on-omp-dev-kit-170)。
-6. **Baseline:** テストとビルドを一度実行し、出力を `.dev-kit/baseline-test.log` と `.dev-kit/baseline-build.log` に保存する（テストを二度実行しないため）。*質問は red のときだけ:* **停止**（先に直す）か、**既知の baseline として受け入れる**か。受け入れた場合は `.dev-kit/baseline.md` に書かれ、以後は、そのリストの**外**のテストが失敗したときだけ実行が失敗となる（rule B1）。テストが**実行できなかった**場合（パッケージの復元、認証、不足しているサービスなど）は、その旨を伝え、停止するか、`config.yml` で baseline を `not-measured` にしたまま続行するかを尋ねる。環境が整ったら `dk:init baseline` を再実行する。
-7. **2 つのパスに分けた standards**（下記）。
-8. *質問:* **`CONSTRAINTS.md`**（任意、既定は no）→ `.dev-kit/CONSTRAINTS.md`。プロジェクトに独自のものがある場合はスキップする。質問では、このファイルがあなたのリポジトリに何を加えるかを説明する（下記）。
-9. **レポート** `.dev-kit/init-report.md`。そして `git status` が変わっていないことの確認。
+2. **調査のみ、質問なし:** コマンド、ベースブランチ、スタック、linter がすでに強制しているもの、すでに `.dev-kit/` の下で追跡されているファイル、プロジェクト自身の `GLOSSARY.md`、`docs/adr/`、`CONSTRAINTS.md`。
+3. *質問:* **コマンドとベースブランチ**（確認または修正）。ベースブランチは `origin/HEAD` だけでなく、最近の PR がマージされているブランチと照らし合わせる。両者が違う場合は、コミット日とコミット数の差を添えて選択肢として尋ねる。そのあと `*` を含む `.gitignore` を置いた `.dev-kit/` を作成し、`config.yml` を書く。
+4. *質問:* **グラフのインデックス**（既定は yes。想定サイズはインデックス対象 1 ファイルあたり約 0.16 MB と 0.6 MB。約 850 ファイルで 136 MB と 529 MB を実測）。インデックスのフォルダが `git status` にまだ表示される場合（codegraph は自身の `.gitignore` を表示されたままにする）は、リポジトリの exclude ファイル（`git rev-parse --git-path info/exclude`。すべての worktree で共有）に追加する。`.dev-kit/` は決して追加しない。
+5. **Baseline:** テストとビルドを一度実行し、出力を `.dev-kit/baseline-test.log` と `.dev-kit/baseline-build.log` に保存する（テストを二度実行しないため）。*質問は red のときだけ:* **停止**（先に直す）か、**既知の baseline として受け入れる**か。受け入れた場合は `.dev-kit/baseline.md` に書かれ、以後は、そのリストの**外**のテストが失敗したときだけ実行が失敗となる（rule B1）。テストが**実行できなかった**場合（パッケージの復元、認証、不足しているサービスなど）は、その旨を伝え、停止するか、`config.yml` で baseline を `not-measured` にしたまま続行するかを尋ねる。環境が整ったら `dk:init baseline` を再実行する。
+6. **3 つの段階に分けた standards**（下記）。最初に *質問:* **クイック設定にするか詳細設定にするか**: クイック（Recommended）はエージェントが各 Recommended 行を自分で採用し、書き込む内容すべてを 1 回読み返して 1 回だけ尋ねる。読み返しはチェックリスト形式で、Recommended の項目にはチェックが入り（☑）、それ以外は空（☐）。`+ID`/`-ID`（ID が他のファイルと重なる場合は `file#ID`）で変えるか、kit ファイルごとの複数選択フォームで変える（チェックした項目は状態が切り替わる）。詳細はグループごとに尋ね、自分の規約のループと `CONSTRAINTS.md` の質問も含む。baseline が red のときはどちらでも尋ねる。仕様: [`skills/init/references/quick-setup.md`](../../skills/init/references/quick-setup.md)。実行記録（英語）: [1.6.0](../en/06-evidence.md#quick-setup-and-not-offered-items-on-omp-dev-kit-160)、[1.7.0](../en/06-evidence.md#pre-ticked-checklist-and-tick-forms-on-omp-dev-kit-170)。
+7. *質問:* **`CONSTRAINTS.md`**（任意、既定は no）→ `.dev-kit/CONSTRAINTS.md`。プロジェクトに独自のものがある場合はスキップする。質問では、このファイルがあなたのリポジトリに何を加えるかを説明する（下記）。
+8. **レポート** `.dev-kit/init-report.md`。そして `git status` が変わっていないことの確認。
 
-**2 つのパスに分けた standards**（設計: [09](../en/09-init-and-standards.md)、英語、セクション 9.6）。rule を書くのは、エージェントが知り得ないこと、または誤りやすいことが確認されたことだけで、命名やスタイルは対象外。
+**3 つの段階に分けた standards**（設計: [09](../en/09-init-and-standards.md)、英語、セクション 9.6）: スキャンがあなたのコードから見つけたもの、kit が提案するもの、そしてあなたが追加するもの。rule を書くのは、エージェントが知り得ないこと、または誤りやすいことが確認されたことだけで、命名やスタイルは対象外。
 - **まず調査:** linter とコンパイラがカバーしている範囲、構造（レイヤー、データへのアクセス方法、モジュール、公開されているコントラクト、設定、権限キー。グラフで見つける）、社内ライブラリ（社内パッケージ、フレームワークのコントロールに対して何ファイルが使っているか、最近のファイルが何を使っているか、そのコンポーネント一覧）。
 - **ブレインストームのように、質問ごとに 1 グループ:** そのグループの一覧を詳しく示し（各項目について、何を求めるか、なぜか、このリポジトリのどこに当てはまるか。数は agent が実行したコマンドから得たもの。各項目がこのスタックに当てはまるかも示す。kit ファイルは、プラットフォームにかかわらず `applies_to` で提示されるため。kit ファイルには `validated` か `experimental` を付ける）、通常の返信として書き（推論の中だけにはしない）、選択肢では、残す項目も外す項目も、それが何かを数語で示してフォームだけで選べるようにし、そのあとに各部分に理由を 1 つ付けた **Recommended** の行を示す。「default」は Recommended を表示どおりに受け入れ、「skip」は何も採用せず、または項目ごとに答える。残したものはすべてこのリポジトリに属する。プロジェクトかチームかは尋ねない（現時点では 1 リポジトリずつ）。使用状況の根拠のない「X は Y を置き換える」という主張は、選択肢として尋ねられる。
-- **パス 1、コードを書くための rule**（`## Design`/`## Implement`。story-runner、bug-fixer、code-refactor が使う）:
+- **段階 1、コードから見つけたもの:**
   1. **Architecture:** 調査が標準の一覧になる（原則 0 により kit に architecture のファイルはない）。近くのコードがすでに示していることは勧めない。
-  2. リポジトリに合う Implement の項目を持つ kit ファイルごとに 1 グループ: `coding/review-basics`、`testing/basics`、`security/basics`、`ui/forms-and-actions`。
-  3. 社内ライブラリごとに 1 グループ（古いバージョンをまだ許可するか、どのフレームワークのコントロールを引き続き許可するか）。
-  4. **あなた自身の規約（ループ）:** 調査から得たその他の提案と自由入力、そのあと、あなたが no と答えるまで、答えるたびに質問する。質問は文脈から組み立て、「ほかに何かありますか?」だけの質問にはしない: 直前に追加したもの、残した rule がカバーする範囲、まだどの rule も触れていない領域を最大 3 つ（根拠つき。例: 日付の扱いと、そのライブラリとファイル数）、そしてそれらの領域を名指しする質問 1 つ。
-
-  そのあと、パス 1 の rule を読み返してあなたの確認を取り、書き込む。
-- **パス 2、レビューのチェックリスト**（`## Review`/`## Do not flag`/`## Severity`。pre-pr-check が使う）: パス 1 で残した rule は再び尋ねず、それぞれが自身の severity で確認される。`review/finding-quality` は常にオン。
-  1. 残した rule の **severity**（kit の項目は自身のものを保つ。リポジトリの rule には agent が 1 つずつ提案する）。
-  2. **レビュー専用のチェック**（「diff が X に触れるときは Y を確認する」）。パス 1 の rule の言い換えにはしない。
-  3. **Do not flag:** linter、コンパイラ、CI が強制していること、kit の行、リポジトリのノイズ。
-  4. **あなた自身のチェック（ループ）**。パス 1 と同じ。
-
-  そのあと、チェックリストを読み返し、各項目が確認する対象のトピックのファイルに書き込む。書き込み後、`scripts/check_standards.py` がファイルを確認する（frontmatter と `id` がパスと一致するか、`applies_to` の glob が追跡中のファイルに一致するか、セクション名、ID: トピックの文字と数字（`A` architecture、`C` coding、`U` ui、`O` ops…。レビュー専用のチェックは `V`）、重複なし、Review 行が挙げる ID がすべて定義済みか）。エージェントは OK が出るまで修正する。
+  2. 社内ライブラリごとに 1 グループ（古いバージョンをまだ許可するか、どのフレームワークのコントロールを引き続き許可するか）。
+  3. **変更時のチェック**（「diff が X に触れるときは Y を確認する」: 別のファイルと一致させるべきバージョン固定、手で編集してはいけない生成ファイル、ロールバックが必要なマイグレーション）。rule の言い換えにはしない。
+- **段階 2、kit からの提案:** リポジトリに合う Implement の項目を持つ kit ファイルごとに 1 グループ: `coding/review-basics`、`testing/basics`、`security/basics`、`ui/forms-and-actions`。
+- **段階 3、あなた自身のもの（ループ）:** 調査から得たその他の提案と自由入力。コードを書くときの規約と、レビュアーが確認すべきこと・触れなくてよいことの両方が対象。そのあと、あなたが no と答えるまで、答えるたびに質問する。質問は文脈から組み立て、「ほかに何かありますか?」だけの質問にはしない: 直前に追加したもの、残した rule がカバーする範囲、まだどの rule も触れていない領域を最大 3 つ（根拠つき。例: 日付の扱いと、そのライブラリとファイル数）、そしてそれらの領域を名指しする質問 1 つ。
+- **severity と Do not flag は別の質問にしない:** 各項目は severity つきで示される（kit の項目は自身のものを保つ。リポジトリの rule には agent が 1 つずつ提案し、あなたが変更できる）。Do-not-flag の一覧は、linter、コンパイラ、CI が強制していること、kit の行、リポジトリのノイズから agent が起草する。残した rule はコードを書くときに使われ（story-runner、bug-fixer、code-refactor）、レビューでは自身の severity で確認される（pre-pr-check）ので、同じことを二度尋ねない。`review/finding-quality` は常にオン。
+- **読み返しは 1 回、そのあとファイルを書く:** すべてを段階ごとにまとめて読み返してあなたの確認を取り、各項目が対象とするトピックのファイルに書き込む。書き込み後、`scripts/check_standards.py` がファイルを確認する（frontmatter と `id` がパスと一致するか、`applies_to` の glob が追跡中のファイルに一致するか、セクション名、ID: トピックの文字と数字（`A` architecture、`C` coding、`U` ui、`O` ops…。レビュー専用のチェックは `V`）、重複なし、Review 行が挙げる ID がすべて定義済みか）。エージェントは OK が出るまで修正する。
 - **あなたが自分の言葉で追加したものは、まず確認する:** agent は書き込む形のまま起草し（トリガー、適用範囲、新しいコードだけか既存コードも含むか、例外、深刻度）、コードと照らし合わせ（従っている箇所と従っていない箇所の数、衝突、ツールや残した rule がすでにカバーしているか、レビュアーが確認できるか）、「この意味で合っていますか?」と尋ねる: 草稿どおり、より狭く、より広く、またはあなたの修正。
 - **提示しない項目:** コマンドでトリガーがないと分かった kit 項目（サーバーの handler がないときのサーバー側チェック、HTML、URL、WebView、shell、query の注入箇所がないときのインジェクションチェック、テストランナーがないときの testing 項目）は尋ねない。コマンドと件数を添えて 1 行で示し、Other で戻せる。トリガーの判断にコードを読む必要がある項目（secret、個人データ、エラー文）は常に尋ねる。
-- 質問数の上限はない: ループはあなたが no と答えると終わる。headless の実行では各 Recommended の行をそのまま採用し、ループを終える。1 つのパスだけやり直すには `dk:init standards rules` または `dk:init standards review`。
+- 質問数の上限はない: ループはあなたが no と答えると終わる。headless の実行では各 Recommended の行をそのまま採用し、ループを終える。1 つの段階だけやり直すには `dk:init standards found`、`dk:init standards kit` または `dk:init standards own`。
 
 **Kit の standards**（新しいバグで測定するまですべて `experimental`）: `review/finding-quality`（常にオン）、`coding/review-basics`、`security/basics`（OWASP Top 10:2025、ASVS 5.0）、`testing/basics`、`ui/forms-and-actions`（WCAG 2.2）。
 
