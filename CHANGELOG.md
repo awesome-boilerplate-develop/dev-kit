@@ -1,5 +1,22 @@
 # dev-kit changelog
 
+## Unreleased
+`dk:init` rearranged around what it is for: scan the repo, propose standards, let the user add their own.
+- **Standards in three stages instead of two passes:** found in the code (architecture, in-house libraries, review-only checks on a change), suggested from the kit (one group per kit file), then one loop for the user's own conventions and checks. Severity and the Do-not-flag list are drafted by the agent and shown with the items, no longer asked as two groups; one read-back instead of two.
+- **`dk:init standards [found|kit|own]`** reruns one stage (replaces `[rules|review]`).
+- **8 steps:** the empty "personal settings" step is gone, so probe is step 2, commands 3, indexes 4, baseline 5, standards 6, `CONSTRAINTS.md` 7, report 8. The quick-or-detailed question opens step 6 (it was asked after the indexes, before the baseline).
+- **`SKILL.md` laid out like the controllers:** one sentence on what init produces, a table of the steps (what each asks and writes), one `### <n>. <title>` heading per step with bullets, and "How to ask" as the four parts of a question with one worked example. The "Related files" list is gone (each step names its files); the choice tools are named in the harness files (`harness/omp.md` and `harness/copilot.md` gained their line).
+- **Quick setup, two gaps closed:** choice `C` (switch to detailed) says what follows (the groups from the drafts, the stage 3 loop, the read-back, then step 7); a Do-not-flag line, which has no ID, is removed by naming it, and the tick forms gained one form for those lines.
+- **A review-only check is one `## Review` line** that starts with its ID (`- V1 When the diff touches X, check Y → major`), now said in `writing-standards.md`.
+- **Docs:** `03-skills` and `05-setup-and-usage` updated in English, Vietnamese, Japanese and Chinese (machine-translated, not read by a native speaker).
+- **Checked** on the lab sample app, one run each, agent-checked, answers given by a driver:
+  - Claude Code 2.1.332, Haiku 5.5, headless (one turn, ~2 minutes): defaults taken, two repo standards files and two kit files written.
+  - Claude Code 2.1.332, Haiku 5.5, detailed, one answer per turn (13 turns): stage 1 skipped architecture and in-house libraries in one line and asked the checks on a change with their severities; stage 2 asked `coding`, `testing` and `security` with their not-offered lines; stage 3 confirmed an item added in the user's words (as drafted, narrower, wider); one read-back grouped by stage; then the `CONSTRAINTS.md` question on its own.
+  - OpenCode 1.18.35, a free model, quick (5 turns): one ticked read-back grouped by stage, written after `A`.
+  - omp 19.2.1, quick (7 turns; started on Haiku 5.5, the session also called other models).
+  - In all four, `check_standards.py` printed OK at the end and `git status` was unchanged.
+  - **Deviations, fixed here and not rerun:** the first question was numbered "Question 3", copied from the example (the example is now "Question 1"); on Haiku the loop ended after the user's item was confirmed (stage 3 now says to ask the loop question again); on omp the review-only check was first written in a form the checker rejected, and the agent asked one more question after the approved checklist (the `V` line shape above). Left: on Haiku the headless standards probe used grep, not the graph, in a 12-file repo.
+
 ## 1.9.6 (2026-11-26)
 Parts from mattpocock/skills moved from v1.3.1 to v1.3.2 (`UPSTREAM.md`); `domain-modeling` and `pr` did not change upstream.
 - **`grilling`** words each question so "yes" accepts the recommended answer, and starts a fact-finding sub-agent with a fresh context window.
