@@ -46,3 +46,4 @@ jobs:
           python scripts/test_check_parts.py
           python scripts/test_check_standards.py
           python scripts/test_check_i18n.py
+          python scripts/test_history_scan.py
