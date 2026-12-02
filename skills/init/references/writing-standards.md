@@ -15,6 +15,7 @@ Turn kept items and free-text answers into items in `${CLAUDE_PLUGIN_ROOT}/templ
 ## Where items go
 
 - Rules under `## Design` or `## Implement` of the topic file the rule is about, each with its `## Review` line at the severity shown in the read-back; review-only checks, Do-not-flag lines and severity anchors under `## Review`, `## Do not flag` and `## Severity` of the topic file of what they check: environment, pipeline, deployment and dependency files go to `ops/`, translation files to `ui/`, exposed module contracts to `architecture/`.
+- A model to copy and an old-or-new rule go to the topic file of the code they are about (`architecture/` when the rule is about where code goes).
 - Create that topic's file if needed; never put a check into a file only because it is open.
 - Repo items → `.dev-kit/standards/<topic>/<name>.md`, with `id: <topic>/<name>` matching the path, `status: experimental` as in the template (a repo rule is not measured yet), and the file `id` and item IDs exactly as shown in the read-back.
 - Kit files kept → `standards.kit`; switched-off kit items → `standards.disable`.

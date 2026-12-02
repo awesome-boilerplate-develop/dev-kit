@@ -11,7 +11,7 @@ Probe and draft every group of stages 1 and 2 exactly as in `standards-interview
 Then send **one read-back** as its own reply, written as a **checklist with the Recommended items already ticked**:
 - one line per item, `☑` for an item that will be written or kept and `☐` for one that will not (switched off, not offered, or drafted but not recommended), each with its ID, a few words on what it is and the reason in a few words.
 - Not-offered items get their own `☐` lines too, with the command and count as the reason, so that every ID the user may tick is on the list.
-- Group it by stage: found in the code (the drafted repo rules, then the checks on a change, each with trigger, severity and file), suggested from the kit (by kit file), then the Do-not-flag lines, each with the file it goes to, so that no file is chosen after the approval; end with "`CONSTRAINTS.md`: not created (a detailed run asks for it)".
+- Group it by stage: found in the code (the drafted repo rules, then the review-only checks, each with trigger, severity and file), suggested from the kit (by kit file), then the Do-not-flag lines, each with the file it goes to, so that no file is chosen after the approval; end with "`CONSTRAINTS.md`: not created (a detailed run asks for it)".
 
 ## The question
 

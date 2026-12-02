@@ -25,7 +25,7 @@ Standards are chosen in three stages, in this order. Each item is shown once, in
 
 | Stage | Where the items come from | Groups, one question each |
 |---|---|---|
-| 1. Found in the code | the probe | architecture, each in-house library, checks on a change |
+| 1. Found in the code | the probe | architecture, each in-house library, old and new ways, models to copy, changes that go together |
 | 2. Suggested from the kit | kit files whose `applies_to` matches the repo | one per kit file |
 | 3. Your own | the user | one loop |
 
@@ -48,7 +48,15 @@ When step 4 built the indexes (`graph.codegraph` / `graph.crg` true), find the s
    - in-house libraries: internal-scope packages in `package.json` (old and new versions), how many files import each, template tag prefixes against framework controls (`mat-*` and similar), which one recent files use, and the component list from the package's `public-api.d.ts` / `index.d.ts`;
    - what the repo exposes to others (public API, federated remotes, events) when the graph did not show it.
 
-Without indexes, do steps 2–4 with files and grep. In `init-report.md`, list the graph commands you ran.
+5. **Then the history, for what the files of today cannot show:** from the repo root run `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/history_scan.py` (run the script, do not read it). It prints four lists with their counts:
+   - files that changed together in the same commits;
+   - files that changed whenever a file was added to a folder (a registry, a route table, an index file);
+   - the kinds of file the repo keeps adding (`<folder>/*<suffix>`), each with its newest and oldest file;
+   - folders with no change for a year.
+
+   When it prints "History too short", the three groups of stage 1 that use it show only what the files prove, and you say so in one line.
+
+Without indexes, do steps 2–4 with files and grep. In `init-report.md`, list the graph commands you ran and the first line `history_scan.py` printed.
 
 ## How each question looks
 
@@ -92,9 +100,20 @@ What the probe found that the agent cannot read from one file. Groups, in order:
    - Present the structure as items to confirm: layers and where new code goes, how data is reached, the module system, exposed contracts, config and environment values, permission keys. Each item is a candidate rule with its evidence.
    - Keep out of Recommended what an agent sees by reading neighbouring code (where an existing kind of file already lives, a pattern every file follows); recommend placement only when two places compete or recent files moved.
 2. **In-house libraries**, one group each: draft the rule from the probe (Implement, Review, Do not flag, with the component list) and ask only what the code cannot show: is the old version still allowed in new code, and which framework controls stay allowed (the `Do not flag` exceptions).
-3. **Checks on a change** (review-only checks): what a reviewer checks that is not a rule for writing code, found in the probe as "when the diff touches X, check Y", for example: version pins that must match another file, generated or vendored files that must not be hand-edited, a migration that needs a rollback, a changed public contract whose consumers must be told.
+3. **Old and new ways:** where two ways of doing the same thing live side by side (two folders for the same kind of file, two libraries, helpers or base classes for the same job), the file count does not say which one new code follows.
+   - For each pair, show how many files use each way, and how many of the files added in the last year do (`git log --diff-filter=A --since="1 year ago" --name-only --pretty=format:`, then grep those files).
+   - Recommend the newer way only when the recent files clearly use it; otherwise it is a choice (`A`: the first way / `B`: the second / `C`: both stay allowed).
+   - A folder the scan lists as unchanged for a year is asked, never recommended: it may be finished, not abandoned. Ask whether new code may copy from it.
+   - A kept item is a rule ("New code uses X, not Y", or "Do not copy patterns from `<folder>`; change it only when the card asks") with a Do-not-flag line for the existing uses of Y.
+4. **Models to copy:** for a kind of file the repo keeps adding (the scan's third list), one recent file that new ones follow.
+   - Read the newest and the oldest file of the kind. Offer a model only when they do the same job in two different ways (base class, structure, how dependencies arrive, how errors are returned). Two files that differ because they are for different things are not an old and a new shape. When every file of the kind looks the same, or the newer shape is only what the framework does by default, any neighbour is a good model and no rule is needed (principle 0).
+   - Show the kind, the count, the proposed model with its date, and in one line what the older files do differently. At most 5 kinds, the most added first.
+   - A kept item is a rule: "When adding a `<kind>`, follow `<path>`: <the two or three points that differ from the older files>", severity minor unless the difference changes behavior.
+5. **Changes that go together:** what else must change, or be checked, when one thing changes. From the scan's first two lists and the probe, as "when the diff touches X, …", for example: a registry or route table that gains a line with every new file, a key added in every language file, a schema with its types, version pins that must match another file, generated or vendored files that must not be hand-edited, a migration that needs a rollback, a changed public contract whose consumers must be told.
+   - Leave out a pair the agent sees or a tool reports: a source file with its own test, a manifest with its lock file, anything the compiler, a test or the linter fails on when the second change is missing (name the config).
+   - When the author must make the second change, it is a rule (`## Implement`: "When adding a file under `<folder>`, add it to `<file>`") with its Review line; when only a look is needed, it is a review-only check (`V`).
    - Leave out any check that restates a rule kept above or a kit item that stage 2 will offer (an environment value in every file, a translation key in every language): that rule is already checked.
-   - Show each with the file count or path.
+   - Show each with its count from the scan ("in 9 of the 11 commits that added a file under `<folder>`") or the path.
 
 ## Stage 2: suggested from the kit
 
