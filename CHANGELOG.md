@@ -1,6 +1,6 @@
 # dev-kit changelog
 
-## Unreleased
+## 1.11.0 (2026-12-02)
 `dk:init` stage 1 reads the git history, for what the files of today cannot show.
 - **`scripts/history_scan.py` (new), run in the standards probe:** files that changed together in the same commits, files that changed whenever a file was added to a folder, the kinds of file the repo keeps adding (newest and oldest of each), and folders with no change for a year. Commits of more than 25 files are left out of the pairs, and so are tests, lock files, images and a file with its own test or template (they filled the lists on three private repos); under 20 commits it prints "History too short" and stage 1 shows only what the files prove. Tested by `test_history_scan.py` (in CI).
 - **Stage 1 has two new groups:** *old and new ways* (two ways of doing one thing side by side: counts in all files and in the files added in the last year; the newer way is recommended only when recent files clearly use it; an unchanged folder is asked, never recommended) and *models to copy* (one recent file per kind of file the repo keeps adding, offered only when the newest and oldest differ in shape, at most 5).
