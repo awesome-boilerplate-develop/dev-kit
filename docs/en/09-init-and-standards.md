@@ -134,7 +134,7 @@ For `experimental`, `dk:init` suggests the file but does not pre-tick it. For `v
 | `pre-pr-check`: `security-auditor` | security | Review, Do not flag, Severity |
 | `pre-pr-check`: `test-engineer` | testing | Review, Do not flag, Severity |
 
-Load only files that are **enabled** and whose `applies_to` matches the file being edited or the diff.
+Load only files that are **enabled** and whose `applies_to` matches the file being edited or the diff. The skills get that list from `scripts/list_standards.py` (`--diff <base>` in `pre-pr-check`), not from their own glob: project files sit one folder down by topic, and a Haiku run that listed `.dev-kit/standards/*` saw only folders and loaded none of the three (dk-testbed, 2026-12-04).
 
 ## 9.5 Finding quality (shared gate)
 
