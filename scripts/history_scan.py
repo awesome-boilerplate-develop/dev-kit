@@ -1,8 +1,7 @@
-"""What the git history shows that the files do not: files that change together, the kinds of file
-the repo keeps adding (with the newest as a model), and folders that stopped changing.
+"""What the git history shows that the files do not: files that change together, and files that change
+whenever a file is added to a folder (a route table, a registry, every language file).
 Usage: python3 scripts/history_scan.py [max_commits]   # from the repo root; default 20000 commits, merges skipped"""
 import collections
-import datetime
 import pathlib
 import re
 import subprocess
@@ -18,12 +17,6 @@ TEST = re.compile(r"\.(spec|test)$|[._-]tests?$|^tests?[._-]|(?<=[a-z0-9])Tests?
 
 def git(*args):
     return subprocess.run(["git", "-c", "core.quotepath=off", *args], capture_output=True, text=True, encoding="utf-8", check=True).stdout
-
-
-def kind(path):
-    """Folder plus the name from its first dot: src/api/user.service.ts -> src/api/*.service.ts"""
-    p = pathlib.PurePosixPath(path)
-    return f"{p.parent}/*{p.name[p.name.find('.'):] if '.' in p.name else ''}"
 
 
 def bare(path):
@@ -46,18 +39,11 @@ def main():
     if len(commits) < MIN_COMMITS:
         print(f"History too short ({len(commits)} commits, {MIN_COMMITS} needed): no evidence from history.")
         return
-    year_ago = (datetime.date.fromisoformat(commits[0][0]) - datetime.timedelta(days=365)).isoformat()
-    print(f"{len(commits)} commits, {commits[-1][0]} to {commits[0][0]}; 'recent' means since {year_ago}.")
+    print(f"{len(commits)} commits, {commits[-1][0]} to {commits[0][0]}.")
 
     changed, together = collections.Counter(), collections.Counter()
     added_in, with_added = collections.Counter(), collections.Counter()
-    added = collections.defaultdict(list)  # kind -> [(date, path)], newest first
-    last = {}  # folder -> date of its last change
-    for date, files in commits:
-        for status, path in files:
-            last.setdefault(str(pathlib.PurePosixPath(path).parent), date)
-            if status == "A" and not is_test(path) and pathlib.Path(path).stat().st_size:  # an empty file is no model
-                added[kind(path)].append((date, path))
+    for _, files in commits:
         if len(files) > BULK:
             continue
         files = [(s, p) for s, p in files if not is_test(p)]  # a test changes with whatever it tests
@@ -82,16 +68,6 @@ def main():
     print("\n## Changed when a file is added to a folder")
     for n, total, folder, b in rows(with_added, added_in):
         print(f"- files were added under {folder}/ in {total} commits; {b} changed in {n} of them")
-    print("\n## Kinds of file added (3 or more; tests and images left out), newest and oldest still in the repo")
-    for k, items in sorted(added.items(), key=lambda kv: -len(kv[1]))[:TOP]:
-        if len(items) >= 3:
-            recent = sum(d >= year_ago for d, _ in items)
-            print(f"- {k}: {len(items)} added, {recent} recent; newest {items[0][1]} ({items[0][0]}), oldest {items[-1][1]} ({items[-1][0]})")
-    print("\n## Folders with 3 or more files and no change since", year_ago)
-    sizes = collections.Counter(str(pathlib.PurePosixPath(p).parent) for p in tracked)
-    for folder, date in sorted(last.items()):
-        if date < year_ago and sizes[folder] >= 3:
-            print(f"- {folder}/: {sizes[folder]} files, last change {date}")
 
 
 if __name__ == "__main__":

@@ -1,4 +1,4 @@
-"""Tests for history_scan.py: a short history says so; a longer one lists pairs, added kinds and quiet folders.
+"""Tests for history_scan.py: a short history says so; a longer one lists files that change together.
 Usage: python3 scripts/test_history_scan.py"""
 import os
 import pathlib
@@ -36,19 +36,18 @@ class HistoryScan(unittest.TestCase):
         self.commit({"a.py": "1"}, "2026-01-01")
         self.assertIn("History too short (1 commits", self.scan())
 
-    def test_pairs_kinds_and_quiet_folders(self):
+    def test_pairs(self):
         self.commit({f"old/m{i}.py": "x" for i in range(3)}, "2024-01-01")
         self.commit({"routes.py": "0", "en.json": "0", "vi.json": "0"}, "2024-01-02")
         for i in range(1, 21):  # each commit adds a handler, registers it and touches both language files
             self.commit({f"handlers/h{i}.py": "x", f"handlers/h{i}.test.py": "x", f"img/logo{i}.png": "x", "routes.py": str(i), "en.json": str(i), "vi.json": str(i)}, f"2026-01-{i:02d}")
         out = self.scan()
         self.assertIn("- en.json and vi.json: together in 21 commits (changed in 21 and 21)", out)
-        self.assertNotIn("test_h1.py", out)  # a file with its own test is not a pair, a test is not a kind
+        self.assertNotIn("test_h1.py", out)  # a file with its own test is not a pair
         self.assertNotIn("logo", out)
         self.assertNotIn("- vi.json and en.json", out)
         self.assertIn("- files were added under handlers/ in 20 commits; routes.py changed in 20 of them", out)
-        self.assertIn("- handlers/*.py: 20 added, 20 recent; newest handlers/h20.py (2026-01-20), oldest handlers/h1.py (2026-01-01)", out)
-        self.assertIn("- old/: 3 files, last change 2024-01-01", out)
+        self.assertNotIn("Kinds of file", out)  # 1.12.0: only the two lists step 6 uses
 
 
 if __name__ == "__main__":

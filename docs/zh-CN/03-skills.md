@@ -21,41 +21,29 @@
 
 ## 3.1 `dk:init`
 
-**使用场景：** 在一台机器或一个仓库上首次使用 dev-kit；重新检查设置；或重新运行其中一部分：`dk:init index`（例如在新的 worktree 中）、`dk:init baseline`、`dk:init standards [found|kit|own]`。
+**使用场景：** 在一台机器或一个仓库上首次使用 dev-kit；重新检查设置；或重新运行其中一部分：`dk:init index`（例如在新的 worktree 中）、`dk:init baseline`、`dk:init standards`、`dk:init standards <用文字写的规则>`（新增一个条目）、`dk:init constraints`。
 
 **原则：**
-- **先探查，再按固定顺序一次问一个问题。** 每个问题都会显示 agent 发现了什么，然后给出字母选项：`A` 是推荐答案，标注 “(Recommended)” 并写全内容，`B`–`D` 是真正的备选，最后一行始终是 “Other”，供你自己输入答案（CLI 有选择工具时通过它提问，例如 Antigravity 的 `ask_question`、Copilot 的 `ask_user` 或 omp 的 `ask`；Antigravity 会自己加上用于自由输入的 “Write-in...” 一行）。等你回答后才问下一个。“default” 和 “skip” 始终可用。代码已经能回答的事，它不会问。
-- 重新运行只会检查并补全缺失的部分；不会覆盖已有文件。
-- 安装任何东西或修改仓库之外的任何内容，都要先询问。
-- `.dev-kit/` 是个人的：它创建的任何内容都不会被提交，也从不修改 `.gitignore` 等被跟踪的文件。
-- 它不包含任何 controller 逻辑。
+- **先探查，再一次问一个问题。** 每个问题先给出 agent 找到的内容，然后是带字母的选项：`A` 是推荐答案，完整写出内容；最后一行是 "Other"，供你填写自己的答案（如果 CLI 有选择工具就用它，例如 Antigravity 的 `ask_question`、Copilot 的 `ask_user` 或 omp 的 `ask`）。"default" 和 "skip" 始终可用。代码已经能回答的，它不会问。
+- 重新运行只检查并补上缺少的部分，不会覆盖已有文件。
+- 安装任何东西或修改仓库之外的任何东西，都要先询问。
+- `.dev-kit/` 属于你个人：它创建的东西都不会被提交，也从不编辑 `.gitignore` 等被跟踪的文件。
 
-**步骤与问题，按顺序：**
-1. **Graph 工具：** 用 `scripts/install-graph-tools.sh --check` 检查。*仅在缺失时提问：* 是否安装？如果你拒绝，则继续，并写 “G1 off”。它绝不运行 `codegraph install` 或 `code-review-graph install`（这两个命令会注册 MCP、hook 和指令文件）。
+**步骤与问题，按顺序**（完整运行最多问五个问题：命令、索引、大型测试套件、红色 baseline、standards 读回）：
+1. **Graph 工具：** 用 `scripts/install-graph-tools.sh --check` 检查。*仅当缺少某个工具时提问：* 是否安装？如果你拒绝，就以 "G1 off" 继续。它从不运行 `codegraph install` 或 `code-review-graph install`（它们会注册 MCP、hook 和指令文件）。
 2. **探查，不提问：** 命令、基础分支、技术栈、linter 已经强制执行的内容、`.dev-kit/` 下已被跟踪的文件、项目自己的 `GLOSSARY.md`、`docs/adr/`、`CONSTRAINTS.md`。
-3. *提问：* **命令和基础分支**（确认或更正）。基础分支会与近期 PR 合并进去的分支对照，而不只看 `origin/HEAD`；两者不同时会作为选项提问，并附上提交日期和相差的提交数。然后它创建 `.dev-kit/`，放入内容为 `*` 的 `.gitignore`，并写入 `config.yml`。
-4. *提问：* **graph 索引**（默认是；预期占用约为每个被索引文件 0.16 MB 和 0.6 MB，实测约 850 个文件为 136 MB 和 529 MB）。仍出现在 `git status` 中的索引文件夹（codegraph 会保留它自己的、可见的 `.gitignore`）会加入仓库的 exclude 文件（`git rev-parse --git-path info/exclude`，所有 worktree 共用）；`.dev-kit/` 从不加入该文件。
-5. **Baseline：** 运行一次测试和构建，并把输出保存到 `.dev-kit/baseline-test.log` 和 `.dev-kit/baseline-build.log`，避免再跑一遍测试。*仅在红时提问：* **停止**（先修复）或**接受为已知 baseline**，写入 `.dev-kit/baseline.md`；此后只有在此列表**之外**的测试失败时，运行才算失败（rule B1）。如果测试**无法运行**（package restore、认证、缺少服务），它会说明这一点，并询问是停止，还是继续并在 `config.yml` 中将 baseline 标记为 `not-measured`；环境可用后重新运行 `dk:init baseline`。
-6. **分三个阶段的 standards**（见下）。先是一个*提问：* **快速还是详细设置**：快速（Recommended）由 agent 自己采用每一行 Recommended，只问一次，并把要写入的全部内容读回一次，形式为清单：Recommended 的条目已勾选（☑），其余未勾选（☐）；你可以用 `+ID`/`-ID` 修改（ID 与其他文件重复时用 `file#ID`），或在每个 kit 文件一个的多选表单中修改，勾选某一条即切换它的状态；详细则逐组提问，包括你自己约定的循环和 `CONSTRAINTS.md` 问题。baseline 为红时两种模式都会问。规范：[`skills/init/references/quick-setup.md`](../../skills/init/references/quick-setup.md)；运行记录（英文）：[1.6.0](../en/06-evidence.md#quick-setup-and-not-offered-items-on-omp-dev-kit-160)、[1.7.0](../en/06-evidence.md#pre-ticked-checklist-and-tick-forms-on-omp-dev-kit-170)。
-7. *提问：* **`CONSTRAINTS.md`**（可选，默认否）→ `.dev-kit/CONSTRAINTS.md`。如果项目自带，则跳过。该问题会说明这个文件能为你的仓库增加什么（见下文）。
-8. **报告** `.dev-kit/init-report.md`，并检查 `git status` 没有变化。
+3. *提问：* **命令和基础分支**（确认或更正）。基础分支不仅看 `origin/HEAD`，还会与最近的 pull request 合并到的分支对照；两者不一致时，附上日期和提交数作为选项来问。然后创建 `.dev-kit/`（带一个内容为 `*` 的 `.gitignore`）并写入 `config.yml`。
+4. *提问：* **graph 索引**（默认是；预计大小约为每个被索引的源文件 0.16 MB 和 0.6 MB）。仍出现在 `git status` 中的索引目录会加入仓库的 exclude 文件（`git rev-parse --git-path info/exclude`，所有 worktree 共用）；`.dev-kit/` 从不加入其中。
+5. **Baseline：** 测试文件达到 500 个或以上时，先询问是现在运行测试（Recommended）还是**稍后测量**（baseline 为 `not-measured`；方便时运行 `dk:init baseline`）。否则运行一次测试和构建，输出保存到 `.dev-kit/baseline-test.log` 和 `.dev-kit/baseline-build.log`。*仅当为红色时提问：* **接受为已知 baseline**（Recommended）还是**停止**（先修复），写入 `.dev-kit/baseline.md`；此后只有该列表**之外**的测试失败才算失败（规则 B1）。如果测试**无法运行**（包还原、认证、缺少某个服务），它会询问是以 `not-measured` 标记的 baseline 继续（Recommended），还是停止；环境正常后重新运行 `dk:init baseline`。
+6. **Standards：** 探查、起草、一次清单形式的读回（见下）。规格：[`skills/init/references/standards.md`](../../skills/init/references/standards.md)。
+7. **报告** `.dev-kit/init-report.md`，并检查 `git status` 没有变化。
 
-**分三个阶段的 standards**（设计：[09](../en/09-init-and-standards.md)，英文，9.6 节）：扫描在你的代码中找到的内容、kit 建议的内容，然后是你自己添加的内容。只为 agent 无法知道、或已被观察到会出错的内容写 rule；绝不涉及命名或风格。
-- **先探查：** linter 和编译器覆盖了什么；结构（层、数据如何获取、模块、对外暴露的契约、配置、权限 key），用 graph 查找；in-house 库（内部包、使用它们的文件数与使用框架控件的文件数对比、最近的文件用什么、它们的组件列表）；然后用 `scripts/history_scan.py` 查看 git 历史：经常一起修改的文件、每当某个文件夹新增文件时都会修改的文件、仓库不断新增的文件种类（每种的最新和最旧文件）、一年内没有改动的文件夹。少于 20 次提交的历史会被报告为太短，不提供任何结果。
-- **每个问题一组，像 brainstorm 一样：** 先详细列出该组的清单（每个条目：要求什么、为什么、这个仓库在哪里遇到、附 agent 运行过的命令得出的计数；每个条目说明是否适用于该技术栈，因为 kit 文件是按 `applies_to` 提供的，与平台无关；kit 文件标明 `validated` 或 `experimental`），写成一条普通回复，而不是只出现在推理里；随后的选项会用几个字说明每个保留或关闭的条目是什么，只看表单就够选择；然后给出一行 **Recommended**，每一部分附一条理由。回答 “default” 即原样接受 Recommended，“skip” 什么都不采用，或者逐条回答。保留的内容都属于当前仓库；不再询问项目还是团队（目前一次只针对一个仓库）。像 “X 取代 Y” 这样没有使用证据的说法，会变成一个选择题。
-- **第 1 阶段，在代码中找到的：**
-  1. **Architecture：** 探查结果就是 standards 清单（按原则 0，kit 中没有 architecture 文件）；相邻代码已经体现出来的内容不会被推荐；
-  2. 每个 in-house 库一组（旧版本是否仍允许使用，哪些框架控件仍然允许使用）；
-  3. **旧做法和新做法：** 当做同一件事的两种做法并存时，给出全部文件中以及最近一年新增文件中各自的使用数；只有最近的文件明显使用新做法时才推荐它，否则由你选择。一年内没有改动的文件夹只会被询问，绝不会被推荐；
-  4. **可照着写的范例文件：** 对仓库不断新增的某种文件，给出一个最近的文件供新文件参照；只有该种文件的最新和最旧文件在结构上不同才会提出（最多 5 种）；
-  5. **需要一起做的变更**（“当 diff 涉及 X 时，……”：每新增一个文件就多一行的路由表、要加到每个语言文件里的 key、必须与另一个文件一致的版本锁定、不得手工修改的生成文件、需要回滚方案的 migration）：作者必须做第二处修改时是一条 rule，只需要看一眼时是仅用于 review 的检查；绝不是工具已经会报告的组合，也绝不是对某条 rule 的重述。
-- **第 2 阶段，kit 的建议：** 每个含有适合该仓库的 Implement 条目的 kit 文件一组：`coding/review-basics`、`testing/basics`、`security/basics`、`ui/forms-and-actions`。
-- **第 3 阶段，你自己的，循环进行：** 探查得出的其他建议加上自由文本，既包括写代码时的约定，也包括 reviewer 应该检查或不必理会的内容，然后每次回答后都再问一次，直到你回答没有。这个问题根据上下文构建，从不是空泛的“还有别的吗？”：刚加入了什么、已保留的 rule 覆盖了哪些方面、最多 3 个还没有任何 rule 涉及的方面及其依据（例如日期处理，附上所用库和文件数），以及一个点名这些方面的问题。
-- **Severity 和 Do not flag 不单独提问：** 每个条目都带着它的 severity 显示（kit 条目沿用自己的；agent 为每条仓库 rule 提议一个，你可以修改），Do-not-flag 清单由 agent 根据 linter、编译器和 CI 已经强制执行的内容、kit 中的相应条目以及仓库中的噪音起草。保留的 rule 在写代码时使用（story-runner、bug-fixer、code-refactor），在 review 时按其 severity 检查（pre-pr-check），因此不会重复提问；`review/finding-quality` 始终开启。
-- **读回一次，然后写入文件：** 全部内容按阶段分组读回给你确认，并写入各条目所针对内容对应的 topic 文件。写入后，`scripts/check_standards.py` 会检查这些文件（frontmatter 及 `id` 与路径是否一致、`applies_to` 的 glob 是否匹配已跟踪的文件、section 名称、ID：topic 的字母加一个数字（`A` architecture、`C` coding、`U` ui、`O` ops…；仅用于 review 的检查用 `V`）、不重复、Review 行提到的每个 ID 都有定义）；agent 会修正直到它输出 OK。
-- **你用自己的话添加的内容会先确认：** agent 按将要写入的形式起草（触发条件、适用范围、只针对新代码还是也包括旧代码、例外、严重程度），对照代码检查（多少处遵循、多少处不遵循、冲突、工具或已保留的 rule 是否已覆盖、reviewer 能否检查），然后问“这是你的意思吗？”：按草稿、更窄、更宽，或你的修改。
-- **不提供：** 命令显示其触发条件不存在的 kit 条目（没有服务器 handler 时的服务器端检查、没有 HTML、URL、WebView、shell 或 query 注入点时的注入检查、没有测试运行器时的 testing 条目）不会被提问；它会和命令及计数一起列在一行里，你可以通过 Other 把它加回来。触发条件需要读代码才能判断的条目（secret、个人数据、错误文本）始终会提问。
-- 没有问题数量上限：循环在你回答没有时结束。headless 运行会采用每个 Recommended 行并结束循环。用 `dk:init standards found`、`dk:init standards kit` 或 `dk:init standards own` 重做其中一个阶段。
+**Standards**（设计：[09](../en/09-init-and-standards.md)，英文）。规则只为 agent 在处理卡片时无法从代码中学到、或已被观察到会出错的内容而写；从不涉及命名、风格、文件放置位置或工具已经强制执行的内容。从 1.12.0 起，这是只有一个问题的一轮流程。
+- **探查，不提问**（有索引时优先用 graph）：in-house 库（内部包、使用它们的文件数与使用框架控件的文件数对比、最近的文件用什么、组件列表）；新代码必须经过的路径（后端调用的封装、权限 key 表、配置读取入口），且 agent 有可能绕过它们；一起变化的改动，来自 `scripts/history_scan.py`（一起变化的文件、每当某个目录新增文件就会变化的文件）；linter、编译器和 CI 已经强制执行的内容；以及 `applies_to` 匹配的 kit 文件，并用命令查找每个条目的触发条件（命令表明不存在触发条件的条目不提供，放入 `standards.disable`）。
+- **一次读回：** 一份清单，推荐条目已勾选（☑），其余未勾选（☐），每行有 ID、几个字的说明、证据，仓库条目还有 severity 和文件；按“代码中发现的”“来自 kit 的”“Do not flag”分组。`A` 按勾选写入；`B` 停止；Other 接受 `+ID`/`-ID`（ID 重复时用 `file#ID`）、用文字写的 Do-not-flag 行，或用你自己的话描述的约定：agent 将其起草为条目，与代码对照（有多少处遵循、工具或相邻代码是否已覆盖、reviewer 能否检查），并作为新的一行显示。headless 运行采用 `A`。
+- **Severity 和 Do not flag 由 agent 起草，不单独提问：** 数据被写错或契约被破坏时为 blocker，用户看到错误行为时为 major，其余为 minor；Do-not-flag 列表来自工具已强制执行的内容和保留的 kit 文件。
+- **写入并检查：** 每个条目写入其所涉内容的主题文件，带 ID（主题字母加数字：`A` architecture、`C` coding、`U` ui、`O` ops…；仅用于 review 的检查用 `V`）；`scripts/check_standards.py` 检查这些文件，agent 修复直到输出 OK。
+- **之后追加：** `dk:init standards <用文字写的规则>` 以同样方式新增一个条目，例如在 review 发现 agent 反复犯的错误之后。
 
 **Kit standards**（在新 bug 上测量之前全部是 `experimental`）：`review/finding-quality`（始终开启）、`coding/review-basics`、`security/basics`（OWASP Top 10:2025、ASVS 5.0）、`testing/basics`、`ui/forms-and-actions`（WCAG 2.2）。
 
@@ -68,9 +56,9 @@
 | 使用时机 | 规划、编码和 review | `dk:pre-pr-check` 第 1 步：违反它的变更是 blocker |
 | 目的 | 让代码契合仓库 | agent 不能悄悄降低标准来让检查变绿 |
 
-没有 `CONSTRAINTS.md` 时，`dk:pre-pr-check` 仍会标出 diff 中新增的跳过、抑制、被删除的 assert 和被削弱的阈值。该文件为仓库尚未检查的维度增加数字门槛（覆盖率、类型错误、安全扫描、性能或无障碍预算）。它最多多花四个问题（哪些维度、阻止还是警告、目标数字或 “今天测量并保持”、可接受的最慢检查），并且可能需要安装工具，这一点始终会先询问。它的收益尚未在 dev-kit lab 中测量，所以默认是否。该访谈来自 `constraint-driven-development` part（agent-skills）。
+没有 `CONSTRAINTS.md` 时，`dk:pre-pr-check` 仍会标出 diff 中新增的跳过、抑制、被删除的 assert 和被削弱的阈值。该文件为仓库尚未检查的维度增加数字门槛（覆盖率、类型错误、安全扫描、性能或可访问性预算）。它不属于 `dk:init`：需要时运行 `dk:init constraints`。它最多需要四个问题（哪些维度、阻止还是警告、目标数字还是“测量今天的值并保持”、可接受的最慢检查），可能还需要安装一个工具（总是先询问）。其收益尚未在 dev-kit lab 中测量。访谈来自 `constraint-driven-development` part（agent-skills）。
 
-**输出：** `config.yml`、`.dev-kit/` 目录、你选择的 standards、init 报告，以及可选的 `.dev-kit/CONSTRAINTS.md` 和 graph 索引。无需提交任何内容。
+**输出：** `config.yml`、`.dev-kit/` 目录、你选择的 standards、init 报告和 graph 索引；`.dev-kit/CONSTRAINTS.md` 通过 `dk:init constraints` 生成。无需提交任何内容。
 
 ---
 
