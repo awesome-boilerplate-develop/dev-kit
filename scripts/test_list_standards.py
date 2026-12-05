@@ -1,0 +1,99 @@
+"""Tests for list_standards.py: sources, config forms, applies_to filtering, disable and missing ids.
+Usage: python3 scripts/test_list_standards.py"""
+import pathlib
+import subprocess
+import sys
+import tempfile
+import unittest
+
+SCRIPT = pathlib.Path(__file__).resolve().parent / "list_standards.py"
+KIT = SCRIPT.parent.parent
+
+
+def standard(id, applies='"**/*"'):
+    topic = id.split("/")[0]
+    return f"---\nid: {id}\ntopic: {topic}\nscope: project\nstatus: experimental\napplies_to: [{applies}]\n---\n\n## Implement\n- U1 Do it.\n"
+
+
+class ListStandards(unittest.TestCase):
+    def repo(self, files):
+        d = tempfile.TemporaryDirectory()
+        self.addCleanup(d.cleanup)
+        root = pathlib.Path(d.name)
+        subprocess.run(["git", "init", "-q", "-b", "main"], cwd=root, check=True)
+        for rel, text in files.items():
+            p = root / rel
+            p.parent.mkdir(parents=True, exist_ok=True)
+            p.write_text(text, encoding="utf-8")
+        return root
+
+    def run_list(self, root, *args):
+        r = subprocess.run([sys.executable, str(SCRIPT), *args], cwd=root, capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        return r.stdout
+
+    def ids(self, out):
+        return [line.split("\t")[1] for line in out.splitlines() if "\t" in line]
+
+    def test_project_files_in_subfolders_without_config(self):
+        root = self.repo({".dev-kit/standards/ui/table.md": standard("ui/table"),
+                          ".dev-kit/standards/api/mock.md": standard("api/mock")})
+        out = self.run_list(root)
+        self.assertEqual(self.ids(out), ["api/mock", "ui/table"])
+        self.assertIn("no .dev-kit/config.yml", out)
+
+    def test_ignored_folder_still_listed(self):
+        root = self.repo({".dev-kit/.gitignore": "*\n", ".dev-kit/standards/ui/table.md": standard("ui/table")})
+        self.assertEqual(self.ids(self.run_list(root)), ["ui/table"])
+
+    def test_kit_inline_list_and_order(self):
+        root = self.repo({".dev-kit/config.yml": "standards:\n  kit: [review/finding-quality, testing/basics]   # ids\n  team: \"\"\n  disable: []\n",
+                          ".dev-kit/standards/ui/table.md": standard("ui/table")})
+        out = self.run_list(root)
+        self.assertEqual(self.ids(out), ["ui/table", "review/finding-quality", "testing/basics"])
+        self.assertIn(str(KIT / "standards" / "testing" / "basics.md"), out)
+
+    def test_block_lists_team_and_disable(self):
+        root = self.repo({".dev-kit/config.yml": "base_branch: main\nstandards:\n  kit:\n    - review/finding-quality\n    - coding/review-basics\n"
+                                                 "  team: team-std\n  disable:\n    - coding/review-basics\n    - ui/table#U1\ncommands:\n  test: make\n",
+                          "team-std/data/migrations.md": standard("data/migrations"),
+                          ".dev-kit/standards/ui/table.md": standard("ui/table")})
+        out = self.run_list(root)
+        self.assertEqual(self.ids(out), ["ui/table", "data/migrations", "review/finding-quality"])
+        self.assertIn("skip item: ui/table#U1", out)
+        self.assertNotIn("no file:", out)
+
+    def test_applies_to_filters_given_paths(self):
+        root = self.repo({".dev-kit/config.yml": "standards:\n  kit: [review/finding-quality]\n",
+                          ".dev-kit/standards/ui/table.md": standard("ui/table", '"src/views/**/*.tsx"'),
+                          ".dev-kit/standards/data/mig.md": standard("data/mig", '"src/db/**", "migrations/*.ts"')})
+        self.assertEqual(self.ids(self.run_list(root, "src/views/drugs/index.tsx")), ["ui/table", "review/finding-quality"])
+        self.assertEqual(self.ids(self.run_list(root, "migrations/1-add.ts", "README.md")), ["data/mig", "review/finding-quality"])
+        out = self.run_list(root, "README.md")
+        self.assertEqual(self.ids(out), ["review/finding-quality"])
+        self.assertIn("2 more do not apply", out)
+
+    def test_diff_uses_changed_and_new_files(self):
+        root = self.repo({".dev-kit/standards/ui/table.md": standard("ui/table", '"src/views/**"'),
+                          ".dev-kit/standards/data/mig.md": standard("data/mig", '"migrations/**"'),
+                          "README.md": "x\n"})
+        def git(*a):
+            subprocess.run(["git", "-c", "user.email=t@t", "-c", "user.name=t", *a], cwd=root, check=True, capture_output=True)
+        git("add", "README.md")
+        git("commit", "-q", "-m", "init")
+        git("switch", "-q", "-c", "feat")
+        (root / "src/views").mkdir(parents=True)
+        (root / "src/views/a.tsx").write_text("x\n")
+        self.assertEqual(self.ids(self.run_list(root, "--diff", "main")), ["ui/table"])
+
+    def test_missing_ids_are_named(self):
+        root = self.repo({".dev-kit/config.yml": "standards:\n  kit: [coding/gone]\n  team: no-such-dir\n  disable: [ui/old#U2]\n"})
+        out = self.run_list(root)
+        self.assertIn("no file: standards.kit: coding/gone", out)
+        self.assertIn("no file: standards.disable: ui/old#U2", out)
+        self.assertIn("no file: standards.team: no-such-dir", out)
+        self.assertIn("# none", out)
+
+
+if __name__ == "__main__":
+    unittest.main()
