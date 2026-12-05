@@ -135,7 +135,7 @@ def main(argv):
 
     if not cfg.is_file():
         print("# no .dev-kit/config.yml: project standards only")
-    print(f"# read every file below in full; project > team > kit on conflict"
+    print("# read every file below in full; project > team > kit on conflict"
           + (f"; {skipped} more do not apply to the {len(rel)} file(s) given" if filtered else "; no files given, so all are listed"))
     print("\n".join(rows) if rows else "# none")
     for d in disable:

@@ -77,7 +77,8 @@ class ListStandards(unittest.TestCase):
         root = self.repo({".dev-kit/standards/ui/table.md": standard("ui/table", '"src/views/**"'),
                           ".dev-kit/standards/data/mig.md": standard("data/mig", '"migrations/**"'),
                           "README.md": "x\n"})
-        git = lambda *a: subprocess.run(["git", "-c", "user.email=t@t", "-c", "user.name=t", *a], cwd=root, check=True, capture_output=True)
+        def git(*a):
+            subprocess.run(["git", "-c", "user.email=t@t", "-c", "user.name=t", *a], cwd=root, check=True, capture_output=True)
         git("add", "README.md")
         git("commit", "-q", "-m", "init")
         git("switch", "-q", "-c", "feat")
