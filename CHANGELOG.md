@@ -1,5 +1,11 @@
 # dev-kit changelog
 
+## Unreleased
+Controllers no longer guess the base branch and check command, and say when `config.yml` comes from an older dev-kit (after reading `setup-matt-pocock-skills` of mattpocock/skills: a skill whose output is wrong without the setup says so; one that is only less sharp carries on).
+- **No config, no guess:** `story-runner`, `bug-fixer`, `code-refactor` and `pre-pr-check` used `main` and `make check` when `.dev-kit/config.yml` was missing. They now take the default branch from `origin/HEAD` (else a local `main`) and the check command the repo has (`Makefile` `check`, `package.json` `test`, a command in the README), and stop with "run `/dk:init` first" when either is missing. A wrong base branch reviews the wrong diff: on a real repo whose work goes into `master-p2b`, `main` did not exist.
+- **`kit_version` in `config.yml`:** `dk:init` writes the dev-kit version on every run. `scripts/list_standards.py`, which every controller runs, prints a `note:` when it is missing or older than the kit, and the controllers put it in the report's open questions. 1.12.0 added `baseline: not-measured`; a config from before that did not know it. Tested by `test_list_standards.py`.
+- **Docs:** `02-architecture` (en, vi), `03-skills` (en, vi, ja, zh-CN).
+
 ## 1.12.0 (2026-12-05)
 `dk:init` slimmed down: one pass for the standards, one question for them, and only what the agent cannot learn from the code. The skills that load standards get the list from a script.
 - **Instructions cut from ~6,600 to ~2,450 words:** `SKILL.md` (69 lines) and one reference, `references/standards.md`, replace `standards-interview.md`, `quick-setup.md`, `writing-standards.md` and `constraints-question.md`.

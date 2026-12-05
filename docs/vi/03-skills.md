@@ -12,7 +12,7 @@ Bốn controller dùng chung các khối hành vi sau, đứng trước các bư
 | **Parts** | Chỉ đọc một part khi một bước nhắc đến; part không phải là skill |
 | **Rules** | Áp dụng các rule đang bật trong `rules/RULES.md`: F1, F2, C1, C2, G1, T1, S1, O1, và R1 trong pre-pr-check ([04](04-rules.md)) |
 | **Graph** | Nếu repo có index codegraph/CRG thì dùng theo rule G1; nếu không thì bỏ qua |
-| **Commands** | Lấy lệnh kiểm tra và base branch từ `.dev-kit/config.yml` nếu có; nếu không thì dùng `make check` hoặc lệnh test của repo, và `main` |
+| **Commands** | Lấy lệnh kiểm tra và base branch từ `.dev-kit/config.yml` nếu có; nếu không thì dùng nhánh mặc định của repo (`origin/HEAD`, không có thì `main`) và lệnh test của repo, và dừng lại với "chạy `/dk:init`" khi không tìm được một trong hai |
 | **Outputs** | Mọi thứ được ghi vào `.dev-kit/` (rule O1); kết thúc bằng một báo cáo theo `templates/report.md`; mức độ nghiêm trọng dùng thang blocker/major/minor (rule S1) |
 
 Các ví dụ dưới đây là **minh họa, chưa chạy** trên repo của bạn. Ví dụ thật nằm trong lab, xem [06](06-evidence.md).

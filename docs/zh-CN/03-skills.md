@@ -12,7 +12,7 @@
 | **Parts** | 只有当某个步骤提到某个 part 时才去读它；part 不是 skill |
 | **Rules** | 应用 `rules/RULES.md` 中开启的 rule：F1、F2、C1、C2、G1、T1、S1、O1，pre-pr-check 中还有 R1（[04](../en/04-rules.md)，英文） |
 | **Graph** | 如果仓库有 codegraph/CRG 索引，按 rule G1 使用；没有则跳过 |
-| **Commands** | 如果存在 `.dev-kit/config.yml`，从中取检查命令和基础分支；否则使用 `make check` 或仓库的测试命令，以及 `main` |
+| **Commands** | 如果存在 `.dev-kit/config.yml`，从中取检查命令和基础分支；否则使用仓库的默认分支（`origin/HEAD`，没有则 `main`）和测试命令，任一找不到时停下并提示运行 `/dk:init` |
 | **Outputs** | 一切都写入 `.dev-kit/`（rule O1）；最后按 `templates/report.md` 出一份报告；严重程度使用 blocker/major/minor 分级（rule S1） |
 
 下面的示例是**示意，并未运行**在你的仓库上。真实示例在 lab 中，见 [06](../en/06-evidence.md)（英文）。

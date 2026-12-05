@@ -1,5 +1,6 @@
 """Tests for list_standards.py: sources, config forms, applies_to filtering, disable and missing ids.
 Usage: python3 scripts/test_list_standards.py"""
+import json
 import pathlib
 import subprocess
 import sys
@@ -93,6 +94,24 @@ class ListStandards(unittest.TestCase):
         self.assertIn("no file: standards.disable: ui/old#U2", out)
         self.assertIn("no file: standards.team: no-such-dir", out)
         self.assertIn("# none", out)
+
+
+    def kit_version(self):
+        return json.loads((KIT / ".claude-plugin" / "plugin.json").read_text(encoding="utf-8"))["version"]
+
+    def test_note_when_config_older_or_unversioned(self):
+        root = self.repo({".dev-kit/config.yml": "kit_version: \"1.0.0\"\nstandards:\n  kit: []\n"})
+        self.assertIn("note: .dev-kit/config.yml was written by dev-kit 1.0.0", self.run_list(root))
+        root = self.repo({".dev-kit/config.yml": "base_branch: main\nstandards:\n  kit: []\n"})
+        self.assertIn("no kit_version", self.run_list(root))
+
+    def test_no_note_when_config_current_or_absent(self):
+        root = self.repo({".dev-kit/config.yml": f"kit_version: \"{self.kit_version()}\"   # set by dk:init\nstandards:\n  kit: []\n"})
+        self.assertNotIn("note:", self.run_list(root))
+        root = self.repo({".dev-kit/config.yml": "kit_version: 99.0.0\n"})
+        self.assertNotIn("note:", self.run_list(root))
+        root = self.repo({".dev-kit/standards/ui/table.md": standard("ui/table")})
+        self.assertNotIn("note:", self.run_list(root))
 
 
 if __name__ == "__main__":

@@ -9,7 +9,7 @@ The four controllers share the same behavior blocks before their own steps:
 | **Parts** | Read a part only when a step mentions it; parts are not skills |
 | **Rules** | Apply the rules that are on in `rules/RULES.md`: F1, F2, C1, C2, G1, T1, S1, O1, and R1 in pre-pr-check ([04](04-rules.md)) |
 | **Graph** | If the repo has a codegraph/CRG index, use it per rule G1; if not, skip |
-| **Commands** | Take the check commands and base branch from `.dev-kit/config.yml` if it exists; otherwise use `make check` or the repo's test command, and `main` |
+| **Commands** | Take the check commands and base branch from `.dev-kit/config.yml` if it exists; otherwise the repo's default branch (`origin/HEAD`, else `main`) and its test command, and stop with "run `/dk:init`" when either cannot be found |
 | **Outputs** | Everything is written into `.dev-kit/` (rule O1); finish with a report per `templates/report.md`; severity uses the blocker/major/minor scale (rule S1) |
 
 The examples below are **illustrations, not run** on your repo. Real examples are in the lab, see [06](06-evidence.md).

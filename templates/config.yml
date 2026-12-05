@@ -1,4 +1,5 @@
 # .dev-kit/config.yml — written by dk:init, read by every dk controller
+kit_version: ""   # dev-kit version that wrote this file; dk:init sets it on every run
 base_branch: main
 commands:
   check: ""   # one command that runs everything below that exists, e.g. "make check"

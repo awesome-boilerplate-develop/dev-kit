@@ -104,6 +104,7 @@ The persona agents `dk:security-auditor` and `dk:test-engineer` (agent-skills) a
 Illustrative example (the schema is not final):
 
 ```yaml
+kit_version: 1.13.0   # set by dk:init; older or missing → controllers note "run /dk:init"
 base_branch: main
 commands:
   check: make check   # one command that runs every check; controllers prefer it
@@ -120,7 +121,7 @@ ticket:             # written by dk:ticket on first use
   types: { Bug: bug-fixer }  # optional: ticket type -> dk skill
 ```
 
-Source template: `templates/config.yml`. If the file exists, controllers use `commands.check` (or `commands.test` if there is no check) and `base_branch`. If there is no file, controllers use `make check` (if the repo has it) or the test command in the repo's docs, and treat the base branch as `main`.
+Source template: `templates/config.yml`. If the file exists, controllers use `commands.check` (or `commands.test` if there is no check) and `base_branch`. If there is no file, controllers use the default branch (`origin/HEAD`, else a local `main`) and `make check` or the test command the repo has (`package.json`, README); when either cannot be found they stop and ask for `/dk:init` instead of guessing, since a wrong base branch reviews the wrong diff. `scripts/list_standards.py` adds a note when `kit_version` is missing or older than the kit.
 
 ## 2.6 Graph tools (rule G1, `rules/graph-playbook.md`)
 

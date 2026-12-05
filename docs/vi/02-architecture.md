@@ -107,6 +107,7 @@ Các agent persona `dk:security-auditor` và `dk:test-engineer` (agent-skills) c
 Ví dụ minh họa (schema chưa chốt cứng):
 
 ```yaml
+kit_version: 1.13.0   # set by dk:init; older or missing → controllers note "run /dk:init"
 base_branch: main
 commands:
   check: make check   # one command that runs every check; controllers prefer it
@@ -123,7 +124,7 @@ ticket:             # written by dk:ticket on first use
   types: { Bug: bug-fixer }  # optional: ticket type -> dk skill
 ```
 
-Mẫu gốc: `templates/config.yml`. Nếu file tồn tại, controller dùng `commands.check` (không có thì `commands.test`) và `base_branch`. Nếu không có file, controller dùng `make check` (nếu repo có) hoặc lệnh test ghi trong tài liệu của repo, và coi nhánh gốc là `main`.
+Mẫu gốc: `templates/config.yml`. Nếu file tồn tại, controller dùng `commands.check` (không có thì `commands.test`) và `base_branch`. Nếu không có file, controller dùng nhánh mặc định (`origin/HEAD`, không có thì nhánh `main` local) và `make check` hoặc lệnh test repo có (`package.json`, README); khi không tìm được một trong hai thì dừng lại và bảo chạy `/dk:init` thay vì đoán, vì base branch sai sẽ review nhầm diff. `scripts/list_standards.py` thêm một dòng nhắc khi `kit_version` thiếu hoặc cũ hơn kit.
 
 ## 2.6 Công cụ đồ thị (rule G1, `rules/graph-playbook.md`)
 
