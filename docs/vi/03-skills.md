@@ -21,6 +21,8 @@ Các ví dụ dưới đây là **minh họa, chưa chạy** trên repo của b�
 
 ## 3.1 `dk:init`
 
+**Chỉ bạn mới chạy được** (từ 1.14.0): gõ `/dk:init` (`$dk:init` trong Codex). Init ghi `.dev-kit/`, chạy cả bộ test và có thể cài tool, nên agent và các skill khác không tự chạy nó (`disable-model-invocation`, và `allow_implicit_invocation: false` cho Codex); controller nào cần init thì bảo bạn chạy.
+
 **Dùng khi:** dùng dev-kit lần đầu trên một máy hoặc một repo; để kiểm tra lại phần thiết lập; hoặc để chạy lại một phần: `dk:init index` (ví dụ trong một worktree mới), `dk:init baseline`, `dk:init standards`, `dk:init standards <một rule viết bằng lời>` (thêm một mục), `dk:init constraints`.
 
 **Nguyên tắc:**

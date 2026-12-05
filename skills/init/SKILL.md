@@ -1,6 +1,7 @@
 ---
 name: init
-description: Sets up dev-kit for this machine and repo: commands, base branch, graph indexes, test baseline and the repo's standards. Use once before first using dev-kit controllers, to re-check the setup, or to re-run one part (index, baseline, standards, constraints). Not for working a card (use the dk controllers for that).
+description: Set up dev-kit for this repo (commands, base branch, graph indexes, test baseline, standards); add baseline, standards, index or constraints to redo one part.
+disable-model-invocation: true
 ---
 
 # init

@@ -18,6 +18,8 @@ The examples below are **illustrations, not run** on your repo. Real examples ar
 
 ## 3.1 `dk:init`
 
+**Started by you only** (since 1.14.0): type `/dk:init` (`$dk:init` in Codex). It writes `.dev-kit/`, runs the whole test suite and may install tools, so the agent and other skills do not start it on their own (`disable-model-invocation`, and `allow_implicit_invocation: false` for Codex); a controller that needs it tells you to run it.
+
 **Use when:** using dev-kit for the first time on a machine or a repo; to re-check the setup; or to re-run one part: `dk:init index` (for example in a new worktree), `dk:init baseline`, `dk:init standards`, `dk:init standards <a rule in words>` (adds one item), `dk:init constraints`.
 
 **Principles:**

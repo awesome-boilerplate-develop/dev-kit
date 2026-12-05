@@ -21,6 +21,8 @@
 
 ## 3.1 `dk:init`
 
+**起動できるのはユーザーだけ**（1.14.0 から）: `/dk:init`（Codex では `$dk:init`）と入力する。`.dev-kit/` を書き、テスト全体を実行し、ツールをインストールすることもあるため、エージェントや他のスキルは自分から起動しない（`disable-model-invocation`、Codex では `allow_implicit_invocation: false`）。必要なコントローラーは実行するよう伝える。
+
 **使う場面:** マシンまたはリポジトリで初めて dev-kit を使うとき。セットアップを再確認するとき。または 1 つの部分だけやり直すとき: `dk:init index`（例えば新しい worktree で）、`dk:init baseline`、`dk:init standards`、`dk:init standards <言葉で書いたルール>`（項目を 1 つ追加）、`dk:init constraints`。
 
 **原則:**

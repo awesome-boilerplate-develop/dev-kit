@@ -21,6 +21,8 @@
 
 ## 3.1 `dk:init`
 
+**只能由你启动**（从 1.14.0 起）：输入 `/dk:init`（Codex 中为 `$dk:init`）。它会写 `.dev-kit/`、运行整个测试套件并可能安装工具，所以代理和其他技能不会自行启动它（`disable-model-invocation`，Codex 用 `allow_implicit_invocation: false`）；需要它的控制器会提示你运行。
+
 **使用场景：** 在一台机器或一个仓库上首次使用 dev-kit；重新检查设置；或重新运行其中一部分：`dk:init index`（例如在新的 worktree 中）、`dk:init baseline`、`dk:init standards`、`dk:init standards <用文字写的规则>`（新增一个条目）、`dk:init constraints`。
 
 **原则：**
