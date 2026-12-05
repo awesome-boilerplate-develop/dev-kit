@@ -1,7 +1,7 @@
 # dev-kit changelog
 
-## Unreleased
-`dk:init` slimmed down: one pass for the standards, one question for them, and only what the agent cannot learn from the code.
+## 1.12.0 (2026-12-05)
+`dk:init` slimmed down: one pass for the standards, one question for them, and only what the agent cannot learn from the code. The skills that load standards get the list from a script.
 - **Instructions cut from ~6,600 to ~2,450 words:** `SKILL.md` (69 lines) and one reference, `references/standards.md`, replace `standards-interview.md`, `quick-setup.md`, `writing-standards.md` and `constraints-question.md`.
 - **One pass instead of three stages and two modes:** the quick-or-detailed question, the per-group questions, the stage 3 loop, the tick forms and the per-item confirmation round are gone. The probe drafts, the user answers one ticked checklist (`A` write, `B` stop, Other: `+ID`/`-ID` or a convention in their own words, which the agent drafts and checks against the code). A full run asks at most five questions: commands, indexes, a large test suite, a red baseline, the read-back.
 - **The standards probe looks further** (after the testbed run of 24 inits on six clinic fixtures): in-house libraries are also folders inside the repo (`src/@ui-kit`, `src/@core/ui-kit`, behind a `paths` alias or a barrel) and unscoped packages the team owns (`nestjs-typeorm3-kit`); 1.11.0 and the first draft found the in-repo kits in 4 of 8 web/app runs and the package in none. A new probe item reads the obligations a README, `docs/` or code comments state (audit every medical read, a hand-written migration per entity change): 1.11.0 wrote both on the clinic API, the first draft neither. Server-side kit items stay on in a server project before its first route (a blank NestJS API had S1 switched off in 2 of 4 runs).
