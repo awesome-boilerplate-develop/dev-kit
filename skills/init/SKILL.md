@@ -43,7 +43,7 @@ Other: type your own answer
 
 ### 2. Probe (no questions)
 - Record `git status --porcelain`.
-- Detect the test/lint/build commands, the stack, the linters and type checkers with their configs, files already tracked under `.dev-kit/`, and the project's own `GLOSSARY.md`, `docs/adr/`, `CONSTRAINTS.md`.
+- Detect the test/lint/build commands, run with the package manager the repo declares (`packageManager` in `package.json`, else its lock file: `bun.lock`/`bun.lockb` bun, `pnpm-lock.yaml` pnpm, `yarn.lock` yarn, `package-lock.json` npm), the stack, the linters and type checkers with their configs, files already tracked under `.dev-kit/`, and the project's own `GLOSSARY.md`, `docs/adr/`, `CONSTRAINTS.md`.
 - **Base branch:** `origin/HEAD` alone is not enough. Compare it with the branch the newest merge commits go into (across `refs/remotes`) and the current branch's upstream, with each one's last commit date and how far ahead it is. If they disagree, step 3 offers them as choices with that evidence.
 
 ### 3. Commands and base branch (question)
