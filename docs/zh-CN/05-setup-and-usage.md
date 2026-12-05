@@ -101,7 +101,7 @@ lab 测量了 17 个 SWE Django 任务（Haiku）：有索引和没有索引都�
 Use skill dk:init for this repo.
 ```
 
-agent 会先探查仓库，然后依次一次问一个问题：命令和基础分支、graph 索引、baseline（仅在它是红的时候）、快速还是详细设置（快速会采用各行 Recommended，只在最后问一次，给出一份已勾选 Recommended 条目的清单，由你增减）、分三个阶段的 standards（扫描在你的代码中找到的内容、kit 建议的内容，然后是一个收集你自己的约定和检查的循环；最后读回一次），以及可选的 `CONSTRAINTS.md`。每个问题都会给出依据和一行 Recommended；回复 “default”、“skip” 或你自己的答案。它会创建 `.dev-kit/`（被 git 忽略，无需提交）。之后若要重做某一部分：`dk:init index`、`dk:init baseline`、`dk:init standards [found|kit|own]`。
+agent 会先探查仓库，然后依次一次问一个问题：命令和基础分支、graph 索引、现在运行测试还是稍后测量（仅在测试文件达到 500 个或以上时）、baseline（仅在它是红的时候），以及一份推荐条目已勾选的 standards 清单（扫描在你的代码中找到的内容、kit 的建议、Do-not-flag 列表；你可以增减条目，或描述你自己的约定）。每个问题都会给出证据和一个 Recommended 答案；回复 "default"、"skip" 或你的答案即可。它会创建 `.dev-kit/`（被 git 忽略，无需提交）。之后要重做某一部分：`dk:init index`、`dk:init baseline`、`dk:init standards`；新增一条规则：`dk:init standards <用文字写的规则>`；可选的质量门槛：`dk:init constraints`。
 
 **在各个 CLI 上启动 `dk:init`**（dev-kit 1.4.x，2026-10-15 在一个私有仓库上的运行；如需要，可在第一条消息里加上"用越南语提问和回答"或你的语言）：
 
