@@ -1,6 +1,6 @@
 # dev-kit changelog
 
-## Unreleased
+## 1.13.0 (2026-12-05)
 Controllers no longer guess the base branch and check command, and say when `config.yml` comes from an older dev-kit (after reading `setup-matt-pocock-skills` of mattpocock/skills: a skill whose output is wrong without the setup says so; one that is only less sharp carries on).
 - **No config, no guess:** `story-runner`, `bug-fixer`, `code-refactor` and `pre-pr-check` used `main` and `make check` when `.dev-kit/config.yml` was missing. They now take the default branch from `origin/HEAD` (else a local `main`) and the check command the repo has (`Makefile` `check`, `package.json` `test`, a command in the README), and stop with "run `/dk:init` first" when either is missing. A wrong base branch reviews the wrong diff: on a real repo whose work goes into `master-p2b`, `main` does not exist. There `origin/HEAD` still names a `master` left since August, so only `dk:init` (which reads where merges go) gets the branch right; without a config the controllers now use `master`, not a branch that is not there.
 - **`kit_version` in `config.yml`:** `dk:init` writes the dev-kit version on every run. `scripts/list_standards.py`, which every controller runs, prints a `note:` when it is missing or older than the kit, and the controllers put it in the report's open questions. 1.12.0 added `baseline: not-measured`; a config from before that did not know it. Tested by `test_list_standards.py`.
