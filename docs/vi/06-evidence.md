@@ -331,6 +331,21 @@ Hai lần chạy `dk:init standards` tương tác trên omp (Opus 5.5) với b�
 - **Form:** nhãn ghi trạng thái bằng chữ (`bật · C1 …`, `tắt · S1 …`), mục giữ nguyên nằm cuối và được chọn sẵn làm Recommended; omp tick bằng `␣` và gửi bằng `⏎`.
 - **Chỗ hụt, đã sửa trong skill:** lần 1 gom S1–S3 vào ghi chú "không đưa ra" thay vì dòng `☐`; một dòng Do-not-flag được tick nhưng chưa có file khiến agent tự tạo `coding/baseline.md` sau khi đã duyệt. Sau khi đổi tick, agent nêu thay đổi ngay trong câu hỏi ("C5 đã tắt") thay vì hiện lại checklist; skill giờ chỉ yêu cầu hiện lại các dòng đã đổi.
 
+### Standards trên dk-testbed (dev-kit 1.12.0–1.13.0, 2026-12-04/05)
+
+Sáu repo phòng khám sinh ra (web, app, api; trống và có code nghiệp vụ), mỗi lượt chạy từ một commit đã ghim; Haiku 5.5, headless, cách ly. Card story chạy với `.dev-kit/` của một lượt `dk:init` driven (có standards) và không có standards.
+
+| | Không có standards | Có standards |
+|---|---|---|
+| 8 card story, 34 lượt | đạt mọi mục bắt buộc ở 7 card | đạt mọi mục bắt buộc ở 7 card |
+| Bảng trong drawer, cạnh một drawer dùng `Table` thô của antd (5 lượt mỗi bên) | bảng nội bộ 4/5 | bảng nội bộ 5/5 |
+| `pre-pr-check` một nhánh có `Table` thô (2–4 lượt mỗi bên) | không nhận ra, 0/4 | nhận ra, dẫn rule, 2/2 |
+
+- **Code chỉ ra gì, agent làm theo:** không có standards, agent vẫn thêm mock, nhãn enum, migration, mục menu và transaction mỗi khi code bên cạnh có mẫu, kể cả cạnh một màn dùng `ScrollView` + `map` và một service không có `@DefTransaction`.
+- **Standards có tác dụng ở đâu:** một quy ước nằm cạnh ví dụ làm ngược (`Table` thô), và trong review, nơi reviewer đối chiếu diff với rule.
+- **Đã thử và bỏ:** `dk:init` chỉ tick mục mà code có ví dụ làm ngược, và `pre-pr-check` đề xuất standard sau một finding (18 lượt). Mục bắt buộc của init giảm từ 84 xuống 82/86 và số mục viết ra từ 27 xuống 16; một lượt web bỏ rule bảng nội bộ. Không có đề xuất nào: thiếu standard thì review không thấy `Table` thô. Rule được viết từ đầu, như 1.12.0.
+- **Nạp standards:** một lượt story liệt kê `.dev-kit/standards/*`, chỉ thấy thư mục topic và không nạp standard nào trong 3 standard của dự án; từ 1.12.0 `scripts/list_standards.py` liệt kê chúng (2/2 lượt nạp đủ 3).
+
 ## 6.4 Những phát hiện đã đưa vào thiết kế
 
 | Phát hiện | Thay đổi trong dev-kit |
@@ -341,6 +356,7 @@ Hai lần chạy `dk:init standards` tương tác trên omp (Opus 5.5) với b�
 | Một part làm controller dừng giữa chừng | Rule F1 |
 | SDD và 4 reviewer không làm code đúng hơn mà tốn nhiều | Rule C1, C2 |
 | Một rule trông như thắng 6/6 hóa ra là overfitting | Quy trình bật rule: phải qua ≥ 5 bài mới |
+| Thiếu standard thì cả lượt story lẫn review đều không thấy một quy ước nằm cạnh ví dụ làm ngược; standard "mọc dần từ finding" chưa lần nào được đề xuất | `dk:init` viết rule từ đầu (1.12.0); bỏ cách làm dần |
 
 ## 6.5 Giới hạn của phép đo
 

@@ -329,6 +329,21 @@ Two interactive `dk:init standards` runs on omp (Opus 5.5) on the React Native c
 - **Forms:** labels carried the state as a word (`bật · C1 …`, `tắt · S1 …`), the keep option came last and was pre-selected as Recommended; omp ticks with `␣` and submits with `⏎`.
 - **Gaps, fixed in the skill:** run 1 put S1–S3 in a not-offered note rather than `☐` lines; a ticked Do-not-flag line with no file made the agent create `coding/baseline.md` after the approval. After the change the agent named it in the question ("C5 đã tắt") instead of showing the checklist again; the skill now asks for the changed lines only.
 
+### Standards on the dk-testbed (dev-kit 1.12.0–1.13.0, 2026-12-04/05)
+
+Six generated clinic repos (web, app, api; blank and with business code), each run from a pinned commit; Haiku 5.5, headless, isolated. Story cards ran with the `.dev-kit/` of a driven `dk:init` (standards included) and without standards.
+
+| | Without standards | With standards |
+|---|---|---|
+| 8 story cards, 34 runs | every required check on 7 cards | every required check on 7 cards |
+| Drawer list next to a drawer with a raw antd `Table` (5 runs each) | in-house table 4 of 5 | in-house table 5 of 5 |
+| `pre-pr-check` of a branch with the raw `Table` (2–4 runs each) | raw table not noticed, 0 of 4 | noticed, rule cited, 2 of 2 |
+
+- **What the code shows, the agent follows:** without standards it added the mock entry, enum labels, migration, menu entry and transaction every time neighbouring code showed them, also next to a screen built with `ScrollView` + `map` and a service with no `@DefTransaction`.
+- **Where standards counted:** a convention next to a counterexample (the raw `Table`), and in review, where the reviewer checks the diff against the rule.
+- **Tried and dropped:** `dk:init` ticking only items with a counterexample in the code, and `pre-pr-check` proposing a standard after a finding (18 runs). Required init checks fell from 84 to 82 of 86 and items written from 27 to 16; one web run left out the in-house table rule. No proposal was made: without the standard the review did not see the raw table. Rules are written up front, as in 1.12.0.
+- **Loading:** one story run listed `.dev-kit/standards/*`, saw only topic folders and loaded none of its three project standards; since 1.12.0 `scripts/list_standards.py` lists them (2 of 2 runs loaded all three).
+
 ## 6.4 Findings that went into the design
 
 | Finding | Change in dev-kit |
@@ -339,6 +354,7 @@ Two interactive `dk:init standards` runs on omp (Opus 5.5) on the React Native c
 | A part makes the controller stop midway | Rule F1 |
 | SDD and 4 reviewers do not make code more correct but cost a lot | Rules C1, C2 |
 | A rule that looked like a 6/6 win turned out to be overfit | Rule-enabling procedure: must pass ≥ 5 new tasks |
+| Without a standard, neither the story run nor the review saw a convention next to a counterexample; standards grown from review findings never got proposed | `dk:init` writes rules up front (1.12.0); the lazy variant was dropped |
 
 ## 6.5 Limits of the measurement
 
