@@ -47,7 +47,7 @@ Other: type your own answer
 
 ### 3. Commands and base branch (question)
 - Show what you detected; the user confirms or corrects.
-- Create `.dev-kit/` with `specs/`, `plans/`, `reports/` and a `.gitignore` containing `*`; write `.dev-kit/config.yml` from `${CLAUDE_PLUGIN_ROOT}/templates/config.yml`.
+- Create `.dev-kit/` with `specs/`, `plans/`, `reports/` and a `.gitignore` containing `*`; write `.dev-kit/config.yml` from `${CLAUDE_PLUGIN_ROOT}/templates/config.yml`, with `kit_version` set to the `version` in `${CLAUDE_PLUGIN_ROOT}/.claude-plugin/plugin.json` (a re-run sets it again).
 
 ### 4. Graph indexes (question, default yes)
 - In the question, give the expected size: count tracked source files (`.ts`, `.py`, `.cs`, `.go`, `.java`, …), about 0.16 MB each for codegraph and 0.6 MB each for code-review-graph.

@@ -12,7 +12,7 @@
 | **Parts** | ステップで言及されたときだけ part を読む。part は skill ではない |
 | **Rules** | `rules/RULES.md` で on になっている rule を適用する: F1、F2、C1、C2、G1、T1、S1、O1、pre-pr-check では R1（[04](../en/04-rules.md)、英語） |
 | **Graph** | リポジトリに codegraph/CRG のインデックスがあれば rule G1 に従って使い、なければ省略する |
-| **Commands** | `.dev-kit/config.yml` があればそこからチェックコマンドとベースブランチを取る。なければ `make check` またはリポジトリのテストコマンドと `main` を使う |
+| **Commands** | `.dev-kit/config.yml` があればそこからチェックコマンドとベースブランチを取る。なければリポジトリの既定ブランチ（`origin/HEAD`、なければ `main`）とテストコマンドを使い、どちらかが見つからなければ「`/dk:init` を実行」と伝えて止まる |
 | **Outputs** | すべて `.dev-kit/` に書く（rule O1）。`templates/report.md` に沿ったレポートで終える。重大度は blocker/major/minor の尺度を使う（rule S1） |
 
 以下の例は**説明用で、実行はされていません**。実際の例は lab にあります。[06](../en/06-evidence.md)（英語）を参照してください。
