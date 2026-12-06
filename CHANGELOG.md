@@ -1,6 +1,6 @@
 # dev-kit changelog
 
-## Unreleased
+## 1.14.0 (2026-12-06)
 - **Commands use the repo's package manager:** `dk:init` takes it from `packageManager` in `package.json`, else from the lock file. On the dk-testbed API (`packageManager: bun@1.3.14`, `bun.lock`) 3 of 14 init runs wrote `npm run test`.
 - **`dk:init` is started by the user only:** `disable-model-invocation: true` (Claude Code) and `policy.allow_implicit_invocation: false` (Codex). It writes `.dev-kit/`, runs the whole test suite and may install tools; the agent or another skill should not start it on a guess. Controllers already tell the user to run `/dk:init` when they need it (1.13.0). Its description is now a one-line summary for people browsing commands. From `setup-matt-pocock-skills`, which is user-invoked for the same reason.
 - **Checked** on the dk-testbed (Haiku 5.5, `claude -p "/dk:init"`): init-web-impl headless and driven 8/8 each; four API init runs all wrote `bun run test`.
