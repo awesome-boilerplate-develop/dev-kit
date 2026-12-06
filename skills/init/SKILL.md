@@ -1,6 +1,7 @@
 ---
 name: init
-description: Sets up dev-kit for this machine and repo: commands, base branch, graph indexes, test baseline and the repo's standards. Use once before first using dev-kit controllers, to re-check the setup, or to re-run one part (index, baseline, standards, constraints). Not for working a card (use the dk controllers for that).
+description: Set up dev-kit for this repo (commands, base branch, graph indexes, test baseline, standards); add baseline, standards, index or constraints to redo one part.
+disable-model-invocation: true
 ---
 
 # init
@@ -42,7 +43,7 @@ Other: type your own answer
 
 ### 2. Probe (no questions)
 - Record `git status --porcelain`.
-- Detect the test/lint/build commands, the stack, the linters and type checkers with their configs, files already tracked under `.dev-kit/`, and the project's own `GLOSSARY.md`, `docs/adr/`, `CONSTRAINTS.md`.
+- Detect the test/lint/build commands, run with the package manager the repo declares (`packageManager` in `package.json`, else its lock file: `bun.lock`/`bun.lockb` bun, `pnpm-lock.yaml` pnpm, `yarn.lock` yarn, `package-lock.json` npm), the stack, the linters and type checkers with their configs, files already tracked under `.dev-kit/`, and the project's own `GLOSSARY.md`, `docs/adr/`, `CONSTRAINTS.md`.
 - **Base branch:** `origin/HEAD` alone is not enough. Compare it with the branch the newest merge commits go into (across `refs/remotes`) and the current branch's upstream, with each one's last commit date and how far ahead it is. If they disagree, step 3 offers them as choices with that evidence.
 
 ### 3. Commands and base branch (question)
