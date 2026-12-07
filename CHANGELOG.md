@@ -9,7 +9,11 @@ Parts synced with their upstreams, fixes only: Superpowers v6.4.2 → v7.0.2, ag
 - **`grilling` waits for its fact-finding subagents** before asking: questions asked early could change, or arrive in extra batches, while the user was answering. It matches rule F2.
 - `requesting-code-review`'s example takes the commit id with `cut` instead of `awk`.
 - **Docs:** `01-overview` (upstream versions) in English, Vietnamese, Japanese and Chinese.
-- **Checked:** the substitutions that turn upstream SDD into the kit's copy reproduce the 1.11.0 copy byte for byte from 6.4.2 before being applied to 7.0.2; `sdd-workspace`, `task-brief`, `review-package` and `sdd-repo` run in a scratch repo with a plan in `.dev-kit/plans/`. No agent run yet.
+- **Checked:** the substitutions that turn upstream SDD into the kit's copy reproduce the 1.11.0 copy byte for byte from 6.4.2 before being applied to 7.0.2; `sdd-workspace`, `task-brief`, `review-package` and `sdd-repo` run in a scratch repo with a plan in `.dev-kit/plans/`.
+- **Checked on the dk-testbed** (Claude Code 2.1.337, Haiku 5.5, isolated, headless; `dkt-clinic-api-impl`, one card that joins doctor leave and who cancelled, 19 checks; this branch against v1.14.0, 2 runs each per case, 16.57 USD):
+  - `dk:story-runner` on the card: 19/19 in 7 of 8 runs, but it took SDD in none, even with "take the large-work path" in the prompt; it read the SDD part and wrote the code in the main session. The eighth run did the work in a worktree (3 commits, GO, branch kept), which the testbed's scorer does not look at.
+  - SDD run directly on a written 5-task plan: 19/19 in all 4 runs, each with one implementer and one task reviewer per task, a final review, `sdd-workspace`, `task-brief`, `review-package` and the ledger in `.dev-kit/sdd/`; new 3.46 and 2.41 USD, old 2.52 and 2.97. Both new runs read `references/preflight.md` before Task 1; one read `references/final-review.md` before the final review, the other ran the final review by its rules (one fix wave, one scoped re-review) without reading it.
+  - Not tested: the fix loop on this branch. Neither new run had a task-level fix round, so `references/fix-loop.md`, which now holds the round cap, was never read.
 
 ## 1.14.0 (2026-12-06)
 - **Commands use the repo's package manager:** `dk:init` takes it from `packageManager` in `package.json`, else from the lock file. On the dk-testbed API (`packageManager: bun@1.3.14`, `bun.lock`) 3 of 14 init runs wrote `npm run test`.
