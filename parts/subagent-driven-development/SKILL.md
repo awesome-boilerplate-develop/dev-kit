@@ -301,8 +301,9 @@ finding, or a ⚠️ item you confirmed as a real gap.
 
 When it triggers, read [references/fix-loop.md](references/fix-loop.md) and
 follow it. Read it again before every round, even if you read it earlier in
-this session: it holds the round cap, the breaker, and the ledger line each
-round writes, and your memory of it does not survive compaction.
+this session: it holds the round cap (dev-kit: 5 rounds a task, then adjudicate,
+never a sixth), the breaker, and the ledger line each round writes, and your
+memory of it does not survive compaction.
 
 ### 5. Complete the task
 
