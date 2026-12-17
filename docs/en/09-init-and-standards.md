@@ -68,6 +68,7 @@ Anything the agent can discover from neighbouring code (naming, file structure, 
 ```markdown
 ---
 id: coding/review-basics            # <topic>/<short-name>, kebab-case
+topic: coding                        # required; equals the folder name
 scope: kit                           # kit | team | project
 status: experimental                 # experimental | validated
 applies_to: ["**/*"]

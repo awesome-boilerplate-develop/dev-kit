@@ -98,8 +98,10 @@ Lab đã đo 17 tác vụ SWE Django (Haiku): có và không có index đều gi
 ## 5.7 Lần đầu trên một repo
 
 ```text
-Use skill dk:init for this repo.
+/dk:init
 ```
+
+Trên Codex gõ `$dk:init`; bảng bên dưới có lệnh cho từng CLI. Từ 1.14.0 chỉ bạn mới khởi động được `dk:init`: agent không tự gọi nó được, nên hãy gõ lệnh thay vì nhờ agent bằng lời.
 
 Agent probe repo trước, rồi hỏi từng câu một, theo thứ tự: lệnh và base branch, index graph, chạy test ngay hay đo sau (chỉ khi có từ 500 file test trở lên), baseline (chỉ khi nó đỏ), và một checklist tiêu chuẩn với các mục được khuyến nghị đã tick sẵn (những gì probe tìm thấy trong code của bạn, những gì kit gợi ý, danh sách Do-not-flag; bạn thêm hoặc bỏ mục, hoặc mô tả một quy ước của riêng bạn). Mỗi câu hỏi cho thấy bằng chứng và một câu trả lời Recommended; hãy trả lời "default", "skip" hoặc câu trả lời của bạn. Nó tạo `.dev-kit/` (được git bỏ qua, không có gì để commit). Để làm lại một phần sau này: `dk:init index`, `dk:init baseline`, `dk:init standards`; để thêm một rule: `dk:init standards <rule viết bằng lời>`; cho mức chuẩn chất lượng tùy chọn: `dk:init constraints`.
 
