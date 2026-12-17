@@ -98,8 +98,10 @@ lab 测量了 17 个 SWE Django 任务（Haiku）：有索引和没有索引都�
 ## 5.7 第一次在一个仓库上使用
 
 ```text
-Use skill dk:init for this repo.
+/dk:init
 ```
+
+在 Codex 上输入 `$dk:init`；下表列出了每个 CLI 的命令。自 1.14.0 起只有你能启动 `dk:init`：agent 无法自行启动它，所以请输入命令，而不是用文字让 agent 去做。
 
 agent 会先探查仓库，然后依次一次问一个问题：命令和基础分支、graph 索引、现在运行测试还是稍后测量（仅在测试文件达到 500 个或以上时）、baseline（仅在它是红的时候），以及一份推荐条目已勾选的 standards 清单（扫描在你的代码中找到的内容、kit 的建议、Do-not-flag 列表；你可以增减条目，或描述你自己的约定）。每个问题都会给出证据和一个 Recommended 答案；回复 "default"、"skip" 或你的答案即可。它会创建 `.dev-kit/`（被 git 忽略，无需提交）。之后要重做某一部分：`dk:init index`、`dk:init baseline`、`dk:init standards`；新增一条规则：`dk:init standards <用文字写的规则>`；可选的质量门槛：`dk:init constraints`。
 

@@ -1,6 +1,6 @@
 ---
-id: <topic>/<short-name>          # kebab-case; team files may use <team>/<short-name>
-topic: <architecture|coding|testing|security|ui|api|data|ops|process>
+id: <topic>/<short-name>          # kebab-case; equals <folder>/<file name>, in team folders too
+topic: <architecture|coding|testing|security|ui|api|data|ops|process>   # required; equals the folder
 scope: <kit|team|project>
 status: experimental              # experimental | validated
 applies_to: ["<glob>"]            # files this standard is about

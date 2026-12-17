@@ -95,8 +95,10 @@ The lab measured 17 SWE Django tasks (Haiku): with and without an index both sol
 ## 5.7 First time on a repo
 
 ```text
-Use skill dk:init for this repo.
+/dk:init
 ```
+
+On Codex type `$dk:init`; the table below has the command for each CLI. Since 1.14.0 only you can start `dk:init`: the agent cannot start it by itself, so type the command instead of asking for it in words.
 
 The agent probes the repo first, then asks one question at a time, in order: commands and base branch, graph indexes, whether to run the tests now or later (only with 500 or more test files), the baseline (only if it is red), and one checklist of standards with the recommended items ticked (what the probe found in your code, what the kit suggests, the Do-not-flag list; you add or remove items, or describe a convention of your own). Each question shows its evidence and a Recommended answer; reply "default", "skip" or your answer. It creates `.dev-kit/` (ignored by git, nothing to commit). To redo one part later: `dk:init index`, `dk:init baseline`, `dk:init standards`; to add one rule: `dk:init standards <the rule in words>`; for the optional quality bar: `dk:init constraints`.
 
