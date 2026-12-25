@@ -394,7 +394,11 @@ class Auth:
         self.header, self.refresh, self.hint = header, refresh, hint
 
 
-def az_token(tenant=None):
+AZ_SWITCHES = "az login with another account makes it the active one for the whole machine"
+
+
+def az_token(tenant=None, login=None):
+    login = login or f"{script_cmd()} login azure --org <org>"
     try:
         if tenant:
             r = subprocess.run(["az", "account", "show", "--query", "tenantId", "-o", "tsv"],
@@ -403,12 +407,12 @@ def az_token(tenant=None):
                 raise Fail(f"could not confirm that az is signed in to tenant {tenant}: run az login --tenant {tenant}")
             if r.stdout.strip().lower() != tenant.lower():
                 raise Fail(f"az is signed in to tenant {r.stdout.strip()}, this repo uses {tenant}: "
-                           f"run az login --tenant {tenant}")
+                           f"store a PAT for this board only with {login}, or run az login --tenant {tenant} ({AZ_SWITCHES})")
         r = subprocess.run(["az", "account", "get-access-token", "--resource", ADO_RESOURCE,
                             "--query", "accessToken", "-o", "tsv"], capture_output=True, text=True, timeout=TIMEOUT)
     except FileNotFoundError:
         raise Fail("no ADO credential: install the Azure CLI and run az login, or run "
-                   f"{script_cmd()} login azure --org <org>") from None
+                   f"{login}") from None
     except subprocess.TimeoutExpired:
         raise Fail(f"az gave no token within {TIMEOUT}s (expired login, MFA, or another az call hung): run az login"
                    + (f" --tenant {tenant}" if tenant else "")) from None
@@ -440,8 +444,9 @@ def ado_auth(org, profile, tenant, env):
     if entry and entry.get("type") == "pat":
         return Auth(basic("", entry["key"]), hint=f"the PAT may have expired: run {login}")
     tenant = tenant or (entry or {}).get("tenant")
-    return Auth(az_token(tenant), refresh=lambda: az_token(tenant),
-                hint="run az login" + (f" --tenant {tenant}" if tenant else ""))
+    return Auth(az_token(tenant, login), refresh=lambda: az_token(tenant, login),
+                hint=f"the account az is signed in with has no access to {org}. Store a PAT for this board only with "
+                     f"{login}, or run az login" + (f" --tenant {tenant}" if tenant else "") + f" ({AZ_SWITCHES})")
 
 
 # ---------- references ----------

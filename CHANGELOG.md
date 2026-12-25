@@ -1,5 +1,10 @@
 # dev-kit changelog
 
+## Unreleased
+Both found by running 1.15.0 in interactive sessions on two test repos.
+- **An Azure DevOps sign-in no longer costs you your work account:** when `az` is signed in with an account the organisation rejects, `ticket.py` and `dk:ticket` recommend a PAT for that organisation first, and say that `az login` changes the active account for the whole machine. They used to say only "run az login".
+- **A `config.yml` with only `ticket:`** (written by `dk:ticket` before `dk:init` ran): the controllers now look up the missing base branch and check command as they do without a config, and `list_standards.py` says the `dk:init` settings are missing instead of blaming an older dev-kit. On the dk-testbed one `dk:story-runner` run with such a config (Haiku 5.5, 0.07 USD) took `main` and the `package.json` test, passed 10/10 and told the user to run `/dk:init`.
+
 ## 1.15.0 (2026-12-25)
 Parts synced with their upstreams, fixes only: Superpowers v6.4.2 → v7.0.2, agent-skills 0.6.12 → 0.6.19, one line of `grilling` from mattpocock/skills `main`. Upstream changes were merged three-way onto the kit's copies, so every dev-kit edit in `UPSTREAM.md` stays. Not taken: `quality-gate.mjs`, `code-review` on uncommitted work (it would review a different diff from the one `dk:pre-pr-check` reports), the `domain-modeling` changes (unreleased), Superpowers' new `brainstorming`.
 - **`subagent-driven-development` survives compaction:** the fix loop, final review, report handling, resuming, pre-flight, batching and cannot-verify move to `references/`, read from disk at the step that needs them (the fix loop before every round); `SKILL.md` is 19,990 bytes, under the 20,000 characters Claude Code re-attaches after a compaction. Upstream reported a session that lost the five-round cap this way and ran 18 fix rounds on one task.

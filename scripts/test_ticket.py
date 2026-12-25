@@ -145,13 +145,27 @@ class Credentials(unittest.TestCase):
         with mock.patch.object(ticket, "az_token", return_value="Bearer az") as az:
             a = ticket.ado_auth("other", None, "tid", {})
             self.assertEqual(a.header, "Bearer az")
-            az.assert_called_with("tid")
+            self.assertEqual(az.call_args.args[0], "tid")
+            self.assertIn("login azure --org other", az.call_args.args[1])
 
     def test_wrong_tenant_names_the_login(self):
         done = mock.Mock(returncode=0, stdout="t-other\n")
         with mock.patch.object(ticket.subprocess, "run", return_value=done):
-            with self.assertRaisesRegex(ticket.Fail, "az login --tenant t-mine"):
+            with self.assertRaisesRegex(ticket.Fail, "PAT .* az login --tenant t-mine"):
                 ticket.az_token("t-mine")
+
+    def test_rejected_az_account_offers_a_pat_before_az_login(self):
+        """az may be signed in with a work account: telling the user to run az login alone would switch it."""
+        def rejected(url, auth, body=None, raw=False):
+            raise ticket.Unauthorized("token rejected")
+        with mock.patch.object(ticket.subprocess, "run", lambda *a, **k: mock.Mock(returncode=0, stdout="t\n")), \
+                mock.patch.object(ticket, "load_credentials", dict), mock.patch.object(ticket, "request", rejected):
+            with self.assertRaises(ticket.Fail) as e:
+                ticket.Ado("acme", "P", ticket.ado_auth("acme", None, None, {})).whoami()
+        said = str(e.exception)
+        self.assertIn("login azure --org acme", said)
+        self.assertLess(said.index("login azure --org acme"), said.index("az login"))
+        self.assertIn("whole machine", said)
 
     def test_unconfirmed_tenant_gets_no_token(self):
         for shown in (mock.Mock(returncode=1, stdout="", stderr="Please run 'az login'"), mock.Mock(returncode=0, stdout="\n")):
@@ -484,7 +498,7 @@ class Lookup(unittest.TestCase):
     def run_cmd(self, cmd, args, cfg, routes):
         fake = Fake(routes)
         with tempfile.TemporaryDirectory() as d, mock.patch.object(ticket, "request", fake), \
-                mock.patch.object(ticket, "az_token", lambda tenant=None: "Bearer t"), \
+                mock.patch.object(ticket, "az_token", lambda tenant=None, login=None: "Bearer t"), \
                 mock.patch.object(ticket, "load_credentials", dict), mock.patch("builtins.print") as out:
             cwd = os.getcwd()
             os.chdir(d)

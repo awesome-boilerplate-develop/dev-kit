@@ -50,10 +50,15 @@ The user does this; you guide them in numbered steps, with full links and the ex
   3. Say "done" here.
 
   Environment variables `JIRA_EMAIL` + `JIRA_API_TOKEN` also work.
-- **Azure DevOps:**
-  1. With the Azure CLI installed, run `az login` in their terminal (`az login --tenant <tenant>` for a work account; in Claude Code they can type `! az login` here) and sign in in the browser.
-  2. Say "done" here.
+- **Azure DevOps:** the error of step 4 says which case it is.
+  - **`az is not logged in`:** nobody is signed in, so `az login` is the short way: they run it in their terminal (`az login --tenant <tenant>` for a work account; in Claude Code they can type `! az login` here), sign in in the browser and say "done" here.
+  - **az is signed in, but this org rejects it** (HTTP 401, 403 or 404, another tenant), or az is not installed: recommend a PAT, which is used for this org only.
+    1. Create one with scope Work Items (Read) at `https://dev.azure.com/<org>/_usersSettings/tokens`, signed in to the browser with the account that can open the board.
+    2. In their own terminal, not in this chat, run `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/ticket.py login azure --org <org>`; it asks for the PAT (input hidden).
+    3. Say "done" here.
 
-  Without az: create a PAT with scope Work Items (Read) at `https://dev.azure.com/<org>/_usersSettings/tokens`, then run `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/ticket.py login azure --org <org>` in their own terminal; or set `AZURE_DEVOPS_EXT_PAT`.
+    Offer `az login` only as the second choice, and say what it does: the new account becomes the active one for the whole machine, also for other projects that use az. A 404 can also mean a wrong org name: show the org and let them correct it.
+
+  Environment variable `AZURE_DEVOPS_EXT_PAT` also works.
 
 After "done", run the check once more. If it still fails, show the error and leave it for later; do not retry in a loop.

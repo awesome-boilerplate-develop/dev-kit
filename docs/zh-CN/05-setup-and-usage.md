@@ -154,7 +154,7 @@ Use skill dk:bug-fixer for this card:
 | 看板 | 方法 |
 |---|---|
 | Jira Cloud | `python3 <dev-kit>/scripts/ticket.py login jira --site <site>.atlassian.net`：邮箱和在 https://id.atlassian.com/manage-profile/security/api-tokens 创建的 API token，保存在 `~/.dev-kit/credentials.json`（权限 600）。或设置 `JIRA_EMAIL` 和 `JIRA_API_TOKEN` |
-| Azure DevOps | `az login`（公司账号加 `--tenant <tenant>`）；Azure CLI 会自己刷新 token。没有 Azure CLI 时：用在 `https://dev.azure.com/<org>/_usersSettings/tokens` 创建、权限为 Work Items (Read) 的 PAT 运行 `ticket.py login azure --org <org>`，或设置 `AZURE_DEVOPS_EXT_PAT` |
+| Azure DevOps | `az login`（公司账号加 `--tenant <tenant>`）；Azure CLI 会自己刷新 token。 如果 az 已用无法访问该 organisation 的账号登录，请改用 PAT（见后）：重新运行 `az login` 会切换整台机器当前使用的账号。没有 Azure CLI 时：用在 `https://dev.azure.com/<org>/_usersSettings/tokens` 创建、权限为 Work Items (Read) 的 PAT 运行 `ticket.py login azure --org <org>`，或设置 `AZURE_DEVOPS_EXT_PAT` |
 
 同一站点上有两个账号：登录时用 `--profile <name>`，并在仓库的 `.dev-kit/config.yml` 中写 `ticket.profile: <name>`。`ticket.py check` 会告诉你仓库用的是哪个账号。 它也会检查项目是否存在。
 
