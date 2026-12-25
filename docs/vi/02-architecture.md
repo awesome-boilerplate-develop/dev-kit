@@ -114,11 +114,10 @@ commands:
   test: npm test
   lint: npm run lint
   build: npm run build
-tracker: none        # not used in 0.6.0
 graph:
   codegraph: false   # true when .codegraph/ exists (rule G1)
   crg: false         # true when .code-review-graph/ exists (rule G1)
-ticket:             # written by dk:ticket on first use
+ticket:             # written by dk:init (dk:init ticket) or dk:ticket
   provider: jira     # or azure
   site: acme.atlassian.net   # azure: org + project
   types: { Bug: bug-fixer }  # optional: ticket type -> dk skill

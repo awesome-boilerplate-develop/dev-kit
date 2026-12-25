@@ -30,7 +30,7 @@ Repo part (each repo or worktree)
 ```
 
 - **No reload needed after install:** checked; dev-kit uses CLIs, not MCP.
-- **Re-run a single part:** `dk:init index` (new worktree), `dk:init baseline` (the list may only shrink), `dk:init standards [rules|review]` (1.10.0–1.11.0: `[found|kit|own]`; since 1.12.0 `dk:init standards` runs the one pass and `dk:init standards <a rule in words>` adds one item).
+- **Re-run a single part:** `dk:init index` (new worktree), `dk:init baseline` (the list may only shrink), `dk:init standards [rules|review]` (1.10.0–1.11.0: `[found|kit|own]`; since 1.12.0 `dk:init standards` runs the one pass and `dk:init standards <a rule in words>` adds one item), `dk:init ticket` (connect or change the kanban board).
 
 ## 9.3 Standards
 

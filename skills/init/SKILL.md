@@ -1,12 +1,12 @@
 ---
 name: init
-description: Set up dev-kit for this repo (commands, base branch, graph indexes, test baseline, standards); add baseline, standards, index or constraints to redo one part.
+description: Set up dev-kit for this repo (commands, base branch, graph indexes, test baseline, standards, kanban board); add baseline, standards, index, ticket or constraints to redo one part.
 disable-model-invocation: true
 ---
 
 # init
 
-Scans the repo and sets up `.dev-kit/` for it: commands and base branch, graph indexes, a test baseline, and standards for what the agent cannot learn from the code.
+Scans the repo and sets up `.dev-kit/` for it: commands and base branch, graph indexes, a test baseline, standards for what the agent cannot learn from the code, and the kanban board if there is one.
 
 ## Before you start
 
@@ -14,7 +14,7 @@ Scans the repo and sets up `.dev-kit/` for it: commands and base branch, graph i
 
 Prepare, never run controller logic. Re-running only checks and fills gaps; never overwrite existing files. dev-kit is personal (rule O1): nothing it creates is committed, and it never edits a tracked file, so `git status --porcelain` ends as step 2 recorded it.
 
-**Parts of a run.** `dk:init` runs steps 1–7. `dk:init index` runs step 4 (for example in a new worktree), `dk:init baseline` step 5 (the known-failure list may only shrink), `dk:init standards` step 6; `dk:init standards <a rule in words>` adds that one item (drafted and confirmed as in step 6). `dk:init constraints` writes `.dev-kit/CONSTRAINTS.md` with part `constraint-driven-development` (`${CLAUDE_PLUGIN_ROOT}/parts/`), keeping its interview; skip it when the project has its own `CONSTRAINTS.md`.
+**Parts of a run.** `dk:init` runs steps 1–8. `dk:init index` runs step 4 (for example in a new worktree), `dk:init baseline` step 5 (the known-failure list may only shrink), `dk:init standards` step 6; `dk:init standards <a rule in words>` adds that one item (drafted and confirmed as in step 6). `dk:init ticket` runs step 7, to connect or change the board. `dk:init constraints` writes `.dev-kit/CONSTRAINTS.md` with part `constraint-driven-development` (`${CLAUDE_PLUGIN_ROOT}/parts/`), keeping its interview; skip it when the project has its own `CONSTRAINTS.md`.
 
 ## How to ask
 
@@ -66,6 +66,11 @@ Other: type your own answer
 ### 6. Standards
 Read `${CLAUDE_PLUGIN_ROOT}/skills/init/references/standards.md` in full and follow it: probe, draft, one checklist read-back, write, check.
 
-### 7. Report
-- Write `.dev-kit/init-report.md`: found, created, missing, answers and assumptions, standards enabled, graph commands and the scan's first line, commands run with output. End with the two ways to add to the setup later: `dk:init standards <a rule in words>` and `dk:init constraints`.
+### 7. Kanban board (question, optional)
+- **Already connected** (`ticket:` in `config.yml` has `provider` with `site`, or `org` and `project`): in a full run ask nothing and name the board in the report. In `dk:init ticket`, show the board and ask whether to keep it (`A`) or change it.
+- **Otherwise ask** whether they use a kanban board for this repo: `A` no, or later; `B` yes. `dk:init ticket` itself means yes. On `A` write nothing; the report says `/dk:init ticket` connects one later, and that `dk:ticket` offers it when needed.
+- On yes, read `${CLAUDE_PLUGIN_ROOT}/skills/ticket/references/connect.md` in full and follow it. A sign-in left for later does not stop the run: put its command in the report.
+
+### 8. Report
+- Write `.dev-kit/init-report.md`: found, created, missing, answers and assumptions, standards enabled, the board (connected as whom, sign-in pending, or none), graph commands and the scan's first line, commands run with output. End with the ways to add to the setup later: `dk:init standards <a rule in words>`, `dk:init constraints` and, without a board, `dk:init ticket`. Say that git ignores everything init created, so no change shows in `git status`.
 - Compare `git status --porcelain` with step 2: fix anything new through the exclude file (never `.gitignore`), or report it. Say a line was added to the exclude file only if you ran the command that added it, and quote it.

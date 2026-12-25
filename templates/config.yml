@@ -7,7 +7,6 @@ commands:
   lint: ""
   build: ""
 baseline: green     # green | known-failures (see baseline.md) | not-measured (not run yet, or could not run; run dk:init baseline)
-tracker: none        # none | github  (not used by controllers yet)
 graph:
   codegraph: false   # true when the repo has a .codegraph/ index (rule G1)
   crg: false         # true when code-review-graph has built .code-review-graph/ (rule G1)
