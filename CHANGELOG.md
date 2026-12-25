@@ -1,6 +1,6 @@
 # dev-kit changelog
 
-## Unreleased
+## 1.16.0 (2026-12-25)
 Found by running 1.15.0 in interactive sessions.
 - **`dk:story-runner` really works test first:** step 3 said "test first" but never opened the kit's own `test-driven-development` part, and nothing asked for proof. It now reads the part before the first code edit and goes one behaviour at a time: test, a failed assertion, just enough code, green, commit. For large work every SDD implementer is told the same.
 - **The report has a Test first table** (behaviour, test, the failure quoted, commit), started before the code. `check_report.py` FAILs a story report without it, a red cell that only says "yes" or only shows a compile error, a test that was green at once and never seen failing, and a commit that is not on the branch. The other controllers' reports are checked as before.
