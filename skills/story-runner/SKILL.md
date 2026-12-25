@@ -1,6 +1,6 @@
 ---
 name: story-runner
-description: Deliver a feature/story card. Use when a kanban story must be clarified, implemented with tests and checked.
+description: Deliver a feature/story card. Use when a kanban story must be clarified, implemented test-first and checked.
 ---
 
 # story-runner
@@ -36,11 +36,26 @@ description: Deliver a feature/story card. Use when a kanban story must be clari
 ### 2. Spec
 Write the spec to `.dev-kit/specs/<feature>.md` from `${CLAUDE_PLUGIN_ROOT}/templates/spec.md` (goal, rules, interface, acceptance criteria, out of scope, **Decisions**: each question, the answer, decided by user or "assumption").
 
-### 3. Implement
-Rule C1 (G1: playbook §2/§3 when the story changes existing code; §6 for large work):
-- small work → implement here, test first, commit per behaviour.
-- Large work → parts `writing-plans`, `using-git-worktrees`, `subagent-driven-development`; stop SDD before its `finishing-a-development-branch` step: the gate in step 4 comes first.
+### 3. Implement, test first
+Before the first code edit, whatever the size of the work:
+- Read part `test-driven-development`. A test that never failed proves nothing, and a run at the end of the story cannot show it.
+- Create `.dev-kit/reports/<short-name>.md` from the template with its **Test first** table: one row per behaviour in the acceptance criteria ("staff cancelling records staff" is one behaviour, "the feature works" is not). The rows are the work list, and `check_report.py` reads them in step 4.
+
+Then one behaviour at a time:
+1. Write the test for this behaviour only.
+2. Run it and see an assertion fail because the behaviour is missing. A compile or import error is not that failure yet: add the type, the signature or an empty stub, and run it again.
+3. Write just enough code to pass, run the test until it is green, and commit the test and the code together.
+4. Fill the row (test, the failed assertion quoted, commit) before starting the next one.
+
+Tests for several behaviours up front, or the code of several behaviours in one go, is not test first: nobody sees which code turned which test green.
+
+- **The new test is green at once:** an earlier cycle already covers it. Break that code, see the test fail, restore it, and start the red cell with `after:`. The same goes for a test added after its code, for example for a review finding.
+- **No test of their own:** types, constants, migrations, translations, configuration, generated code, pure layout and styling. They go in with the behaviour that needs them; name files left without any test on the `Without a test first` line, with the reason. For anything else (a prototype, a screen that is hard to test) ask the user first; with no one to answer, write the test.
+
+How to split the work, rule C1 (G1: playbook §2/§3 when the story changes existing code; §6 for large work):
+- Small work → the cycles here, in this session.
+- Large work → parts `writing-plans`, `using-git-worktrees`, `subagent-driven-development`; stop SDD before its `finishing-a-development-branch` step: the gate in step 4 comes first. Every plan task with behaviour has the failing-test step first; tell each implementer that TDD is required and give it the path of part `test-driven-development`. Fill the table from the RED lines of their reports.
 
 ### 4. Pre-PR check
-Run skill `dk:pre-pr-check`, also for a small diff: do not review the diff yourself instead. Its step 3 already picks self-review for a small diff, and its step 6 runs `check_report.py`, which a review of your own skips.
+Run skill `dk:pre-pr-check`, also for a small diff: do not review the diff yourself instead. Its step 3 already picks self-review for a small diff, and its step 6 runs `check_report.py`, which a review of your own skips. It completes the report you started in step 3: keep the Test first table and `Controller: dk:story-runner`.
 - Large work: run it in the worktree, on the feature branch, before anything is merged. Then copy its report (and `pr-body.md` on GO) to `.dev-kit/reports/` of the main checkout. On GO, part `finishing-a-development-branch`: present its options, the choice is the user's; with no one to answer, keep the branch (its option 3) and name it. On NO-GO, leave the branch unmerged and say so.

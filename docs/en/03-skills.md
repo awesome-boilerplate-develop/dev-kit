@@ -95,8 +95,8 @@ flowchart LR
 **Steps:**
 1. **Clarify.** If the ticket is ambiguous, read the `grilling` part and ask you in rounds: every question it can ask now, numbered, each with a recommended answer. If there are new business terms, also read the `domain-modeling` part. Only when nobody can answer (headless run) does it pick a reasonable option itself and mark it as an assumption.
 2. **Write the spec** `.dev-kit/specs/<feature>.md` per `templates/spec.md`: goal, rules, interface, acceptance criteria, out of scope, and a **Decisions** section (question, answer, who decided or "assumption").
-3. **Follow rule C1:**
-   - **Small work:** do it right in the session, tests first, one commit per behavior, on a feature branch: on the base branch it creates one before the first commit, since an empty `<base>...HEAD` leaves pre-pr-check nothing to review.
+3. **Implement test first** (part `test-driven-development`), one behavior of the acceptance criteria at a time: write its test, run it and see the assertion fail, write just enough code, see it green, commit. Each behavior gets a row in the report's **Test first** table (test, the failure quoted, commit), and `check_report.py` rejects a report without it. Types, migrations, translations, configuration and pure layout need no test of their own. The split follows rule C1:
+   - **Small work:** the cycles run right in the session, on a feature branch: on the base branch it creates one before the first commit, since an empty `<base>...HEAD` leaves pre-pr-check nothing to review.
    - **Large work** (more than 3 tasks or several modules): use the parts in order: `writing-plans` → `using-git-worktrees` → `subagent-driven-development`, stopping before SDD's own finishing step.
 4. **Run `dk:pre-pr-check`.** For large work it runs in the worktree, on the feature branch, before anything is merged; only on GO does `finishing-a-development-branch` offer its options (merge, PR, keep the branch) and you choose; with nobody to answer, the branch is kept.
 

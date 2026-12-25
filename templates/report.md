@@ -7,7 +7,13 @@
 
 ## Tests
 - Added: <test names>
-- Red before the fix / green after: <yes/no + how checked; the red run on the old code goes here, not under Commands run>
+- Red before the fix / green after (bug fixes): <yes/no + how checked; the red run on the old code goes here, not under Commands run>
+
+### Test first (dk:story-runner; other controllers delete this section)
+| Behaviour | Test | Red: what failed before the code | Commit |
+|---|---|---|---|
+| <one rule from the acceptance criteria> | <file › test name> | <the failed assertion, quoted: expected …, received …> | <short SHA> |
+- Without a test first: <files — reason> | none
 
 ## Commands run
 | Command | Result |

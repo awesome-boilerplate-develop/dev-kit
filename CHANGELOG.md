@@ -1,7 +1,9 @@
 # dev-kit changelog
 
 ## Unreleased
-Both found by running 1.15.0 in interactive sessions on two test repos.
+Found by running 1.15.0 in interactive sessions.
+- **`dk:story-runner` really works test first:** step 3 said "test first" but never opened the kit's own `test-driven-development` part, and nothing asked for proof. It now reads the part before the first code edit and goes one behaviour at a time: test, a failed assertion, just enough code, green, commit. For large work every SDD implementer is told the same.
+- **The report has a Test first table** (behaviour, test, the failure quoted, commit), started before the code. `check_report.py` FAILs a story report without it, a red cell that only says "yes" or only shows a compile error, and a commit that is not on the branch. The other controllers' reports are checked as before.
 - **An Azure DevOps sign-in no longer costs you your work account:** when `az` is signed in with an account the organisation rejects, `ticket.py` and `dk:ticket` recommend a PAT for that organisation first, and say that `az login` changes the active account for the whole machine. They used to say only "run az login".
 - **A `config.yml` with only `ticket:`** (written by `dk:ticket` before `dk:init` ran): the controllers now look up the missing base branch and check command as they do without a config, and `list_standards.py` says the `dk:init` settings are missing instead of blaming an older dev-kit. On the dk-testbed one `dk:story-runner` run with such a config (Haiku 5.5, 0.07 USD) took `main` and the `package.json` test, passed 10/10 and told the user to run `/dk:init`.
 

@@ -98,8 +98,8 @@ flowchart LR
 **ステップ:**
 1. **明確化する。** チケットが曖昧なら、`grilling` part を読み、ラウンドごとに質問する: 今聞ける質問をすべて番号付きで、それぞれ推奨回答を添えて。新しい業務用語があれば、`domain-modeling` part も読む。誰も答えられない場合（headless の実行）にだけ、妥当な選択肢を自分で選び、前提（assumption）として記録する。
 2. **spec を書く** `.dev-kit/specs/<feature>.md`、`templates/spec.md` に沿って: 目的、rule、インターフェース、受け入れ基準、スコープ外、そして **Decisions** セクション（質問、回答、決めた人または「assumption」）。
-3. **rule C1 に従う:**
-   - **小さな作業:** セッション内でそのまま行う。テストを先に書き、振る舞いごとに 1 コミット。コミットは feature ブランチに行う。ベースブランチ上なら最初のコミットの前にブランチを作る。`<base>...HEAD` が空だと pre-pr-check がレビューするものがないため。
+3. **テストを先に書いて実装する**（`test-driven-development` part）。受け入れ基準の振る舞いを 1 つずつ: テストを書き、実行してアサーションの失敗を確認し、必要最小限のコードを書き、成功を確認してコミットする。振る舞いごとにレポートの **Test first** 表に 1 行（テスト、失敗の引用、コミット）を書き、`check_report.py` はこの表のないレポートを通さない。型、マイグレーション、翻訳、設定、純粋なレイアウトには専用のテストは不要。作業の分け方は rule C1 に従う:
+   - **小さな作業:** このサイクルをセッション内でそのまま行う。コミットは feature ブランチに行う。ベースブランチ上なら最初のコミットの前にブランチを作る。`<base>...HEAD` が空だと pre-pr-check がレビューするものがないため。
    - **大きな作業**（タスクが 3 つより多い、または複数のモジュールにまたがる）: part を順に使う: `writing-plans` → `using-git-worktrees` → `subagent-driven-development`。SDD 自身の finishing の手前で止める。ステップ 4 の `dk:pre-pr-check` は worktree 内の feature ブランチでマージ前に実行し、GO のときだけ `finishing-a-development-branch` が選択肢（マージ、PR、ブランチを残す）を示し、あなたが選ぶ。答える人がいなければブランチを残す。
 4. **`dk:pre-pr-check` を実行する。**
 

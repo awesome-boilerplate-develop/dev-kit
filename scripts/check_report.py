@@ -24,6 +24,10 @@ Uncommitted changes outside .dev-kit/ (the Tree line says "uncommitted", or git 
 something other than HEAD: GO FAILs, and NO-GO is allowed for that reason alone.
 A failing row needs Verdict NO-GO: a failing required check gates on its own, findings or not.
 The Verdict line must name one verdict: the template's "GO | NO-GO" left as written FAILs.
+A dk:story-runner report (its Controller line, or any report with a "Test first" section) needs the Test first table: Behaviour |
+Test | Red: what failed before the code | Commit. The red cell quotes the failure: "yes" or "failed" alone FAILs, and so does a
+compile error alone, which shows no behaviour. The commit is a SHA, with --base one of the branch. No row at all needs a reason on
+the "Without a test first" line. The table shows what the agent wrote down, not the order it worked in.
 With --base, an empty diff (HEAD is the merge base) FAILs: nothing was reviewed, so there is no verdict to give.
 Prints each violation; exits 1 if there are violations, 0 if the report passes."""
 import os
@@ -229,6 +233,41 @@ if base:
                                 f"{', '.join(ambiguous)}")
             elif not ok:
                 problems.append(f"{tier} finding points outside the changed lines: pre-existing code is Do not flag (rule R1), drop it: {loc}")
+
+controller = re.search(r"Controller:([^\n]*)", text)
+test_first = section("Test first")
+if test_first is None and controller and re.search(r"dk:story-runner", controller.group(1)):
+    problems.append("a dk:story-runner report has no 'Test first' table: one row per behaviour, with the failure seen before its code")
+elif test_first is not None:
+    cycles = rows(test_first)
+    without = re.search(r"Without a test first:[ \t]*([^\n]*)", test_first)
+    if not cycles and (not without or re.match(r"[\W_]*(none|no|n/a|không)?[\W_]*($|\()|.*<\w+>", without.group(1), re.I)):
+        problems.append("the Test first table has no row and 'Without a test first' gives no reason")
+    for c in cycles:
+        if len(c) != 4:
+            problems.append(f"Test first row has {len(c)} cells, the template has 4 (no | inside a cell): {c}")
+            continue
+        behaviour, test, red, commit = c
+        if not re.search(r"\w", test) or re.match(r"[\W_]*(none|n/a|no|không)[\W_]*$", test, re.I):
+            problems.append(f"Test first row names no test: {behaviour}")
+        # What is left when the words that only claim a failure are gone; a real message still has words of its own.
+        said = re.sub(r"<[^>]*>|\b(yes|no|n/a|red|fail(s|ed|ing|ure)?|tests?|not run|ok|có|đỏ|không chạy|thất bại|lỗi|as expected|before|the|code|\d+)\b", " ", red, flags=re.I)
+        # A compile error proves the name is missing, not that the test checks the behaviour.
+        compiled = re.search(r"\bTS\d{4}\b|cannot find (module|name)|failed to run|(does not|doesn't) exist on type|is not assignable", red, re.I)
+        asserted = re.search(r"\b(received|got|but was|then)\b|\bto (be|equal|have|contain|throw)\b|assert|to(Be|Equal|Have)|nhận|\bbroke\b", red, re.I)
+        if not re.search(r"\w{2,}", said):
+            problems.append(f"Test first row says nothing about how the test failed before the code (quote the failure): {behaviour}")
+        elif compiled and not asserted:
+            problems.append(f"Test first row only shows that the code did not compile: add the type or an empty stub, then quote the failed "
+                            f"assertion: {behaviour}")
+        shas = re.findall(r"\b[0-9a-f]{7,40}\b", commit)
+        if not shas:
+            problems.append(f"Test first row names no commit (short SHA): {behaviour}")
+        elif base:
+            on_branch = subprocess.run(["git", "rev-list", f"{base}..HEAD"], capture_output=True, text=True).stdout.split()
+            problems += [f"Test first row: commit {s} is not on this branch (rewritten since?): {behaviour}"
+                         for s in shas if not any(full.startswith(s) for full in on_branch)]
+
 
 def fixed(status):
     m = re.match(r"fixed\b(.*)", status, re.I)

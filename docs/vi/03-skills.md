@@ -98,8 +98,8 @@ flowchart LR
 **Các bước:**
 1. **Làm rõ.** Nếu ticket mơ hồ, đọc part `grilling` và hỏi bạn theo lượt: mọi câu hỏi có thể hỏi ngay, đánh số, mỗi câu kèm câu trả lời đề xuất. Nếu có thuật ngữ nghiệp vụ mới, đọc thêm part `domain-modeling`. Chỉ khi không ai trả lời được (chạy headless) thì nó mới tự chọn một phương án hợp lý và đánh dấu là giả định.
 2. **Viết spec** `.dev-kit/specs/<feature>.md` theo `templates/spec.md`: mục tiêu, quy tắc, interface, tiêu chí chấp nhận, ngoài phạm vi, và một mục **Decisions** (câu hỏi, câu trả lời, ai quyết định hoặc "assumption").
-3. **Theo rule C1:**
-   - **Việc nhỏ:** làm ngay trong session, test trước, mỗi hành vi một commit, trên feature branch: đang ở base branch thì tạo branch trước commit đầu tiên, vì `<base>...HEAD` rỗng thì pre-pr-check không có gì để review.
+3. **Làm test trước** (part `test-driven-development`), lần lượt từng hành vi trong tiêu chí chấp nhận: viết test, chạy và thấy assertion trượt, viết code vừa đủ, thấy xanh, commit. Mỗi hành vi có một dòng trong bảng **Test first** của báo cáo (test, trích nguyên lỗi đỏ, commit); `check_report.py` không cho qua báo cáo thiếu bảng này. Type, migration, bản dịch, cấu hình và layout thuần không cần test riêng. Cách chia việc theo rule C1:
+   - **Việc nhỏ:** chạy các vòng đó ngay trong session, trên feature branch: đang ở base branch thì tạo branch trước commit đầu tiên, vì `<base>...HEAD` rỗng thì pre-pr-check không có gì để review.
    - **Việc lớn** (hơn 3 task hoặc nhiều module): dùng các part theo thứ tự: `writing-plans` → `using-git-worktrees` → `subagent-driven-development`, dừng trước bước finishing của SDD. Bước 4 chạy `dk:pre-pr-check` trong worktree, trên feature branch, trước khi merge; chỉ khi GO thì `finishing-a-development-branch` mới đưa ra các lựa chọn (merge, PR, giữ branch) để bạn chọn; khi không có ai trả lời thì giữ nguyên branch.
 4. **Chạy `dk:pre-pr-check`.**
 

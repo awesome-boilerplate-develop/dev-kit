@@ -68,7 +68,7 @@ flowchart LR
 | `pr` | Matt | pre-pr-check (nội dung PR) |
 | `diagnosing-bugs` | Matt | bug-fixer (lỗi hiệu năng, bug khó) |
 | `systematic-debugging` | Superpowers | bug-fixer (bug khó) |
-| `test-driven-development` | Superpowers | được `systematic-debugging` trỏ tới |
+| `test-driven-development` | Superpowers | story-runner (mọi story); được `systematic-debugging` trỏ tới |
 | `verification-before-completion` | Superpowers | được `systematic-debugging` trỏ tới |
 | `receiving-code-review` | Superpowers | pre-pr-check (sửa blocker) |
 | `writing-plans` | Superpowers | story-runner, code-refactor (việc lớn) |
