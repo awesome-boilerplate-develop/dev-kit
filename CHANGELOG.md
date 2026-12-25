@@ -4,7 +4,7 @@
 Found by running 1.15.0 in interactive sessions.
 - **`dk:story-runner` really works test first:** step 3 said "test first" but never opened the kit's own `test-driven-development` part, and nothing asked for proof. It now reads the part before the first code edit and goes one behaviour at a time: test, a failed assertion, just enough code, green, commit. For large work every SDD implementer is told the same.
 - **The report has a Test first table** (behaviour, test, the failure quoted, commit), started before the code. `check_report.py` FAILs a story report without it, a red cell that only says "yes" or only shows a compile error, a test that was green at once and never seen failing, and a commit that is not on the branch. The other controllers' reports are checked as before.
-- **Checked on the dk-testbed** (12 runs, 1.15.0 against this version, 16.9 USD; every jest run logged with the files changed so far, so the order does not depend on what the agent says). Cycles of test → failed assertion → code → green, and the cost and time per run:
+- **Checked on the dk-testbed** (12 runs, 1.15.0 against this version, 16.60 USD; every jest run logged with the files changed so far, so the order does not depend on what the agent says). Cycles of test → failed assertion → code → green, and the cost and time per run:
 
   | Card | Model | 1.15.0 | this version |
   |---|---|---|---|
