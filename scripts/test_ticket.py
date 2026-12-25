@@ -476,6 +476,93 @@ class JiraFetch(unittest.TestCase):
         self.assertEqual({f: f.read_bytes() for f in path.parent.rglob("*") if f.is_file()}, before)
 
 
+class Lookup(unittest.TestCase):
+    """names, check and the cut-off notice of query: what a filter in words needs."""
+    AZURE = {"provider": "azure", "org": "org", "project": "Proj"}
+    JIRA = {"provider": "jira", "site": "acme.atlassian.net", "project": "PROJ"}
+
+    def run_cmd(self, cmd, args, cfg, routes):
+        fake = Fake(routes)
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(ticket, "request", fake), \
+                mock.patch.object(ticket, "az_token", lambda tenant=None: "Bearer t"), \
+                mock.patch.object(ticket, "load_credentials", dict), mock.patch("builtins.print") as out:
+            cwd = os.getcwd()
+            os.chdir(d)
+            try:
+                code = cmd(args, cfg, {"JIRA_EMAIL": "a@b.c", "JIRA_API_TOKEN": "t"})
+                index = [p.read_text(encoding="utf-8") for p in pathlib.Path(".dev-kit").glob("tickets/index-*.md")]
+            finally:
+                os.chdir(cwd)
+        self.assertEqual(code, 0)
+        return [c.args[0] for c in out.call_args_list], index, fake.calls
+
+    @staticmethod
+    def nodes():
+        def sprint(name, start, finish):
+            return {"name": name, "attributes": {"startDate": f"{start}T00:00:00Z", "finishDate": f"{finish}T00:00:00Z"}}
+        return [(r"/classificationnodes\?", {"value": [
+            {"structureType": "area", "name": "Proj", "children": [
+                {"name": "FPT Team", "children": [{"name": "Scrum Team 8"}, {"name": "Scrum Team 80"}]}]},
+            {"structureType": "iteration", "name": "Proj", "children": [
+                sprint("Old Sprint 9", "2023-01-01", "2023-01-14"),
+                {"name": "Phase 2", "children": [sprint("Phase 2 - Sprint 9", "2000-01-01", "2999-01-01"),
+                                                 sprint("Phase 2 - Sprint 90", "2030-01-01", "2030-01-14")]}]}]})]
+
+    def test_ado_names_are_wiql_paths_newest_first(self):
+        lines, _, _ = self.run_cmd(ticket.cmd_names, ["sprint 9", "Team 8"], self.AZURE, self.nodes())
+        self.assertEqual(lines, ["iteration  Proj\\Phase 2\\Phase 2 - Sprint 9  2000-01-01..2999-01-01  current",
+                                 "iteration  Proj\\Old Sprint 9  2023-01-01..2023-01-14",
+                                 "area  Proj\\FPT Team\\Scrum Team 8"])
+
+    def test_names_without_a_text_and_without_a_match(self):
+        lines, _, _ = self.run_cmd(ticket.cmd_names, [], self.AZURE, self.nodes())
+        self.assertEqual(len(lines), 7)
+        lines, _, _ = self.run_cmd(ticket.cmd_names, ["Sprint 77"], self.AZURE, self.nodes())
+        self.assertEqual(lines, ['no match for "Sprint 77": try a shorter name'])
+
+    def test_jira_names_are_sprint_ids_from_every_page(self):
+        def sprints(m):
+            if "startAt=0" in m.string:
+                return {"isLast": False, "values": [{"id": 5, "name": "Sprint 9", "startDate": "2026-01-01T00:00:00Z",
+                                                     "endDate": "2026-01-14T00:00:00Z"}]}
+            return {"isLast": True, "values": [{"id": 6, "name": "Sprint 10"}]}
+
+        def no_sprints(m):
+            raise ticket.BadRequest("HTTP 400")
+        routes = [(r"/board/1/sprint", sprints), (r"/board/3/sprint", no_sprints),
+                  (r"/board\?projectKeyOrId=PROJ&", {"isLast": True, "values": [
+                      {"id": 1, "type": "scrum"}, {"id": 2, "type": "kanban"}, {"id": 3, "type": "simple"}]})]
+        lines, _, _ = self.run_cmd(ticket.cmd_names, [], self.JIRA, routes)
+        self.assertEqual(lines, ["sprint  5  Sprint 9  2026-01-01..2026-01-14", "sprint  6  Sprint 10"])
+
+    def test_names_need_a_board(self):
+        with self.assertRaises(ticket.Fail):
+            ticket.cmd_names([], {"provider": "azure", "org": "org"}, {})
+
+    def test_check_names_a_wrong_project(self):
+        def missing(m):
+            raise ticket.NotFound("not found")
+        who = (r"/_apis/connectionData", {"authenticatedUser": {"providerDisplayName": "An"}})
+        lines, _, _ = self.run_cmd(ticket.cmd_check, [], self.AZURE, [who, (r"/Proj/_apis/wit/workitemtypes\?", {"value": []})])
+        self.assertEqual(lines, ["OK Azure DevOps org / Proj as An"])
+        with self.assertRaisesRegex(ticket.Fail, "no project Proj in org"):
+            self.run_cmd(ticket.cmd_check, [], self.AZURE, [who, (r"/workitemtypes\?", missing)])
+        with self.assertRaisesRegex(ticket.Fail, "no project PROJ on acme"):
+            self.run_cmd(ticket.cmd_check, ["https://acme.atlassian.net/browse/PROJ-42"], {},
+                         [(r"/myself", {"displayName": "An"}), (r"/project/PROJ$", missing)])
+
+    def test_query_says_when_the_limit_cut_the_list(self):
+        def found(n):
+            return [(r"/wiql", {"workItems": [{"id": 100}] * n}), *ado_routes()]
+        lines, index, calls = self.run_cmd(ticket.cmd_query, ["SELECT 1", "--limit", "1"], self.AZURE, found(2))
+        self.assertIn("$top=2&", calls[0][0])
+        self.assertTrue(any(x.endswith("tickets=1  more=yes (cut at --limit 1)") for x in lines), lines)
+        self.assertIn("- **Found:** 1 (cut at the limit, the board has more)", index[0])
+        lines, index, _ = self.run_cmd(ticket.cmd_query, ["SELECT 1", "--limit", "1"], self.AZURE, found(1))
+        self.assertTrue(any(x.endswith("tickets=1") for x in lines), lines)
+        self.assertIn("- **Found:** 1\n", index[0])
+
+
 class Plumbing(unittest.TestCase):
     def test_next_skill(self):
         def it(t, **kw):

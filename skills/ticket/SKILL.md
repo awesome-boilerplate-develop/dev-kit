@@ -9,7 +9,7 @@ description: Pull kanban tickets (Jira Cloud issues, Azure DevOps work items) in
 
 **Harness.** Written for Claude Code, which replaces the plugin-root variable below with the dev-kit folder. If you see `${CLAUDE_PLUGIN_ROOT}` literally, your harness did not replace it: the dev-kit folder is two levels above this SKILL.md after resolving symlinks (the folder that contains `rules/RULES.md`). Read every `${CLAUDE_PLUGIN_ROOT}/…` below as a path in that folder, and first read `harness/<your harness>.md` there (`codex`, `copilot`, `opencode`, `antigravity`, `omp`): it maps `dk:<skill>`, subagents and the review agents to your tools.
 
-**Script.** Every board call goes through `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/ticket.py` (on Windows `py` or `python` if `python3` is missing). Run it, do not read it; `ticket.py` with no arguments prints its usage. Run it from the repo root.
+**Script.** Every board call goes through `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/ticket.py` (on Windows `py` or `python` if `python3` is missing), never your own `curl`, `az boards` or script; when it cannot do something, say so and ask. Run it, do not read it; `ticket.py` with no arguments prints its usage. Run it from the repo root.
 
 **Input, not analysis.** This skill only pulls tickets. It does not triage, plan, judge or change code; the controllers do that from the file it writes. It changes nothing on the board.
 
@@ -27,11 +27,13 @@ description: Pull kanban tickets (Jira Cloud issues, Azure DevOps work items) in
 - **A bare key or a filter, and the board is not connected** (no `ticket:` section, or one without `provider` and its site or org and project): say so, then read `${CLAUDE_PLUGIN_ROOT}/skills/ticket/references/connect.md` and follow it from its step 1, before any call to the board. Do not take the board from the git remote or other files without the user's confirmation. Once connected, go on with the request at step 3; if the user stops, tell them `/dk:init ticket` connects it later.
 
 ### 2. Credentials
-Run `ticket.py check <link>` (or `ticket.py check` with settings), unless connecting just did. On `error:` (exit 1), stop and guide the user with step 5 of `${CLAUDE_PLUGIN_ROOT}/skills/ticket/references/connect.md`. Do not retry in a loop; one check after the user says it is done.
+Run `ticket.py check <link>` (or `ticket.py check` with settings), unless connecting just did. On `error:` (exit 1), stop; `no project …` means the board settings are wrong (ask for a ticket link and correct them), for anything else guide the user with step 5 of `${CLAUDE_PLUGIN_ROOT}/skills/ticket/references/connect.md`. Do not retry in a loop; one check after the user says it is done.
 
 ### 3. Fetch
 - Links or keys: `ticket.py fetch <link|key> [...]`.
-- A filter in words ("my open bugs", "tickets of sprint 5 assigned to me"): write the query, show it, then `ticket.py query "<query>" --limit 20`. Jira takes JQL (`assignee = currentUser() AND statusCategory != Done ORDER BY updated DESC`); Azure DevOps takes WIQL (`SELECT [System.Id] FROM WorkItems WHERE [System.AssignedTo] = @Me AND [System.State] <> 'Closed' ORDER BY [System.ChangedDate] DESC`).
+- A filter in words ("my open bugs", "tickets of sprint 5 assigned to me"): write the query, show it, then `ticket.py query "<query>"`. Jira takes JQL (`assignee = currentUser() AND statusCategory != Done ORDER BY updated DESC`); Azure DevOps takes WIQL (`SELECT [System.Id] FROM WorkItems WHERE [System.AssignedTo] = @Me AND [System.State] <> 'Closed' ORDER BY [System.ChangedDate] DESC`).
+- **A filter that names a sprint or a team:** first `ticket.py names "Sprint 9" "Team 8"`, one argument per name. Azure DevOps prints iteration and area paths, for `[System.IterationPath] UNDER '<path>'` and `[System.AreaPath] UNDER '<path>'`; Jira prints sprint ids, for `sprint = <id>`. Several matches: take the one marked `current` or the only one not finished, and say which; otherwise ask. No match: try a shorter name once, then ask. Jira has no lookup for teams: ask which field or label marks the team.
+- **How many:** `query` stops at 20 tickets. When the user wants all of them, pass `--limit 200` at once. `more=yes` in the output means the list was cut: say so in the final reply, or run again with a higher limit when they asked for all.
 - Each fetched ticket prints `<path>  type=…  images=…  comments=…  sha=…  next=…  [translations=…]  [note]`, and the run ends with a `translate=` line (step 4). A Task or Sub-task under a story is written into the story's file (the note says so; the story's content comes first, then a section per requested task with its own content, then the story's children); `--no-parent` only when the user asks for the task alone.
 - Read each `ticket.md` once to confirm it has content and to name what it is in one line. An empty description with an empty task section means the work is described elsewhere: say so instead of guessing.
 

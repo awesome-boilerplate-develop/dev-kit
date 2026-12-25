@@ -1,6 +1,7 @@
 """Pull kanban tickets (Azure DevOps work items, Jira Cloud issues) into Markdown for dk:ticket.
 Usage: python3 ticket.py fetch <link|key>... [--out DIR] [--no-parent]
        python3 ticket.py query "<WIQL|JQL>" [--limit N] [--out DIR] [--no-parent]
+       python3 ticket.py names ["<sprint or area name>"...]
        python3 ticket.py check [<link|key>]
        python3 ticket.py login jira --site <site>.atlassian.net [--profile P]   (the user runs it in a terminal)
        python3 ticket.py login azure --org <org> [--profile P]
@@ -11,7 +12,11 @@ then one line translate=<lang> | off | ask (from ticket.translate).
 The ticket keeps the board's section order (the real form layout on ADO), comment order, image positions, links,
 attachments and formatting; nothing is analysed. A Task (ADO) or Sub-task (Jira) under a User Story/PBI/Story is
 written into the story's file: story first, then a section per requested task with its own content, then the
-story's children. --no-parent writes it on its own. query also writes <out>/index-<date>.md.
+story's children. --no-parent writes it on its own. query also writes <out>/index-<date>.md
+and prints more=yes when the filter matches more tickets than --limit (default 20) let through.
+names looks up what a filter needs, by whole words of the name: on ADO the iteration and area paths as WIQL wants
+them, on Jira the sprints of the project's boards with the id for JQL; without a name, all of them (first 100).
+check proves the sign-in and that the project exists.
 Read-only: no request changes the board (the WIQL query is a POST that only reads).
 Credentials: environment (JIRA_EMAIL + JIRA_API_TOKEN, AZURE_DEVOPS_EXT_PAT), then ~/.dev-kit/credentials.json
 (written by login), then for ADO `az account get-access-token`. Tokens are never printed.
@@ -53,6 +58,14 @@ class Fail(Exception):
 
 
 class Unauthorized(Fail):
+    pass
+
+
+class NotFound(Fail):
+    pass
+
+
+class BadRequest(Fail):
     pass
 
 
@@ -291,8 +304,8 @@ def request(url, auth, body=None, raw=False):
         if e.code == 403:
             raise Fail(f"no permission (HTTP 403) for {where}") from None
         if e.code == 404:
-            raise Fail(f"not found (HTTP 404): no access or wrong key: {where}") from None
-        raise Fail(f"HTTP {e.code} from {where}") from None
+            raise NotFound(f"not found (HTTP 404): no access or wrong key: {where}") from None
+        raise (BadRequest if e.code == 400 else Fail)(f"HTTP {e.code} from {where}") from None
     except urllib.error.URLError as e:
         raise Fail(f"network error for {where}: {e.reason}") from None
     except TimeoutError:
@@ -480,7 +493,8 @@ def board(ref, cfg, env):
     profile = cfg.get("profile")
     if ref["provider"] == "azure":
         return Ado(ref["org"], ref["project"], ado_auth(ref["org"], profile, cfg.get("tenant"), env))
-    return Jira(ref["site"], jira_auth(ref["site"], profile, env), cfg.get("ac_field"))
+    project = ref["key"].rsplit("-", 1)[0] if ref.get("key") else cfg.get("project")
+    return Jira(ref["site"], jira_auth(ref["site"], profile, env), cfg.get("ac_field"), project)
 
 
 # ---------- boards ----------
@@ -654,13 +668,38 @@ class Ado(Board):
         data = self.get(f"{self.root}/_apis/connectionData")
         return (data.get("authenticatedUser") or {}).get("providerDisplayName", "?")
 
+    def check_project(self):
+        """whoami only proves the org. Work item types need no more than the Work Items (Read) scope of the PAT."""
+        try:
+            self.get(f"{self.base}/workitemtypes?api-version=7.1")
+        except NotFound:
+            raise Fail(f"no project {self.project} in {self.org}, or this account cannot see it: "
+                       "check ticket.project in .dev-kit/config.yml") from None
+
+    def names(self):
+        """(kind, name, what a query takes, start, finish) of every iteration and area below the project."""
+        roots = self.get(f"{self.base}/classificationnodes?$depth=20&api-version=7.1").get("value", [])
+        rows = []
+
+        def walk(node, kind, path):
+            for child in node.get("children") or []:
+                here = f"{path}\\{child['name']}"
+                dates = child.get("attributes") or {}
+                rows.append((kind, child["name"], here, (dates.get("startDate") or "")[:10],
+                             (dates.get("finishDate") or "")[:10]))
+                walk(child, kind, here)
+
+        for root in roots:  # a WIQL path starts at the project; the API's own `path` adds \\Iteration or \\Area
+            walk(root, root["structureType"], root["name"])
+        return rows
+
 
 class Jira(Board):
     name = "Jira"
 
-    def __init__(self, site, auth, ac_field=None):
+    def __init__(self, site, auth, ac_field=None, project=None):
         super().__init__(auth)
-        self.site, self.ac_field = site, ac_field
+        self.site, self.ac_field, self.project = site, ac_field, project
         self.hosts = (site.lower(),)
         self.root = f"https://{site}"
 
@@ -752,6 +791,41 @@ class Jira(Board):
 
     def whoami(self):
         return self.get(f"{self.root}/rest/api/3/myself").get("displayName", "?")
+
+    def check_project(self):
+        if not self.project:
+            return
+        try:
+            self.get(f"{self.root}/rest/api/3/project/{urllib.parse.quote(self.project)}")
+        except NotFound:
+            raise Fail(f"no project {self.project} on {self.site}, or this account cannot see it: "
+                       "check ticket.project in .dev-kit/config.yml (the key, as in KEY-42)") from None
+
+    def pages(self, url):
+        rows = []
+        while True:
+            data = self.get(f"{url}&startAt={len(rows)}&maxResults=50")
+            rows += data.get("values", [])
+            if data.get("isLast", True) or not data.get("values"):
+                return rows
+
+    def names(self):
+        """(kind, name, what a query takes, start, finish) of every sprint on the project's boards."""
+        if not self.project:
+            raise Fail("names needs ticket.project (the key, as in KEY-42) in .dev-kit/config.yml")
+        rows = {}
+        agile = f"{self.root}/rest/agile/1.0/board"
+        for b in self.pages(f"{agile}?projectKeyOrId={urllib.parse.quote(self.project)}"):
+            if b.get("type") == "kanban":
+                continue
+            try:
+                sprints = self.pages(f"{agile}/{b['id']}/sprint?state=active,future,closed")
+            except BadRequest:  # a team-managed board with sprints turned off
+                continue
+            for x in sprints:
+                rows[x["id"]] = ("sprint", x["name"], str(x["id"]), (x.get("startDate") or "")[:10],
+                                 (x.get("endDate") or "")[:10])
+        return list(rows.values())
 
 
 def person(v):
@@ -1009,23 +1083,57 @@ def report(path, item, wtype, n_img, n_com, nxt, note):
           + (f"  translations={','.join(tr)}" if tr else "") + (f"  {note}" if note else ""))
 
 
+def configured(cfg):
+    """The board of the ticket: section, or None when it does not name one completely."""
+    if cfg.get("provider") == "azure" and cfg.get("org") and cfg.get("project"):
+        return {"provider": "azure", "org": cfg["org"], "project": cfg["project"]}
+    if cfg.get("provider") == "jira" and cfg.get("site"):
+        return {"provider": "jira", "site": cfg["site"]}
+    return None
+
+
+def cmd_names(args, cfg, env):
+    ref = configured(cfg)
+    if not ref:
+        raise Fail("names needs the ticket: section of .dev-kit/config.yml: provider, and site + project (Jira) or "
+                   "org + project (ADO)")
+    b = board(ref, cfg, env)
+    rows = b.names()
+    today = datetime.date.today().isoformat()
+    if args:
+        found = []
+        for text in args:  # whole words: "Sprint 9" is not "Sprint 90"
+            hits = [r for r in rows if re.search(rf"(?<!\w){re.escape(text)}(?!\w)", r[1], re.I)]
+            if not hits:
+                print(f"no match for \"{text}\": try a shorter name")
+            found += [r for r in hits if r not in found]
+        rows = found
+    rows.sort(key=lambda r: r[2])
+    rows.sort(key=lambda r: r[4], reverse=True)  # latest sprint first; areas have no dates and come last
+    for kind, name, value, start, finish in rows[:100]:
+        dates = f"  {start or '?'}..{finish or '?'}" if start or finish else ""
+        now = "  current" if start and finish and start <= today <= finish else ""
+        print(f"{kind}  {value}" + (f"  {name}" if kind == "sprint" else "") + dates + now)
+    if len(rows) > 100:
+        print(f"{len(rows) - 100} more not shown: pass a name")
+    return 0
+
+
 def cmd_query(args, cfg, env):
     with_parent = "--no-parent" not in args
     args = [a for a in args if a != "--no-parent"]
     out = pathlib.Path(take(args, "--out", ".dev-kit/tickets"))
     limit = int(take(args, "--limit", "20"))
-    if len(args) != 1:
+    if len(args) != 1 or limit < 1:
         return 2
-    if cfg.get("provider") == "azure" and cfg.get("org") and cfg.get("project"):
-        ref = {"provider": "azure", "org": cfg["org"], "project": cfg["project"]}
-    elif cfg.get("provider") == "jira" and cfg.get("site"):
-        ref = {"provider": "jira", "site": cfg["site"]}
-    else:
+    ref = configured(cfg)
+    if not ref:
         raise Fail("query needs ticket.provider and ticket.site (Jira) or ticket.org + ticket.project (ADO) "
                    "in .dev-kit/config.yml")
     prepare_out(out)
     b = board(ref, cfg, env)
-    keys = b.query(args[0], limit)
+    keys = b.query(args[0], limit + 1)  # one more than asked tells whether the list was cut
+    more, keys = len(keys) > limit, keys[:limit]
     rows = []
     for key in keys:
         path, item, wtype, n_img, n_com, nxt, note = fetch(b, key, out, with_parent, cfg.get("types"))
@@ -1035,10 +1143,10 @@ def cmd_query(args, cfg, env):
                     f"{'dk:' + nxt if nxt != '?' else '?'} |")
     index = out / f"index-{datetime.date.today().isoformat()}.md"
     index.write_text(f"# Tickets {datetime.date.today().isoformat()}\n\n- **Board:** {b.name}\n"
-                     f"- **Filter:** `{args[0]}`\n- **Found:** {len(keys)}\n\n"
+                     f"- **Filter:** `{args[0]}`\n- **Found:** {len(keys)}{' (cut at the limit, the board has more)' if more else ''}\n\n"
                      "| Ticket | Type | Title | State | Next |\n|---|---|---|---|---|\n" + "\n".join(rows) + "\n",
                      encoding="utf-8")
-    print(f"{index}  tickets={len(keys)}")
+    print(f"{index}  tickets={len(keys)}" + (f"  more=yes (cut at --limit {limit})" if more else ""))
     print(translate_line(cfg))
     return 0
 
@@ -1046,14 +1154,16 @@ def cmd_query(args, cfg, env):
 def cmd_check(args, cfg, env):
     if args:
         ref = parse_ref(args[0], cfg)
+    elif configured(cfg):
+        ref = configured(cfg)
     elif cfg.get("provider") == "azure" and cfg.get("org"):
-        ref = {"provider": "azure", "org": cfg["org"], "project": cfg.get("project", "")}
-    elif cfg.get("provider") == "jira" and cfg.get("site"):
-        ref = {"provider": "jira", "site": cfg["site"]}
+        raise Fail("ticket.project is missing in .dev-kit/config.yml")
     else:
         raise Fail("nothing to check: pass a ticket link, or set the ticket: section of .dev-kit/config.yml")
     b = board(ref, cfg, env)
-    print(f"OK {b.name} {ref.get('site') or ref.get('org')} as {b.whoami()}")
+    who = b.whoami()
+    b.check_project()
+    print(f"OK {b.name} {ref.get('site') or ref.get('org')}{f' / {b.project}' if b.project else ''} as {who}")
     return 0
 
 
@@ -1088,7 +1198,7 @@ def cmd_login(args, cfg, env):
 def main(argv):
     for stream in (sys.stdout, sys.stderr):  # a Windows console in cp1252 must not crash on a ticket title
         stream.reconfigure(errors="replace")
-    commands = {"fetch": cmd_fetch, "query": cmd_query, "check": cmd_check, "login": cmd_login}
+    commands = {"fetch": cmd_fetch, "query": cmd_query, "names": cmd_names, "check": cmd_check, "login": cmd_login}
     if not argv or argv[0] not in commands:
         print(__doc__, file=sys.stderr)
         return 2
