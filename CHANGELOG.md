@@ -1,6 +1,6 @@
 # dev-kit changelog
 
-## Unreleased
+## 1.15.0 (2026-12-25)
 Parts synced with their upstreams, fixes only: Superpowers v6.4.2 → v7.0.2, agent-skills 0.6.12 → 0.6.19, one line of `grilling` from mattpocock/skills `main`. Upstream changes were merged three-way onto the kit's copies, so every dev-kit edit in `UPSTREAM.md` stays. Not taken: `quality-gate.mjs`, `code-review` on uncommitted work (it would review a different diff from the one `dk:pre-pr-check` reports), the `domain-modeling` changes (unreleased), Superpowers' new `brainstorming`.
 - **`subagent-driven-development` survives compaction:** the fix loop, final review, report handling, resuming, pre-flight, batching and cannot-verify move to `references/`, read from disk at the step that needs them (the fix loop before every round); `SKILL.md` is 19,990 bytes, under the 20,000 characters Claude Code re-attaches after a compaction. Upstream reported a session that lost the five-round cap this way and ran 18 fix rounds on one task.
 - **The five-round fix cap stays in `SKILL.md`:** next to the pointer to `references/fix-loop.md` it says "5 rounds a task, then adjudicate, never a sixth", so the cap holds when the agent skips the reference or read it only once, early. On the dk-testbed 1 of 4 runs never read `references/fix-loop.md`; the other 3 read it once near the start with the other references, not before a round.
