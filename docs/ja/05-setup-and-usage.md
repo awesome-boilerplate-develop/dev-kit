@@ -156,7 +156,7 @@ Use skill dk:bug-fixer for this card:
 | Jira Cloud | `python3 <dev-kit>/scripts/ticket.py login jira --site <site>.atlassian.net`: メールアドレスと https://id.atlassian.com/manage-profile/security/api-tokens で作る API トークン。`~/.dev-kit/credentials.json`（モード 600）に保存されます。または `JIRA_EMAIL` と `JIRA_API_TOKEN` を設定 |
 | Azure DevOps | `az login`（会社アカウントは `--tenant <tenant>` を付ける）。トークンは Azure CLI が自分で更新します。Azure CLI がない場合: `https://dev.azure.com/<org>/_usersSettings/tokens` で作るスコープ Work Items (Read) の PAT で `ticket.py login azure --org <org>`、または `AZURE_DEVOPS_EXT_PAT` |
 
-同じサイトに 2 つのアカウントがある場合: ログイン時に `--profile <name>`、リポジトリの `.dev-kit/config.yml` に `ticket.profile: <name>`。`ticket.py check` でリポジトリがどのアカウントを使うか分かります。
+同じサイトに 2 つのアカウントがある場合: ログイン時に `--profile <name>`、リポジトリの `.dev-kit/config.yml` に `ticket.profile: <name>`。`ticket.py check` でリポジトリがどのアカウントを使うか分かります。 プロジェクトが存在するかも確認します。
 
 ## 5.9 試用ログをつける
 

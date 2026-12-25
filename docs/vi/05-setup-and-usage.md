@@ -156,7 +156,7 @@ Use skill dk:bug-fixer for this card:
 | Jira Cloud | `python3 <dev-kit>/scripts/ticket.py login jira --site <site>.atlassian.net`: email và API token tạo ở https://id.atlassian.com/manage-profile/security/api-tokens, lưu trong `~/.dev-kit/credentials.json` (quyền 600). Hoặc đặt `JIRA_EMAIL` và `JIRA_API_TOKEN` |
 | Azure DevOps | `az login` (thêm `--tenant <tenant>` với tài khoản công ty); Azure CLI tự làm mới token. Không có Azure CLI: `ticket.py login azure --org <org>` với PAT quyền Work Items (Read) tạo ở `https://dev.azure.com/<org>/_usersSettings/tokens`, hoặc `AZURE_DEVOPS_EXT_PAT` |
 
-Hai tài khoản trên cùng một site: `--profile <name>` khi đăng nhập và `ticket.profile: <name>` trong `.dev-kit/config.yml` của repo. `ticket.py check` cho biết repo đang dùng tài khoản nào.
+Hai tài khoản trên cùng một site: `--profile <name>` khi đăng nhập và `ticket.profile: <name>` trong `.dev-kit/config.yml` của repo. `ticket.py check` cho biết repo đang dùng tài khoản nào. Lệnh này cũng kiểm tra project có tồn tại không.
 
 ## 5.9 Ghi nhật ký dùng thử
 

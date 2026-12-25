@@ -38,8 +38,9 @@ Write only the keys whose values you have; the optional ones are the user's to a
 
 ## 4. Check the sign-in
 From the repo root run `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/ticket.py check` (run it, do not read it).
-- **`OK … as <name>`:** tell the user which account is used. It proves the sign-in, not that the project name is right.
-- **`error:`** ask: connect now, or later. Later: put the command from step 5 in the final reply.
+- **`OK … as <name>`:** tell the user which account is used. It proves the sign-in and that the project exists.
+- **`error: no project …`:** the sign-in works, the project name does not: ask for a ticket link and write the settings again.
+- **Any other `error:`** ask: connect now, or later. Later: put the command from step 5 in the final reply.
 
 ## 5. Sign in
 The user does this; you guide them in numbered steps, with full links and the exact command (the script's own path, filled in). Sign-ins belong to the machine, never to the repo: no `.env`, no token in `config.yml`. Never ask for a token in the chat, never read `~/.dev-kit/credentials.json`, never print a token.
