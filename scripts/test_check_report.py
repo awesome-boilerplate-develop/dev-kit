@@ -98,6 +98,15 @@ class CheckReport(unittest.TestCase):
             r = self.check(story(f"| staff | cancel.spec.ts | {red} | a1b2c3d |"))
             self.assertEqual(r.returncode, 0, r.stdout)
 
+    def test_test_green_at_once_must_be_seen_failing(self):
+        for red in ("green at once: the window rule already covers it", "Passed on first run, kept as a guard"):
+            r = self.check(story(f"| past window | a.spec.ts | {red} | a1b2c3d |"))
+            self.assertIn("was green at once", r.stdout, red)
+        for red in ("after: green at once; broke the window check: expected false, received true",
+                    "Passed on first run. Removed the validator: expected ['x'], received []"):
+            r = self.check(story(f"| past window | a.spec.ts | {red} | a1b2c3d |"))
+            self.assertEqual(r.returncode, 0, r.stdout)
+
     def test_story_row_without_test_or_commit_fails(self):
         self.assertIn("names no test", self.check(story("| staff | - | expected staff, got undefined | a1b2c3d |")).stdout)
         self.assertIn("names no commit", self.check(story("| staff | a.spec.ts | expected staff, got undefined | pending |")).stdout)

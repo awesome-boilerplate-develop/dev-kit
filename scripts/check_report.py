@@ -260,6 +260,9 @@ elif test_first is not None:
         elif compiled and not asserted:
             problems.append(f"Test first row only shows that the code did not compile: add the type or an empty stub, then quote the failed "
                             f"assertion: {behaviour}")
+        elif (re.search(r"\b(green|passe[ds]) (at once|immediately|on (the )?first)", red, re.I)
+              and not re.search(r"\b(br(oke|eak|oken)|mutat|remov|revert|disabl|without)", red, re.I)):
+            problems.append(f"Test first row was green at once and never seen failing: break the code it covers, quote the failure, restore it: {behaviour}")
         shas = re.findall(r"\b[0-9a-f]{7,40}\b", commit)
         if not shas:
             problems.append(f"Test first row names no commit (short SHA): {behaviour}")
