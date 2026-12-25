@@ -105,6 +105,11 @@ class ListStandards(unittest.TestCase):
         root = self.repo({".dev-kit/config.yml": "base_branch: main\nstandards:\n  kit: []\n"})
         self.assertIn("no kit_version", self.run_list(root))
 
+    def test_note_when_config_has_only_the_board(self):
+        out = self.run_list(self.repo({".dev-kit/config.yml": "ticket:\n  provider: azure\n  org: o\n  project: p\n"}))
+        self.assertIn("has no dk:init settings", out)
+        self.assertNotIn("older dev-kit", out)
+
     def test_no_note_when_config_current_or_absent(self):
         root = self.repo({".dev-kit/config.yml": f"kit_version: \"{self.kit_version()}\"   # set by dk:init\nstandards:\n  kit: []\n"})
         self.assertNotIn("note:", self.run_list(root))

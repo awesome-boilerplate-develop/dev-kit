@@ -123,7 +123,7 @@ ticket:             # written by dk:init (dk:init ticket) or dk:ticket
   types: { Bug: bug-fixer }  # optional: ticket type -> dk skill
 ```
 
-Mẫu gốc: `templates/config.yml`. Nếu file tồn tại, controller dùng `commands.check` (không có thì `commands.test`) và `base_branch`. Nếu không có file, controller dùng nhánh mặc định (`origin/HEAD`, không có thì nhánh `main` local) và `make check` hoặc lệnh test repo có (`package.json`, README); khi không tìm được một trong hai thì dừng lại và bảo chạy `/dk:init` thay vì đoán, vì base branch sai sẽ review nhầm diff. `scripts/list_standards.py` thêm một dòng nhắc khi `kit_version` thiếu hoặc cũ hơn kit.
+Mẫu gốc: `templates/config.yml`. Nếu file tồn tại, controller dùng `commands.check` (không có thì `commands.test`) và `base_branch`. Nếu không có file, hoặc file thiếu giá trị đó (`dk:ticket` có thể ghi một file chỉ có `ticket:`), controller dùng nhánh mặc định (`origin/HEAD`, không có thì nhánh `main` local) và `make check` hoặc lệnh test repo có (`package.json`, README); khi không tìm được một trong hai thì dừng lại và bảo chạy `/dk:init` thay vì đoán, vì base branch sai sẽ review nhầm diff. `scripts/list_standards.py` thêm một dòng nhắc khi `kit_version` thiếu hoặc cũ hơn kit.
 
 ## 2.6 Công cụ đồ thị (rule G1, `rules/graph-playbook.md`)
 

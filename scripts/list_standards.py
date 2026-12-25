@@ -78,6 +78,8 @@ def stale_config(text):
     wrote = m.group(1).strip() if m else ""
     if version(kit) is None or (version(wrote) is not None and version(wrote) >= version(kit)):
         return None
+    if not wrote and not re.search(r"^(base_branch|commands|standards):", text, re.M):  # dk:ticket wrote only ticket:
+        return "note: .dev-kit/config.yml has no dk:init settings (commands, base branch, standards). Run /dk:init to add them."
     by = f"dev-kit {wrote}" if wrote else "an older dev-kit (no kit_version)"
     return f"note: .dev-kit/config.yml was written by {by}; this is dev-kit {kit}. Run /dk:init to refresh it."
 
