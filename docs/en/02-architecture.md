@@ -65,7 +65,7 @@ flowchart LR
 | `pr` | Matt | pre-pr-check (PR body) |
 | `diagnosing-bugs` | Matt | bug-fixer (performance bugs, hard bugs) |
 | `systematic-debugging` | Superpowers | bug-fixer (hard bugs) |
-| `test-driven-development` | Superpowers | referenced by `systematic-debugging` |
+| `test-driven-development` | Superpowers | story-runner (every story); referenced by `systematic-debugging` |
 | `verification-before-completion` | Superpowers | referenced by `systematic-debugging` |
 | `receiving-code-review` | Superpowers | pre-pr-check (fixing blockers) |
 | `writing-plans` | Superpowers | story-runner, code-refactor (large work) |

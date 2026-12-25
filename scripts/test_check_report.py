@@ -36,6 +36,27 @@ Verdict: {verdict}
 """
 
 
+def story(*rows, without="none", controller="dk:story-runner"):
+    """A story-runner report with these rows in its Test first table."""
+    table = "\n".join(rows)
+    return f"""# Report: card
+
+> Controller: {controller} · Date: 2026-12-25
+
+## Tests
+
+### Test first (dk:story-runner)
+| Behaviour | Test | Red: what failed before the code | Commit |
+|---|---|---|---|
+{table}
+- Without a test first: {without}
+
+""" + report()
+
+
+ROW = "| staff cancel records staff | cancel.spec.ts › records staff | Expected \"staff\", received undefined | a1b2c3d |"
+
+
 class CheckReport(unittest.TestCase):
     def run_check(self, text, cwd, *args):
         path = pathlib.Path(cwd) / "report.md"
@@ -49,6 +70,70 @@ class CheckReport(unittest.TestCase):
     def test_located_fixed_blocker_with_go_passes(self):
         r = self.check(report("| blocker | 90 | src/pay.ts:12 | total is negative when qty is 0 | — | fixed |"))
         self.assertEqual(r.returncode, 0, r.stdout)
+
+    def test_story_with_red_evidence_passes(self):
+        r = self.check(story(ROW))
+        self.assertEqual(r.returncode, 0, r.stdout)
+
+    def test_story_without_the_table_fails(self):
+        r = self.check("> Controller: dk:story-runner\n\n" + report())
+        self.assertIn("no 'Test first' table", r.stdout)
+
+    def test_story_table_without_rows_needs_a_reason(self):
+        for without in ("none", "", "<files> — <reason>", "none (all covered)"):
+            self.assertIn("Test first table has no row", self.check(story(without=without)).stdout, without)
+        r = self.check(story(without="src/app/card.scss — layout only"))
+        self.assertEqual(r.returncode, 0, r.stdout)
+
+    def test_story_row_without_red_evidence_fails(self):
+        for red in ("", "-", "yes", "red", "failed", "FAIL", "n/a", "có", "đỏ", "not run", "không chạy", "1 failed", "<message>"):
+            r = self.check(story(f"| staff | cancel.spec.ts | {red} | a1b2c3d |"))
+            self.assertIn("says nothing about how the test failed", r.stdout, red)
+        for red in ("Cannot find module './cancel'", "TS2339: Property 'cancelledBy' does not exist", "error TS2554: Expected 1 arguments",
+                    "Test suite failed to run"):
+            r = self.check(story(f"| staff | cancel.spec.ts | {red} | a1b2c3d |"))
+            self.assertIn("only shows that the code did not compile", r.stdout, red)
+        for red in ("TS2339 first, then with the field added: expected 'staff', received undefined", "after: broke the filter, got 3 rows, expected 1",
+                    "TypeError: service.cancel is not a function"):
+            r = self.check(story(f"| staff | cancel.spec.ts | {red} | a1b2c3d |"))
+            self.assertEqual(r.returncode, 0, r.stdout)
+
+    def test_test_green_at_once_must_be_seen_failing(self):
+        for red in ("green at once: the window rule already covers it", "Passed on first run, kept as a guard"):
+            r = self.check(story(f"| past window | a.spec.ts | {red} | a1b2c3d |"))
+            self.assertIn("was green at once", r.stdout, red)
+        for red in ("after: green at once; broke the window check: expected false, received true",
+                    "Passed on first run. Removed the validator: expected ['x'], received []"):
+            r = self.check(story(f"| past window | a.spec.ts | {red} | a1b2c3d |"))
+            self.assertEqual(r.returncode, 0, r.stdout)
+
+    def test_story_row_without_test_or_commit_fails(self):
+        self.assertIn("names no test", self.check(story("| staff | - | expected staff, got undefined | a1b2c3d |")).stdout)
+        self.assertIn("names no commit", self.check(story("| staff | a.spec.ts | expected staff, got undefined | pending |")).stdout)
+        self.assertIn("the template has 4", self.check(story("| staff | a.spec.ts | expected staff, got undefined |")).stdout)
+
+    def test_story_table_is_checked_whatever_the_controller_line_says(self):
+        r = self.check(story("| staff | a.spec.ts | yes | a1b2c3d |", controller="dk:pre-pr-check"))
+        self.assertIn("says nothing about how the test failed", r.stdout)
+
+    def test_other_controllers_need_no_test_first_table(self):
+        for c in ("dk:bug-fixer", "dk:pre-pr-check"):
+            r = self.check(f"> Controller: {c}\n\n" + report())
+            self.assertEqual(r.returncode, 0, r.stdout)
+
+    def test_story_commit_must_be_on_the_branch(self):
+        with tempfile.TemporaryDirectory() as d:
+            def git(*a):
+                return subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@t", *a], cwd=d, check=True, capture_output=True, text=True).stdout.strip()
+            git("init", "-q", "-b", "main")
+            git("commit", "-q", "--allow-empty", "-m", "base")
+            old = git("rev-parse", "--short", "HEAD")
+            git("switch", "-q", "-c", "feat")
+            git("commit", "-q", "--allow-empty", "-m", "work")
+            new = git("rev-parse", "--short", "HEAD")
+            for sha, bad in ((new, False), (old, True), ("deadbee", True)):
+                r = self.run_check(story(f"| staff | a.spec.ts | expected staff, got undefined | {sha} |"), d, "--base", "main")
+                self.assertEqual("is not on this branch" in r.stdout, bad, r.stdout)
 
     def test_failing_check_needs_no_go(self):
         for result in ("FAIL: compiler error, exit 1", "**FAIL** 1 new failing test", "NOT RUN: restore failed",

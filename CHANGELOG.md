@@ -1,7 +1,20 @@
 # dev-kit changelog
 
 ## Unreleased
-Both found by running 1.15.0 in interactive sessions on two test repos.
+Found by running 1.15.0 in interactive sessions.
+- **`dk:story-runner` really works test first:** step 3 said "test first" but never opened the kit's own `test-driven-development` part, and nothing asked for proof. It now reads the part before the first code edit and goes one behaviour at a time: test, a failed assertion, just enough code, green, commit. For large work every SDD implementer is told the same.
+- **The report has a Test first table** (behaviour, test, the failure quoted, commit), started before the code. `check_report.py` FAILs a story report without it, a red cell that only says "yes" or only shows a compile error, a test that was green at once and never seen failing, and a commit that is not on the branch. The other controllers' reports are checked as before.
+- **Checked on the dk-testbed** (12 runs, 1.15.0 against this version, 16.60 USD; every jest run logged with the files changed so far, so the order does not depend on what the agent says). Cycles of test → failed assertion → code → green, and the cost and time per run:
+
+  | Card | Model | 1.15.0 | this version |
+  |---|---|---|---|
+  | who cancelled (small) | Opus 5.6 | 1 · 1.87 USD · 166 s | 3 · 1.94 USD · 158 s |
+  | who cancelled (small) | Haiku 5.5 | 0 · 0.10 USD · 160 s | 3 and 3 · 0.08 and 0.18 USD · 168 and 245 s |
+  | rescheduled visits (app) | Haiku 5.5 | 0 · 0.24 USD · 392 s | 3 and 2 · 0.59 and 0.56 USD · 475 and 352 s |
+  | doctor leave + who cancelled (large) | Opus 5.6 | 2 · 4.10 USD · 418 s | 7 · 5.15 USD · 577 s |
+  | doctor leave + who cancelled (large) | Haiku 5.5 | 0 · 0.68 USD · 423 s | 3 · 1.13 USD · 820 s |
+
+  The cards' own checks passed in all 12 runs on both versions: test first shows how the code was made, these cards do not show better code. It costs more on large cards. Still open: Haiku did several behaviours at once on the large card (and wrote that in its table), and Opus wrote 2 of its files there before a red run. The "green at once" check was added after these runs.
 - **An Azure DevOps sign-in no longer costs you your work account:** when `az` is signed in with an account the organisation rejects, `ticket.py` and `dk:ticket` recommend a PAT for that organisation first, and say that `az login` changes the active account for the whole machine. They used to say only "run az login".
 - **A `config.yml` with only `ticket:`** (written by `dk:ticket` before `dk:init` ran): the controllers now look up the missing base branch and check command as they do without a config, and `list_standards.py` says the `dk:init` settings are missing instead of blaming an older dev-kit. On the dk-testbed one `dk:story-runner` run with such a config (Haiku 5.5, 0.07 USD) took `main` and the `package.json` test, passed 10/10 and told the user to run `/dk:init`.
 
