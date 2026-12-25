@@ -103,7 +103,7 @@ Lab đã đo 17 tác vụ SWE Django (Haiku): có và không có index đều gi
 
 Trên Codex gõ `$dk:init`; bảng bên dưới có lệnh cho từng CLI. Từ 1.14.0 chỉ bạn mới khởi động được `dk:init`: agent không tự gọi nó được, nên hãy gõ lệnh thay vì nhờ agent bằng lời.
 
-Agent probe repo trước, rồi hỏi từng câu một, theo thứ tự: lệnh và base branch, index graph, chạy test ngay hay đo sau (chỉ khi có từ 500 file test trở lên), baseline (chỉ khi nó đỏ), và một checklist tiêu chuẩn với các mục được khuyến nghị đã tick sẵn (những gì probe tìm thấy trong code của bạn, những gì kit gợi ý, danh sách Do-not-flag; bạn thêm hoặc bỏ mục, hoặc mô tả một quy ước của riêng bạn). Mỗi câu hỏi cho thấy bằng chứng và một câu trả lời Recommended; hãy trả lời "default", "skip" hoặc câu trả lời của bạn. Nó tạo `.dev-kit/` (được git bỏ qua, không có gì để commit). Để làm lại một phần sau này: `dk:init index`, `dk:init baseline`, `dk:init standards`; để thêm một rule: `dk:init standards <rule viết bằng lời>`; cho mức chuẩn chất lượng tùy chọn: `dk:init constraints`.
+Agent probe repo trước, rồi hỏi từng câu một, theo thứ tự: lệnh và base branch, index graph, chạy test ngay hay đo sau (chỉ khi có từ 500 file test trở lên), baseline (chỉ khi nó đỏ), một checklist tiêu chuẩn với các mục được khuyến nghị đã tick sẵn (những gì probe tìm thấy trong code của bạn, những gì kit gợi ý, danh sách Do-not-flag; bạn thêm hoặc bỏ mục, hoặc mô tả một quy ước của riêng bạn), và cuối cùng là bạn có dùng kanban không (tùy chọn; Azure DevOps hoặc Jira Cloud). Mỗi câu hỏi cho thấy bằng chứng và một câu trả lời Recommended; hãy trả lời "default", "skip" hoặc câu trả lời của bạn. Nó tạo `.dev-kit/` (được git bỏ qua, không có gì để commit). Để làm lại một phần sau này: `dk:init index`, `dk:init baseline`, `dk:init standards`, `dk:init ticket` (kết nối hoặc đổi board); để thêm một rule: `dk:init standards <rule viết bằng lời>`; cho mức chuẩn chất lượng tùy chọn: `dk:init constraints`.
 
 **Khởi động `dk:init` trên từng CLI** (dev-kit 1.4.x, các lần chạy ngày 2026-10-15 trên một repo private; thêm "hỏi và trả lời bằng tiếng Việt" vào tin nhắn đầu nếu muốn):
 
@@ -146,6 +146,8 @@ Use skill dk:bug-fixer for this card:
 ### Ticket từ Jira hoặc Azure DevOps (`dk:ticket`)
 
 Đưa cho `dk:ticket` link của ticket (`https://<site>.atlassian.net/browse/PROJ-42`, `https://dev.azure.com/<org>/<project>/_workitems/edit/1234`) hoặc nhờ nó lấy "các bug đang mở của tôi". Nó ghi `.dev-kit/tickets/<KEY>/ticket.md`, hỏi có cần bản dịch không, và nêu skill nên chạy tiếp, ví dụ `/dk:story-runner .dev-kit/tickets/1200/ticket.md`. Các controller không thay đổi: file này chính là card bạn đưa cho chúng.
+
+`dk:init` hỏi về board ở câu cuối cùng; `/dk:init ticket` kết nối hoặc đổi board sau này. Nếu bạn đã bỏ qua, link ticket vẫn dùng được ngay, còn với key trần hoặc bộ lọc thì `dk:ticket` kết nối board cùng bạn trước.
 
 Đăng nhập một lần cho mỗi site hoặc organisation, trong terminal của chính bạn (agent không bao giờ thấy token):
 

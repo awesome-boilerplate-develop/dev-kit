@@ -103,7 +103,7 @@ lab では SWE の Django タスク 17 件（Haiku）を測定しました。イ
 
 Codex では `$dk:init` と入力します。各 CLI のコマンドは下の表にあります。1.14.0 以降、`dk:init` を開始できるのはあなただけです。エージェントは自分で開始できないので、言葉で頼むのではなくコマンドを入力してください。
 
-エージェントはまずリポジトリを調べ、そのあと質問を 1 つずつ順番に行います: コマンドとベースブランチ、グラフのインデックス、テストを今実行するかあとで測るか（テストファイルが 500 以上の場合のみ）、baseline（red の場合のみ）、そして推奨項目にチェック済みの standards のチェックリスト 1 つ（スキャンがコードで見つけたもの、kit の提案、Do-not-flag のリスト。項目の追加や削除、あなた自身の規約の説明ができる）。各質問は根拠と Recommended の答えを示します。"default"、"skip"、またはあなたの答えで返してください。`.dev-kit/` を作成します（git に無視され、コミットするものはありません）。あとで 1 つの部分をやり直すには `dk:init index`、`dk:init baseline`、`dk:init standards`。ルールを 1 つ追加するには `dk:init standards <言葉で書いたルール>`。任意の品質基準には `dk:init constraints`。
+エージェントはまずリポジトリを調べ、そのあと質問を 1 つずつ順番に行います: コマンドとベースブランチ、グラフのインデックス、テストを今実行するかあとで測るか（テストファイルが 500 以上の場合のみ）、baseline（red の場合のみ）、推奨項目にチェック済みの standards のチェックリスト 1 つ（スキャンがコードで見つけたもの、kit の提案、Do-not-flag のリスト。項目の追加や削除、あなた自身の規約の説明ができる）、最後にカンバンボードを使っているか（任意。Azure DevOps または Jira Cloud）。各質問は根拠と Recommended の答えを示します。"default"、"skip"、またはあなたの答えで返してください。`.dev-kit/` を作成します（git に無視され、コミットするものはありません）。あとで 1 つの部分をやり直すには `dk:init index`、`dk:init baseline`、`dk:init standards`、`dk:init ticket`（ボードの接続または変更）。ルールを 1 つ追加するには `dk:init standards <言葉で書いたルール>`。任意の品質基準には `dk:init constraints`。
 
 **各 CLI での `dk:init` の始め方**（dev-kit 1.4.x、2026-10-15 に 1 つの非公開リポジトリで実行。必要なら最初のメッセージに「ベトナム語で質問と回答」などの言語指定を加える）:
 
@@ -146,6 +146,8 @@ Use skill dk:bug-fixer for this card:
 ### Jira または Azure DevOps のチケット（`dk:ticket`）
 
 `dk:ticket` にチケットのリンク（`https://<site>.atlassian.net/browse/PROJ-42`、`https://dev.azure.com/<org>/<project>/_workitems/edit/1234`）を渡すか、「自分の未解決のバグ」を頼みます。`.dev-kit/tickets/<KEY>/ticket.md` を書き、翻訳が必要か尋ね、次に実行する skill を示します（例: `/dk:story-runner .dev-kit/tickets/1200/ticket.md`）。コントローラーは変わりません。このファイルがそのまま渡すカードです。
+
+`dk:init` は最後の質問でボードを尋ねます。あとで接続や変更をするには `/dk:init ticket` を使います。スキップした場合も、チケットのリンクはすぐ使えます。キーだけ、または条件を渡した場合は、`dk:ticket` がまずあなたと一緒にボードを接続します。
 
 サイトまたは organisation ごとに一度、自分のターミナルでサインインします（エージェントはトークンを見ません）：
 

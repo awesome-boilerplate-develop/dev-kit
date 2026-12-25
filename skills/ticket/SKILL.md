@@ -23,33 +23,11 @@ description: Pull kanban tickets (Jira Cloud issues, Azure DevOps work items) in
 
 ### 1. Board settings
 - Refuse to run when the repo root is the home folder (its `.dev-kit/` is the kit's credentials folder).
-- A full link needs no settings: go on to step 2 at once. After the fetch, if `.dev-kit/config.yml` has no `ticket:` section, add one derived from the link (provider, site or org, project; nothing else), without asking, and name it in the final reply so the user can edit it. Add only this section (create `.dev-kit/` with a `.gitignore` containing `*` if missing; never touch another key). The section, with the optional keys the user may add:
-  ```yaml
-  ticket:
-    provider: jira                 # jira (https://<site>.atlassian.net/browse/<KEY>) or azure (https://dev.azure.com/<org>/<project>/_workitems/edit/<id>)
-    site: <site>.atlassian.net     # jira only
-    org: <org>                     # azure only
-    project: <project>             # jira: the key prefix; azure: the project in the link
-    tenant:                        # azure, optional: the Entra tenant az must be signed in to
-    profile:                       # optional: a second account on the same site/org
-    ac_field:                      # jira, optional: the custom field that holds acceptance criteria (customfield_…)
-    translate:                     # optional: a language (vi, ja…) or off; empty = ask after each fetch
-    types: { Bug: bug-fixer }      # optional: ticket type → dk skill, overrides the defaults of step 5
-  ```
-  No settings and no link (a bare key or a filter) → ask for one ticket link first.
+- **A full link** needs no settings: go on to step 2 at once. After the fetch, if `.dev-kit/config.yml` has no `ticket:` section, add one derived from the link (provider, site or org, project; nothing else), without asking, and name it in the final reply so the user can edit it. Add only this section (create `.dev-kit/` with a `.gitignore` containing `*` if missing; never touch another key).
+- **A bare key or a filter, and the board is not connected** (no `ticket:` section, or one without `provider` and its site or org and project): say so, then read `${CLAUDE_PLUGIN_ROOT}/skills/ticket/references/connect.md` and follow it from its step 1, before any call to the board. Do not take the board from the git remote or other files without the user's confirmation. Once connected, go on with the request at step 3; if the user stops, tell them `/dk:init ticket` connects it later.
 
 ### 2. Credentials
-Run `ticket.py check <link>` (or `ticket.py check` with settings). On `error:` (exit 1), stop and guide the user in numbered steps, with the full links and the exact command (the script's own path, filled in):
-- Jira:
-  1. Create an API token at https://id.atlassian.com/manage-profile/security/api-tokens (Create API token, copy it).
-  2. In their own terminal, not in this chat, run `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/ticket.py login jira --site <site>`; it asks for the Jira email and the token (input hidden) and stores them in `~/.dev-kit/credentials.json`.
-  3. Say "done" here.
-  Environment variables `JIRA_EMAIL` + `JIRA_API_TOKEN` also work.
-- Azure DevOps:
-  1. With the Azure CLI installed, run `az login` in your terminal (`az login --tenant <tenant>` for a work account; in Claude Code you can type `! az login` here) and sign in in the browser.
-  2. Say "done" here.
-  Without az: create a PAT with scope Work Items (Read) at `https://dev.azure.com/<org>/_usersSettings/tokens`, then run `ticket.py login azure --org <org>` in their own terminal; or set `AZURE_DEVOPS_EXT_PAT`.
-Do not retry in a loop; one check after the user says it is done.
+Run `ticket.py check <link>` (or `ticket.py check` with settings), unless connecting just did. On `error:` (exit 1), stop and guide the user with step 5 of `${CLAUDE_PLUGIN_ROOT}/skills/ticket/references/connect.md`. Do not retry in a loop; one check after the user says it is done.
 
 ### 3. Fetch
 - Links or keys: `ticket.py fetch <link|key> [...]`.

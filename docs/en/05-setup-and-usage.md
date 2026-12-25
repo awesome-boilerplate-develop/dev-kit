@@ -100,7 +100,7 @@ The lab measured 17 SWE Django tasks (Haiku): with and without an index both sol
 
 On Codex type `$dk:init`; the table below has the command for each CLI. Since 1.14.0 only you can start `dk:init`: the agent cannot start it by itself, so type the command instead of asking for it in words.
 
-The agent probes the repo first, then asks one question at a time, in order: commands and base branch, graph indexes, whether to run the tests now or later (only with 500 or more test files), the baseline (only if it is red), and one checklist of standards with the recommended items ticked (what the probe found in your code, what the kit suggests, the Do-not-flag list; you add or remove items, or describe a convention of your own). Each question shows its evidence and a Recommended answer; reply "default", "skip" or your answer. It creates `.dev-kit/` (ignored by git, nothing to commit). To redo one part later: `dk:init index`, `dk:init baseline`, `dk:init standards`; to add one rule: `dk:init standards <the rule in words>`; for the optional quality bar: `dk:init constraints`.
+The agent probes the repo first, then asks one question at a time, in order: commands and base branch, graph indexes, whether to run the tests now or later (only with 500 or more test files), the baseline (only if it is red), one checklist of standards with the recommended items ticked (what the probe found in your code, what the kit suggests, the Do-not-flag list; you add or remove items, or describe a convention of your own), and last, whether you use a kanban board (optional; Azure DevOps or Jira Cloud). Each question shows its evidence and a Recommended answer; reply "default", "skip" or your answer. It creates `.dev-kit/` (ignored by git, nothing to commit). To redo one part later: `dk:init index`, `dk:init baseline`, `dk:init standards`, `dk:init ticket` (connect or change the board); to add one rule: `dk:init standards <the rule in words>`; for the optional quality bar: `dk:init constraints`.
 
 **Starting `dk:init` on each CLI** (dev-kit 1.4.x, runs of 2026-10-15 on one private repo; add "answer in Vietnamese" or your language to the first message if you want):
 
@@ -143,6 +143,8 @@ Use skill dk:bug-fixer for this card:
 ### Tickets from Jira or Azure DevOps (`dk:ticket`)
 
 Give `dk:ticket` a ticket link (`https://<site>.atlassian.net/browse/PROJ-42`, `https://dev.azure.com/<org>/<project>/_workitems/edit/1234`) or ask for "my open bugs". It writes `.dev-kit/tickets/<KEY>/ticket.md`, offers a translation, and names the skill to run next, for example `/dk:story-runner .dev-kit/tickets/1200/ticket.md`. The controllers do not change: the file is the card you hand them.
+
+`dk:init` asks for the board as its last question; `/dk:init ticket` connects or changes it later. If you skipped it, a ticket link still works at once, and for a bare key or a filter `dk:ticket` first connects the board with you.
 
 Sign in once per site or organisation, in your own terminal (the agent never sees the token):
 

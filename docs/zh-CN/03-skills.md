@@ -23,7 +23,7 @@
 
 **只能由你启动**（从 1.14.0 起）：输入 `/dk:init`（Codex 中为 `$dk:init`）。它会写 `.dev-kit/`、运行整个测试套件并可能安装工具，所以代理和其他技能不会自行启动它（`disable-model-invocation`，Codex 用 `allow_implicit_invocation: false`）；需要它的控制器会提示你运行。
 
-**使用场景：** 在一台机器或一个仓库上首次使用 dev-kit；重新检查设置；或重新运行其中一部分：`dk:init index`（例如在新的 worktree 中）、`dk:init baseline`、`dk:init standards`、`dk:init standards <用文字写的规则>`（新增一个条目）、`dk:init constraints`。
+**使用场景：** 在一台机器或一个仓库上首次使用 dev-kit；重新检查设置；或重新运行其中一部分：`dk:init index`（例如在新的 worktree 中）、`dk:init baseline`、`dk:init standards`、`dk:init standards <用文字写的规则>`（新增一个条目）、`dk:init ticket`（连接或更换看板）、`dk:init constraints`。
 
 **原则：**
 - **先探查，再一次问一个问题。** 每个问题先给出 agent 找到的内容，然后是带字母的选项：`A` 是推荐答案，完整写出内容；最后一行是 "Other"，供你填写自己的答案（如果 CLI 有选择工具就用它，例如 Antigravity 的 `ask_question`、Copilot 的 `ask_user` 或 omp 的 `ask`）。"default" 和 "skip" 始终可用。代码已经能回答的，它不会问。
@@ -31,14 +31,15 @@
 - 安装任何东西或修改仓库之外的任何东西，都要先询问。
 - `.dev-kit/` 属于你个人：它创建的东西都不会被提交，也从不编辑 `.gitignore` 等被跟踪的文件。
 
-**步骤与问题，按顺序**（完整运行最多问五个问题：命令、索引、大型测试套件、红色 baseline、standards 读回）：
+**步骤与问题，按顺序**（完整运行最多问六个问题：命令、索引、大型测试套件、红色 baseline、standards 读回、是否使用看板；最后一题答“是”会再多最多三个问题）：
 1. **Graph 工具：** 用 `scripts/install-graph-tools.sh --check` 检查。*仅当缺少某个工具时提问：* 是否安装？如果你拒绝，就以 "G1 off" 继续。它从不运行 `codegraph install` 或 `code-review-graph install`（它们会注册 MCP、hook 和指令文件）。
 2. **探查，不提问：** 命令、基础分支、技术栈、linter 已经强制执行的内容、`.dev-kit/` 下已被跟踪的文件、项目自己的 `GLOSSARY.md`、`docs/adr/`、`CONSTRAINTS.md`。
 3. *提问：* **命令和基础分支**（确认或更正）。基础分支不仅看 `origin/HEAD`，还会与最近的 pull request 合并到的分支对照；两者不一致时，附上日期和提交数作为选项来问。然后创建 `.dev-kit/`（带一个内容为 `*` 的 `.gitignore`）并写入 `config.yml`。
 4. *提问：* **graph 索引**（默认是；预计大小约为每个被索引的源文件 0.16 MB 和 0.6 MB）。仍出现在 `git status` 中的索引目录会加入仓库的 exclude 文件（`git rev-parse --git-path info/exclude`，所有 worktree 共用）；`.dev-kit/` 从不加入其中。
 5. **Baseline：** 测试文件达到 500 个或以上时，先询问是现在运行测试（Recommended）还是**稍后测量**（baseline 为 `not-measured`；方便时运行 `dk:init baseline`）。否则运行一次测试和构建，输出保存到 `.dev-kit/baseline-test.log` 和 `.dev-kit/baseline-build.log`。*仅当为红色时提问：* **接受为已知 baseline**（Recommended）还是**停止**（先修复），写入 `.dev-kit/baseline.md`；此后只有该列表**之外**的测试失败才算失败（规则 B1）。如果测试**无法运行**（包还原、认证、缺少某个服务），它会询问是以 `not-measured` 标记的 baseline 继续（Recommended），还是停止；环境正常后重新运行 `dk:init baseline`。
 6. **Standards：** 探查、起草、一次清单形式的读回（见下）。规格：[`skills/init/references/standards.md`](../../skills/init/references/standards.md)。
-7. **报告** `.dev-kit/init-report.md`，并检查 `git status` 没有变化。
+7. *可选问题：* **看板。** 这个仓库是否使用看板？否或稍后：不写入任何内容。是：选择 Azure DevOps 或 Jira Cloud，再确定是哪个看板（从 git remote 读出 org 和 project 由你确认，或任意一个 ticket 的链接），写入 `config.yml` 的 `ticket:`；然后检查登录状态，如未登录，则指导你现在或稍后在自己的终端里登录。已连接的仓库不再询问。步骤与 `dk:ticket` 相同：[`connect.md`](../../skills/ticket/references/connect.md)。
+8. **报告** `.dev-kit/init-report.md`，并检查 `git status` 没有变化。
 
 **Standards**（设计：[09](../en/09-init-and-standards.md)，英文）。规则只为 agent 在处理卡片时无法从代码中学到、或已被观察到会出错的内容而写；从不涉及命名、风格、文件放置位置或工具已经强制执行的内容。从 1.12.0 起，这是只有一个问题的一轮流程。
 - **探查，不提问**（有索引时优先用 graph）：in-house 库（内部包、使用它们的文件数与使用框架控件的文件数对比、最近的文件用什么、组件列表）；新代码必须经过的路径（后端调用的封装、权限 key 表、配置读取入口），且 agent 有可能绕过它们；一起变化的改动，来自 `scripts/history_scan.py`（一起变化的文件、每当某个目录新增文件就会变化的文件）；linter、编译器和 CI 已经强制执行的内容；以及 `applies_to` 匹配的 kit 文件，并用命令查找每个条目的触发条件（命令表明不存在触发条件的条目不提供，放入 `standards.disable`）。
@@ -203,7 +204,7 @@ flowchart LR
 **适用于：** 你在 Jira Cloud 或 Azure DevOps 上有一个 ticket，想把它放进仓库作为 controller 的卡片，或者想一次拉取"我未关闭的 bug"。它不是 controller：只读取看板并写入 `.dev-kit/tickets/`；不做 triage、不改代码，现有的 skill 也不会因它而改变。
 
 **步骤：**
-1. **看板设置：** 完整链接直接拉取；之后如果 `.dev-kit/config.yml` 还没有 `ticket:` 部分，就按链接写入并告诉你。
+1. **看板设置：** 完整链接直接拉取；之后如果 `.dev-kit/config.yml` 还没有 `ticket:` 部分，就按链接写入并告诉你。如果仓库尚未连接看板，而你给的是单独的 key 或筛选条件，它会先像 `dk:init ticket` 那样和你一起连接看板，不会自行猜测。
 2. **凭据：** `scripts/ticket.py check`；Jira 使用你在自己终端里用 `ticket.py login jira` 保存的 API token，Azure DevOps 使用 `az login`（或 PAT）。 链接指向看板之外的图片不带 token 下载；不拦截内部地址（localhost、局域网）。
 3. 按链接或 key **拉取**，或用根据你的话写出的 JQL / WIQL **查询**。每个 ticket 保留看板显示的内容：按真实表单顺序排列的各部分（会读取 Azure DevOps 的表单布局，因为各组织会自定义表单）、原位置的图片、链接（相关条目、PR、commit）、附件，以及按看板顺序的评论。story 下的 Task 或 Sub-task 会写进 story 的文件：在 story 内容之后有自己的一节，并附上 story 的子项。
 4. 按需**翻译**（`ticket.<lang>.md`，原文仍是准据；ticket 变化后译文会被标记为过期）。
