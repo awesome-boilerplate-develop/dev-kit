@@ -145,7 +145,7 @@ Use skill dk:bug-fixer for this card:
 
 ### Jira または Azure DevOps のチケット（`dk:ticket`）
 
-`dk:ticket` にチケットのリンク（`https://<site>.atlassian.net/browse/PROJ-42`、`https://dev.azure.com/<org>/<project>/_workitems/edit/1234`）を渡すか、「自分の未解決のバグ」を頼みます。`.dev-kit/tickets/<KEY>/ticket.md` を書き、翻訳が必要か尋ね、次に実行する skill を示します（例: `/dk:story-runner .dev-kit/tickets/1200/ticket.md`）。コントローラーは変わりません。このファイルがそのまま渡すカードです。
+`dk:ticket` にチケットのリンク（`https://<site>.atlassian.net/browse/PROJ-42`、`https://dev.azure.com/<org>/<project>/_workitems/edit/1234`）を渡すか、「自分の未解決のバグ」を頼みます。`.dev-kit/tickets/<group>/<KEY>/ticket.md` を書き、翻訳が必要か尋ね、次に実行する skill を示します（例: `/dk:story-runner .dev-kit/tickets/1100-checkout/1200/ticket.md`）。コントローラーは変わりません。このファイルがそのまま渡すカードです。
 
 `dk:init` は最後の質問でボードを尋ねます。あとで接続や変更をするには `/dk:init ticket` を使います。スキップした場合も、チケットのリンクはすぐ使えます。キーだけ、または条件を渡した場合は、`dk:ticket` がまずあなたと一緒にボードを接続します。
 

@@ -143,7 +143,7 @@ flowchart TD
 **Report-only 模式：** 如果请求里说“不要修改代码”，它不会修改 `.dev-kit/` 以外的任何文件，并跳过第 4 步；它仍会写报告，并在 NO-GO 时删除旧的 PR body。
 
 **步骤：**
-1. **立即运行检查命令**，并把输出保留为 Evidence。diff 为空（就在 base 分支上，或已合并）则停止：没有可 review 的内容，也没有 verdict。review 针对 HEAD；未提交的修改保持不动并在 report 中列出；此时 checks 是在这些修改上而非 HEAD 上运行的，所以在你提交之前 verdict 为 NO-GO；存在这些修改时，修复之前会先询问你。在 baseline 之外失败、或无法运行的 check，本身就会让 verdict 成为 NO-GO。阅读 `git diff <base branch>...HEAD`，查找降低标准的迹象：新增被跳过的测试、添加了 `noqa`/`ts-ignore`、删除了 assert、降低了阈值。
+1. **立即运行检查命令**，并把输出保留为 Evidence。diff 为空（就在 base 分支上，或已合并）则停止：没有可 review 的内容，也没有 verdict。review 针对 HEAD；未提交的修改保持不动并在 report 中列出；此时 checks 是在这些修改上而非 HEAD 上运行的，所以在你提交之前 verdict 为 NO-GO；存在这些修改时，修复之前会先询问你。在 baseline 之外失败的测试会在 base 分支上运行一次：在那里也失败，就记为已知并在 report 中列出；在那里通过，则视为新的失败，如果该测试与你的修改无关，则会询问你。新的失败、或无法运行的 check，本身就会让 verdict 成为 NO-GO。阅读 `git diff <base branch>...HEAD`，查找降低标准的迹象：新增被跳过的测试、添加了 `noqa`/`ts-ignore`、删除了 assert、降低了阈值。
 2. **按 rule C2 选择 review 级别：**
 
    | 级别 | 何时 | 做什么 |
@@ -206,11 +206,11 @@ flowchart LR
 **步骤：**
 1. **看板设置：** 完整链接直接拉取；之后如果 `.dev-kit/config.yml` 还没有 `ticket:` 部分，就按链接写入并告诉你。如果仓库尚未连接看板，而你给的是单独的 key 或筛选条件，它会先像 `dk:init ticket` 那样和你一起连接看板，不会自行猜测。
 2. **凭据：** `scripts/ticket.py check`；Jira 使用你在自己终端里用 `ticket.py login jira` 保存的 API token，Azure DevOps 使用 `az login`（或 PAT）。 链接指向看板之外的图片不带 token 下载；不拦截内部地址（localhost、局域网）。
-3. 按链接或 key **拉取**，或用根据你的话写出的 JQL / WIQL **查询**。每个 ticket 保留看板显示的内容：按真实表单顺序排列的各部分（会读取 Azure DevOps 的表单布局，因为各组织会自定义表单）、原位置的图片、链接（相关条目、PR、commit）、附件，以及按看板顺序的评论。story 下的 Task 或 Sub-task 会写进 story 的文件：在 story 内容之后有自己的一节，并附上 story 的子项。 如果你用文字说明 sprint 或团队，它会先查出看板上的准确名称（`ticket.py names`）；当筛选条件匹配的 ticket 多于已拉取的数量时，它会告诉你。
+3. 按链接或 key **拉取**，或用根据你的话写出的 JQL / WIQL **查询**。每个 ticket 保留看板显示的内容：按真实表单顺序排列的各部分（会读取 Azure DevOps 的表单布局，因为各组织会自定义表单）、原位置的图片、链接（相关条目、PR、commit）、附件，以及按看板顺序的评论。story 下的 Task 或 Sub-task 会写进 story 的文件：在 story 内容之后有自己的一节，并附上 story 的子项。 如果你用文字说明 sprint 或团队，它会先查出看板上的准确名称（`ticket.py names`）；当筛选条件匹配的 ticket 多于已拉取的数量时，它会告诉你。ticket 按 Feature 或 Epic 分文件夹存放（`1100-checkout/1200/`；没有时放在 `no-feature/`），index 中每组一张表。`ticket.group: sprint` 按 sprint 分组，`none` 不分组。之前拉取过的 ticket 留在原处，因此 spec 和报告中的路径仍然有效。整个分组文件夹也可以作为 `dk:story-runner` 的卡片。
 4. 按需**翻译**（`ticket.<lang>.md`，原文仍是准据；ticket 变化后译文会被标记为过期）。
 5. **下一个 skill：** Bug → `dk:bug-fixer`，story → `dk:story-runner`（太简略时先 `dk:brainstorm`），技术债 → `dk:code-refactor`，其他情况会询问；`ticket.types` 可覆盖。单个 ticket 时，它会提议以该文件作为卡片直接运行。
 
 ```mermaid
 flowchart LR
-    A["Link / key / filter"] --> B["check credentials"] --> C["ticket.py fetch | query"] --> D[".dev-kit/tickets/KEY/ticket.md"] --> E["translate? (optional)"] --> F["next: dk:bug-fixer | story-runner | ..."]
+    A["Link / key / filter"] --> B["check credentials"] --> C["ticket.py fetch | query"] --> D[".dev-kit/tickets/GROUP/KEY/ticket.md"] --> E["translate? (optional)"] --> F["next: dk:bug-fixer | story-runner | ..."]
 ```

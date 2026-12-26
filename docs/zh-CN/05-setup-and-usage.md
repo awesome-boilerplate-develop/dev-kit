@@ -145,7 +145,7 @@ Use skill dk:bug-fixer for this card:
 
 ### 来自 Jira 或 Azure DevOps 的 ticket（`dk:ticket`）
 
-把 ticket 链接（`https://<site>.atlassian.net/browse/PROJ-42`、`https://dev.azure.com/<org>/<project>/_workitems/edit/1234`）交给 `dk:ticket`，或让它拉取“我未关闭的 bug”。它会写入 `.dev-kit/tickets/<KEY>/ticket.md`，询问是否需要翻译，并给出下一步要运行的 skill，例如 `/dk:story-runner .dev-kit/tickets/1200/ticket.md`。controller 不变：这个文件就是你交给它们的 card。
+把 ticket 链接（`https://<site>.atlassian.net/browse/PROJ-42`、`https://dev.azure.com/<org>/<project>/_workitems/edit/1234`）交给 `dk:ticket`，或让它拉取“我未关闭的 bug”。它会写入 `.dev-kit/tickets/<group>/<KEY>/ticket.md`，询问是否需要翻译，并给出下一步要运行的 skill，例如 `/dk:story-runner .dev-kit/tickets/1100-checkout/1200/ticket.md`。controller 不变：这个文件就是你交给它们的 card。
 
 `dk:init` 的最后一个问题会询问看板；之后可用 `/dk:init ticket` 连接或更换。如果你跳过了，ticket 链接仍可直接使用；而对单独的 key 或筛选条件，`dk:ticket` 会先和你一起连接看板。
 

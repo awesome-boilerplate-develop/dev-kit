@@ -145,7 +145,7 @@ Use skill dk:bug-fixer for this card:
 
 ### Ticket từ Jira hoặc Azure DevOps (`dk:ticket`)
 
-Đưa cho `dk:ticket` link của ticket (`https://<site>.atlassian.net/browse/PROJ-42`, `https://dev.azure.com/<org>/<project>/_workitems/edit/1234`) hoặc nhờ nó lấy "các bug đang mở của tôi". Nó ghi `.dev-kit/tickets/<KEY>/ticket.md`, hỏi có cần bản dịch không, và nêu skill nên chạy tiếp, ví dụ `/dk:story-runner .dev-kit/tickets/1200/ticket.md`. Các controller không thay đổi: file này chính là card bạn đưa cho chúng.
+Đưa cho `dk:ticket` link của ticket (`https://<site>.atlassian.net/browse/PROJ-42`, `https://dev.azure.com/<org>/<project>/_workitems/edit/1234`) hoặc nhờ nó lấy "các bug đang mở của tôi". Nó ghi `.dev-kit/tickets/<group>/<KEY>/ticket.md`, hỏi có cần bản dịch không, và nêu skill nên chạy tiếp, ví dụ `/dk:story-runner .dev-kit/tickets/1100-checkout/1200/ticket.md`. Các controller không thay đổi: file này chính là card bạn đưa cho chúng.
 
 `dk:init` hỏi về board ở câu cuối cùng; `/dk:init ticket` kết nối hoặc đổi board sau này. Nếu bạn đã bỏ qua, link ticket vẫn dùng được ngay, còn với key trần hoặc bộ lọc thì `dk:ticket` kết nối board cùng bạn trước.
 
