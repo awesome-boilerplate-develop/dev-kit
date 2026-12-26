@@ -100,8 +100,9 @@ flowchart LR
 2. **Viết spec** `.dev-kit/specs/<feature>.md` theo `templates/spec.md`: mục tiêu, quy tắc, interface, tiêu chí chấp nhận, ngoài phạm vi, và một mục **Decisions** (câu hỏi, câu trả lời, ai quyết định hoặc "assumption").
 3. **Làm test trước** (part `test-driven-development`), lần lượt từng hành vi trong tiêu chí chấp nhận: viết test, chạy và thấy assertion trượt, viết code vừa đủ, thấy xanh, commit. Mỗi hành vi có một dòng trong bảng **Test first** của báo cáo (test, trích nguyên lỗi đỏ, commit), do `test_first.py` ghi ngay sau commit đó; `check_report.py` không cho qua báo cáo thiếu bảng này. Type, migration, bản dịch, cấu hình và layout thuần không cần test riêng. Cách chia việc theo rule C1:
    - **Việc nhỏ:** chạy các vòng đó ngay trong session, trên feature branch: đang ở base branch thì tạo branch trước commit đầu tiên, vì `<base>...HEAD` rỗng thì pre-pr-check không có gì để review.
-   - **Việc lớn** (hơn 3 task hoặc nhiều module): dùng các part theo thứ tự: `writing-plans` → `using-git-worktrees` → `subagent-driven-development`, dừng trước bước finishing của SDD. Bước 4 chạy `dk:pre-pr-check` trong worktree, trên feature branch, trước khi merge; chỉ khi GO thì `finishing-a-development-branch` mới đưa ra các lựa chọn (merge, PR, giữ branch) để bạn chọn; khi không có ai trả lời thì giữ nguyên branch.
-4. **Chạy `dk:pre-pr-check`.**
+   - **Việc lớn** (hơn 3 task hoặc nhiều module): dùng các part theo thứ tự: `writing-plans` → `using-git-worktrees` → `subagent-driven-development`, dừng trước bước finishing của SDD. Bước 5 chạy `dk:pre-pr-check` trong worktree, trên feature branch, trước khi merge; chỉ khi GO thì `finishing-a-development-branch` mới đưa ra các lựa chọn (merge, PR, giữ branch) để bạn chọn; khi không có ai trả lời thì giữ nguyên branch.
+4. **Dùng thử màn hình**, khi diff có đổi giao diện: mở lên, làm từng thao tác trong tiêu chí nghiệm thu bằng con trỏ và bàn phím thật, xem ảnh chụp, và sửa chỗ sai theo cách viết test trước (`rules/ui-check.md`). Báo cáo có dòng **UI check**; `check_report.py` không nhận "no screen changed" khi diff có file giao diện. Không mở được thì dòng đó ghi lý do và bạn được nhờ thử.
+5. **Chạy `dk:pre-pr-check`.**
 
 ```mermaid
 flowchart TD
@@ -155,7 +156,7 @@ flowchart TD
    Mỗi reviewer nhận phạm vi diff và nội dung spec/issue, và trả về `file:line | blocker/major/minor | lý do`.
 3. **Gộp kết quả** vào một bảng theo thang blocker/major/minor. Nếu còn blocker nào mở, hoặc có check fail, thì `Verdict: NO-GO`; ngược lại là `GO`.
 4. **Nếu có blocker:** đọc part `receiving-code-review`, sửa kèm bằng chứng (hoặc phản biện kèm lý do), commit từng bản sửa, rồi quay lại bước 1. Tối đa 2 vòng.
-5. **Báo cáo kèm bảng finding.** Khi GO và không ở chế độ report-only, ghi `.dev-kit/reports/pr-body.md` theo part `pr` (Summary / Evidence / Merge Danger), trong đó Evidence là output của bước 1.
+5. **Báo cáo kèm bảng finding.** Khi GO và không ở chế độ report-only, ghi `.dev-kit/reports/<name>.pr-body.md` theo part `pr` (Summary / Evidence / Merge Danger), trong đó Evidence là output của bước 1.
 
 **Ví dụ (minh họa):** một branch "hoàn tiền một phần" đụng tới quyền và dữ liệu cá nhân nên chạy 4 reviewer. Kết quả là NO-GO với các blocker sau:
 - một role không phải nhân viên vẫn có thể hoàn tiền;

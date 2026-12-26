@@ -36,7 +36,7 @@ Verdict: {verdict}
 """
 
 
-def story(*rows, without="none", controller="dk:story-runner"):
+def story(*rows, without="none", controller="dk:story-runner", ui="- UI check: no screen changed"):
     """A story-runner report with these rows in its Test first table."""
     table = "\n".join(rows)
     return f"""# Report: card
@@ -44,6 +44,7 @@ def story(*rows, without="none", controller="dk:story-runner"):
 > Controller: {controller} · Date: 2026-12-25
 
 ## Tests
+{ui}
 
 ### Test first (dk:story-runner)
 | Behaviour | Test | Red: what failed before the code | Commit |
@@ -213,6 +214,41 @@ class CheckReport(unittest.TestCase):
             self.assertIn("but the repo has one", self.run_check(report(), d).stdout)
             summary = report().replace("no .code-review-graph/ index", "risk 0.2, 1 test gap")
             self.assertEqual(self.run_check(summary, d).returncode, 0)
+
+    def test_no_index_in_a_worktree_whose_main_checkout_has_one(self):
+        with tempfile.TemporaryDirectory() as d:
+            main, tree = pathlib.Path(d, "main"), pathlib.Path(d, "tree")
+            git = ["git", "-C", str(main), "-c", "user.name=t", "-c", "user.email=t@t"]
+            subprocess.run(["git", "init", "-q", str(main)], check=True)
+            subprocess.run([*git, "commit", "-q", "--allow-empty", "-m", "x"], check=True)
+            subprocess.run([*git, "worktree", "add", "-q", str(tree)], check=True, capture_output=True)
+            self.assertEqual(self.run_check(report(), tree).returncode, 0)
+            (main / ".code-review-graph").mkdir()
+            self.assertIn("graph-ready.sh", self.run_check(report(), tree).stdout)
+
+    def test_ui_check_line(self):
+        for ui in ("", "- UI check: ", "- UI check: <how it was opened; …>", "- UI check: not run"):
+            self.assertIn("UI check", self.check(story(ROW, ui=ui)).stdout, ui)
+        for ui in ("- UI check: not run: needs the host app", "- **UI check:** ng serve; hovered a record, popup opened", "- UI check: no screen changed"):
+            r = self.check(story(ROW, ui=ui))
+            self.assertEqual(r.returncode, 0, ui + r.stdout)
+        self.assertNotIn("UI check", self.check(report()).stdout)  # other controllers' reports
+
+    def test_no_screen_changed_is_compared_with_the_diff(self):
+        with tempfile.TemporaryDirectory() as d:
+            def git(*a):
+                subprocess.run(["git", "-C", d, "-c", "user.name=t", "-c", "user.email=t@t", *a], check=True, capture_output=True)
+            git("init", "-q", "-b", "main")
+            git("commit", "--allow-empty", "-m", "x")
+            git("switch", "-c", "f")
+            for name, hit in (("a.service.ts", False), ("a.stories.tsx", False), ("a.component.html", True)):
+                pathlib.Path(d, name).write_text("x")
+                git("add", name)
+                git("commit", "-m", name)
+                out = self.run_check(story(ROW), d, "--base", "main").stdout
+                self.assertEqual("the diff has a.component.html" in out, hit, name)
+            out = self.run_check(story(ROW, ui="- UI check: no screen changed: only a comment in the template"), d, "--base", "main").stdout
+            self.assertNotIn("UI check", out)
 
     def test_file_without_extension_is_located(self):
         r = self.check(report(suspect="| minor | 60 | Makefile:12 | check target skips lint | — |"))

@@ -111,7 +111,7 @@ if [ -d "$main/.dev-kit" ] && [ ! -e .dev-kit ]; then
 fi
 ```
 
-Graph indexes (`.codegraph/`, `.code-review-graph/`) are not copied; rule G1 is off in the worktree unless you build them there.
+Then give the worktree its own code graphs (rule G1): `bash <dev-kit root>/scripts/graph-ready.sh`, run from the worktree, builds the indexes the main checkout has and does nothing when it has none. Do not copy `.codegraph/` or `.code-review-graph/`: a copied graph is refused.
 
 Then auto-detect and run appropriate setup:
 

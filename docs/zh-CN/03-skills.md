@@ -101,7 +101,8 @@ flowchart LR
 3. **测试先行地实现**（`test-driven-development` part），按验收标准中的行为逐个进行：写测试，运行并看到断言失败，写刚好够用的代码，看到通过，然后 commit。每个行为在报告的 **Test first** 表中占一行（测试、引用的失败信息、commit），由 `test_first.py` 在该 commit 之后立即写入，`check_report.py` 不接受缺少该表的报告。类型、迁移、翻译、配置和纯布局不需要单独的测试。工作拆分遵循 rule C1：
    - **小型工作：** 直接在 session 中执行这些循环，提交在 feature 分支上：若在基础分支上，第一次提交前先创建分支，因为 `<base>...HEAD` 为空时 pre-pr-check 没有可审查的内容。
    - **大型工作**（超过 3 个任务或涉及多个模块）：按顺序使用这些 part：`writing-plans` → `using-git-worktrees` → `subagent-driven-development`，在 SDD 自己的 finishing 步骤之前停下。第 4 步的 `dk:pre-pr-check` 在 worktree 中的 feature 分支上、合并之前运行；只有 GO 时 `finishing-a-development-branch` 才给出选项（合并、PR、保留分支）由你选择；无人回答时保留分支。
-4. **运行 `dk:pre-pr-check`。**
+4. **实际使用界面**（当 diff 改动了界面时）：打开界面，用真实的指针和键盘完成验收标准中的每个操作，查看截图，并以测试先行的方式修复问题（`rules/ui-check.md`）。报告中有一行 **UI check**；diff 含界面文件时，`check_report.py` 不接受 "no screen changed"。无法打开时写明原因，并请你试用。
+5. **运行 `dk:pre-pr-check`。**
 
 ```mermaid
 flowchart TD
@@ -155,7 +156,7 @@ flowchart TD
    每个 reviewer 都会收到 diff 范围和 spec/issue 文本，并返回 `file:line | blocker/major/minor | reason`。
 3. **把结果合并**成一张按 blocker/major/minor 分级的表。只要还有任何 blocker 未解决，或有 check 失败，就是 `Verdict: NO-GO`；否则是 `GO`。
 4. **如果有 blocker：** 读取 `receiving-code-review` part，用证据修复（或附理由反驳），每个修复单独提交，然后回到第 1 步。最多 2 轮。
-5. **附带 findings 表出报告。** 在 GO 且不是 report-only 模式时，按 `pr` part 写入 `.dev-kit/reports/pr-body.md`（Summary / Evidence / Merge Danger），其中 Evidence 是第 1 步的输出。
+5. **附带 findings 表出报告。** 在 GO 且不是 report-only 模式时，按 `pr` part 写入 `.dev-kit/reports/<name>.pr-body.md`（Summary / Evidence / Merge Danger），其中 Evidence 是第 1 步的输出。
 
 **示例（示意）：** 一个“部分退款”分支涉及权限和个人数据，所以运行 4 个 reviewer。结果是 NO-GO，blocker 如下：
 - 非员工角色仍然可以发起退款；

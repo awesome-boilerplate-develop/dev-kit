@@ -98,7 +98,8 @@ flowchart LR
 3. **Implement test first** (part `test-driven-development`), one behavior of the acceptance criteria at a time: write its test, run it and see the assertion fail, write just enough code, see it green, commit. Each behavior gets a row in the report's **Test first** table (test, the failure quoted, commit), written by `test_first.py` right after its commit, and `check_report.py` rejects a report without it. Types, migrations, translations, configuration and pure layout need no test of their own. The split follows rule C1:
    - **Small work:** the cycles run right in the session, on a feature branch: on the base branch it creates one before the first commit, since an empty `<base>...HEAD` leaves pre-pr-check nothing to review.
    - **Large work** (more than 3 tasks or several modules): use the parts in order: `writing-plans` → `using-git-worktrees` → `subagent-driven-development`, stopping before SDD's own finishing step.
-4. **Run `dk:pre-pr-check`.** For large work it runs in the worktree, on the feature branch, before anything is merged; only on GO does `finishing-a-development-branch` offer its options (merge, PR, keep the branch) and you choose; with nobody to answer, the branch is kept.
+4. **Use the screen**, when the diff changes one: open it, do each action of the acceptance criteria with a real pointer and keyboard, look at screenshots, and fix what is wrong with a test first (`rules/ui-check.md`). The report has a **UI check** line; `check_report.py` does not accept "no screen changed" when the diff has screen files. If it cannot be opened, the line says why and you are asked to try it.
+5. **Run `dk:pre-pr-check`.** For large work it runs in the worktree, on the feature branch, before anything is merged; only on GO does `finishing-a-development-branch` offer its options (merge, PR, keep the branch) and you choose; with nobody to answer, the branch is kept.
 
 ```mermaid
 flowchart TD
@@ -152,7 +153,7 @@ flowchart TD
    Each reviewer receives the diff range and the spec/issue text, and returns `file:line | blocker/major/minor | reason`.
 3. **Merge the results** into one table on the blocker/major/minor scale. If any blocker is still open, or a check failed, `Verdict: NO-GO`; otherwise `GO`.
 4. **If there are blockers:** read the `receiving-code-review` part, fix with evidence (or push back with a reason), commit each fix, and go back to step 1. At most 2 rounds.
-5. **Report with the findings table.** On GO and unless in report-only mode, write `.dev-kit/reports/pr-body.md` per the `pr` part (Summary / Evidence / Merge Danger), with Evidence being the output of step 1.
+5. **Report with the findings table.** On GO and unless in report-only mode, write `.dev-kit/reports/<name>.pr-body.md` per the `pr` part (Summary / Evidence / Merge Danger), with Evidence being the output of step 1.
 
 **Example (illustration):** a "partial refund" branch touches permissions and personal data, so it runs 4 reviewers. The result is NO-GO with these blockers:
 - a non-staff role can still issue refunds;
