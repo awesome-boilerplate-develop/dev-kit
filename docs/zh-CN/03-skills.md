@@ -36,7 +36,7 @@
 2. **探查，不提问：** 命令、基础分支、技术栈、linter 已经强制执行的内容、`.dev-kit/` 下已被跟踪的文件、项目自己的 `GLOSSARY.md`、`docs/adr/`、`CONSTRAINTS.md`。
 3. *提问：* **命令和基础分支**（确认或更正）。基础分支不仅看 `origin/HEAD`，还会与最近的 pull request 合并到的分支对照；两者不一致时，附上日期和提交数作为选项来问。然后创建 `.dev-kit/`（带一个内容为 `*` 的 `.gitignore`）并写入 `config.yml`。
 4. *提问：* **graph 索引**（默认是；预计大小约为每个被索引的源文件 0.16 MB 和 0.6 MB）。仍出现在 `git status` 中的索引目录会加入仓库的 exclude 文件（`git rev-parse --git-path info/exclude`，所有 worktree 共用）；`.dev-kit/` 从不加入其中。
-5. **Baseline：** 测试文件达到 500 个或以上时，先询问是现在运行测试（Recommended）还是**稍后测量**（baseline 为 `not-measured`；方便时运行 `dk:init baseline`）。否则运行一次测试和构建，输出保存到 `.dev-kit/baseline-test.log` 和 `.dev-kit/baseline-build.log`。*仅当为红色时提问：* **接受为已知 baseline**（Recommended）还是**停止**（先修复），写入 `.dev-kit/baseline.md`；此后只有该列表**之外**的测试失败才算失败（规则 B1）。如果测试**无法运行**（包还原、认证、缺少某个服务），它会询问是以 `not-measured` 标记的 baseline 继续（Recommended），还是停止；环境正常后重新运行 `dk:init baseline`。
+5. **Baseline：** 测试文件达到 500 个或以上时，先询问是现在运行测试（Recommended）还是**稍后测量**（baseline 为 `not-measured`；方便时运行 `dk:init baseline`）。否则运行一次测试和构建，输出保存到 `.dev-kit/baseline-test.log` 和 `.dev-kit/baseline-build.log`。*仅当为红色时提问：* **接受为已知 baseline**（Recommended）还是**停止**（先修复），写入 `.dev-kit/baseline.md`；此后只有该列表**之外**的测试失败才算失败（规则 B1）。如果测试**无法运行**（包还原、认证、缺少某个服务），它会先用仓库指定的运行时版本重试一次，然后询问是**现在修复**（Recommended：它会说明你需要做什么，之后重新运行 baseline）、以 `not-measured` 标记的 baseline 继续，还是停止。测试无法运行时，`dk:story-runner` 就无法测试先行。无人回答时它会继续；环境正常后重新运行 `dk:init baseline`。
 6. **Standards：** 探查、起草、一次清单形式的读回（见下）。规格：[`skills/init/references/standards.md`](../../skills/init/references/standards.md)。
 7. *可选问题：* **看板。** 这个仓库是否使用看板？否或稍后：不写入任何内容。是：选择 Azure DevOps 或 Jira Cloud，再确定是哪个看板（从 git remote 读出 org 和 project 由你确认，或任意一个 ticket 的链接），写入 `config.yml` 的 `ticket:`；然后检查登录状态，如未登录，则指导你现在或稍后在自己的终端里登录。已连接的仓库不再询问。步骤与 `dk:ticket` 相同：[`connect.md`](../../skills/ticket/references/connect.md)。
 8. **报告** `.dev-kit/init-report.md`，并检查 `git status` 没有变化。
@@ -98,7 +98,7 @@ flowchart LR
 **步骤：**
 1. **澄清。** 如果工单含糊不清，读取 `grilling` part，按轮次提问：当前能问的所有问题，编号，每个都附推荐答案。如果有新的业务术语，也读取 `domain-modeling` part。只有在没有人能回答时（headless 运行），它才自己选一个合理的方案，并标记为 assumption。
 2. **写 spec** `.dev-kit/specs/<feature>.md`，按 `templates/spec.md`：目标、rule、接口、验收标准、范围之外，以及一个 **Decisions** 部分（问题、答案、谁决定，或 “assumption”）。
-3. **测试先行地实现**（`test-driven-development` part），按验收标准中的行为逐个进行：写测试，运行并看到断言失败，写刚好够用的代码，看到通过，然后 commit。每个行为在报告的 **Test first** 表中占一行（测试、引用的失败信息、commit），`check_report.py` 不接受缺少该表的报告。类型、迁移、翻译、配置和纯布局不需要单独的测试。工作拆分遵循 rule C1：
+3. **测试先行地实现**（`test-driven-development` part），按验收标准中的行为逐个进行：写测试，运行并看到断言失败，写刚好够用的代码，看到通过，然后 commit。每个行为在报告的 **Test first** 表中占一行（测试、引用的失败信息、commit），由 `test_first.py` 在该 commit 之后立即写入，`check_report.py` 不接受缺少该表的报告。类型、迁移、翻译、配置和纯布局不需要单独的测试。工作拆分遵循 rule C1：
    - **小型工作：** 直接在 session 中执行这些循环，提交在 feature 分支上：若在基础分支上，第一次提交前先创建分支，因为 `<base>...HEAD` 为空时 pre-pr-check 没有可审查的内容。
    - **大型工作**（超过 3 个任务或涉及多个模块）：按顺序使用这些 part：`writing-plans` → `using-git-worktrees` → `subagent-driven-development`，在 SDD 自己的 finishing 步骤之前停下。第 4 步的 `dk:pre-pr-check` 在 worktree 中的 feature 分支上、合并之前运行；只有 GO 时 `finishing-a-development-branch` 才给出选项（合并、PR、保留分支）由你选择；无人回答时保留分支。
 4. **运行 `dk:pre-pr-check`。**
