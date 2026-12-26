@@ -1,11 +1,11 @@
 # dev-kit changelog
 
-## Unreleased
+## 1.19.0 (2026-12-26)
 - **Graphify replaces codegraph and code-review-graph (rule G1):** one tool instead of two, always through the new `scripts/graph.py`. It installs a pinned version of its own (`~/.dev-kit/tools/`), builds the graph on your machine in `.dev-kit/graph/`, passes no API key on, and does not let Graphify change skills or hooks. On 80 functions of a TypeScript repo it found 90% of the files that use them (codegraph 73%, code-review-graph 71%; docs 06).
 - **After the update, run `/dk:init` once:** it offers to install Graphify and asks before it deletes the old indexes. Until then the graph is off and reports say so. `graph.codegraph` and `graph.crg` are replaced by `graph.graphify`; `graph-ready.sh` and `install-graph-tools.sh` are gone.
 - **The review summary changed:** `graph.py review` lists the changed functions no test names and those used in the most other files. The risk score, dead-code list and rename preview of code-review-graph have no counterpart.
 - **Before an existing function is changed, its name is also grepped:** every graph tool measured misses callers. 1.18.0 told subagents to use the graph instead of grep.
-- **Every reviewer gets the graph summary as a file:** in a test run the security and test reviewers were not given it.
+- **Every reviewer gets the graph summary as a file:** in a test run the security and test reviewers were not given it. Run again after the fix, in a git worktree: 4 of 4 reviewers had it.
 - **Checked on the dk-testbed** (2 headless runs, 0.99 USD): a large story passed 19 of 19 checks with the review summary in its report; `dk:init` built the graph and passed 7 of 8 (it did not propose one rule that several earlier runs also missed). No run asked the graph anything while it wrote code or drafted standards, as before.
 
 ## 1.18.0 (2026-12-26)
