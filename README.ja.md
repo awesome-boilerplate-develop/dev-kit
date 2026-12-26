@@ -155,7 +155,7 @@ CLI ごとの詳細（インストール先、subagent ツール、既知の注�
 - **機械でチェックするレポート。** [`scripts/check_report.py`](scripts/check_report.py) は、すべての finding（certain でも suspect でも）が変更されたコード内の `file:line` を示し、certain の finding が一般的な「テスト不足」の指摘ではなく、存在する rule だけを引用し、レポートがレビューしたコミット範囲を記すまで、レポートを受け付けません。[`scripts/check_standards.py`](scripts/check_standards.py) は `dk:init` が書く standards ファイルを確認します。
 - **個人用で、push されない。** dev-kit が書くもの（config、specs、plans、reports、あなたのプロジェクトの standards）はすべて `.dev-kit/` に置かれ、このフォルダは git から自分自身を無視します。dev-kit は `.gitignore`、`CLAUDE.md`、`AGENTS.md` など、追跡されているファイルを一切編集しません。
 - **階層化された standards。** kit の standards、共有フォルダ（`standards.team`。現時点では手動で設定し、`dk:init` はリポジトリにだけ書き込みます）、`.dev-kit/standards/` にあなた自身のプロジェクトの standards。各レビュアーは自分の役割に合うトピックだけを受け取ります。
-- **グラフツール（任意）。** [codegraph](https://github.com/colbymchenry/codegraph) と code-review-graph のインデックスがあれば、controller はコードを探し、blast radius を測り、レビュー前に `detect-changes` を実行します。
+- **コードグラフ（任意）。** [Graphify](https://github.com/Graphify-Labs/graphify) のグラフ（手元のマシンで、LLM を使わずに構築）があれば、controller はコードを探し、blast radius を測り、変更された関数のうちどのテストにも名前が出てこないものをレビュー前に一覧にします。
 
 ## 測定したこと
 

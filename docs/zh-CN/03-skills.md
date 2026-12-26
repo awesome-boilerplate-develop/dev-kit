@@ -11,7 +11,7 @@
 |---|---|
 | **Parts** | 只有当某个步骤提到某个 part 时才去读它；part 不是 skill |
 | **Rules** | 应用 `rules/RULES.md` 中开启的 rule：F1、F2、C1、C2、G1、T1、S1、O1，pre-pr-check 中还有 R1（[04](../en/04-rules.md)，英文） |
-| **Graph** | 如果仓库有 codegraph/CRG 索引，按 rule G1 使用；没有则跳过 |
+| **Graph** | 如果仓库有代码图，按 rule G1 使用；没有则跳过 |
 | **Commands** | 如果存在 `.dev-kit/config.yml`，从中取检查命令和基础分支；否则使用仓库的默认分支（`origin/HEAD`，没有则 `main`）和测试命令，任一找不到时停下并提示运行 `/dk:init` |
 | **Outputs** | 一切都写入 `.dev-kit/`（rule O1）；最后按 `templates/report.md` 出一份报告；严重程度使用 blocker/major/minor 分级（rule S1） |
 
@@ -32,7 +32,7 @@
 - `.dev-kit/` 属于你个人：它创建的东西都不会被提交，也从不编辑 `.gitignore` 等被跟踪的文件。
 
 **步骤与问题，按顺序**（完整运行最多问六个问题：命令、索引、大型测试套件、红色 baseline、standards 读回、是否使用看板；最后一题答“是”会再多最多三个问题）：
-1. **Graph 工具：** 用 `scripts/install-graph-tools.sh --check` 检查。*仅当缺少某个工具时提问：* 是否安装？如果你拒绝，就以 "G1 off" 继续。它从不运行 `codegraph install` 或 `code-review-graph install`（它们会注册 MCP、hook 和指令文件）。
+1. **Graph 工具：** 用 `scripts/graph.py check` 检查。*仅当缺少 Graphify 时提问：* 是否安装？如果你拒绝，就以 "G1 off" 继续。它从不运行 Graphify 自己的 `install` 或 `hook` 命令（它们会注册 skill、hook 和指令文件）。
 2. **探查，不提问：** 命令、基础分支、技术栈、linter 已经强制执行的内容、`.dev-kit/` 下已被跟踪的文件、项目自己的 `GLOSSARY.md`、`docs/adr/`、`CONSTRAINTS.md`。
 3. *提问：* **命令和基础分支**（确认或更正）。基础分支不仅看 `origin/HEAD`，还会与最近的 pull request 合并到的分支对照；两者不一致时，附上日期和提交数作为选项来问。然后创建 `.dev-kit/`（带一个内容为 `*` 的 `.gitignore`）并写入 `config.yml`。
 4. *提问：* **graph 索引**（默认是；预计大小约为每个被索引的源文件 0.16 MB 和 0.6 MB）。仍出现在 `git status` 中的索引目录会加入仓库的 exclude 文件（`git rev-parse --git-path info/exclude`，所有 worktree 共用）；`.dev-kit/` 从不加入其中。

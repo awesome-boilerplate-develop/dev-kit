@@ -37,7 +37,7 @@ Dispatch a `general-purpose` subagent, filling the template at [code-reviewer.md
 - `{DESCRIPTION}` - Brief summary of what you built
 - `{PLAN_OR_REQUIREMENTS}` - What it should do
 - `{BASE_SHA}` - Starting commit
-- dev-kit (G1): if `.code-review-graph/` exists (after `bash ../../scripts/graph-ready.sh`), add the output of `code-review-graph detect-changes --brief --base {BASE_SHA}` to the request (`../../rules/graph-playbook.md` §7)
+- dev-kit (G1): add the output of `python3 ../../scripts/graph.py review --base {BASE_SHA}` to the request, unless it says `no code graph` (`../../rules/graph-playbook.md` §7)
 - `{HEAD_SHA}` - Ending commit
 
 **3. Act on feedback:**

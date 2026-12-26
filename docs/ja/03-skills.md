@@ -11,7 +11,7 @@
 |---|---|
 | **Parts** | ステップで言及されたときだけ part を読む。part は skill ではない |
 | **Rules** | `rules/RULES.md` で on になっている rule を適用する: F1、F2、C1、C2、G1、T1、S1、O1、pre-pr-check では R1（[04](../en/04-rules.md)、英語） |
-| **Graph** | リポジトリに codegraph/CRG のインデックスがあれば rule G1 に従って使い、なければ省略する |
+| **Graph** | リポジトリにコードグラフがあれば rule G1 に従って使い、なければ省略する |
 | **Commands** | `.dev-kit/config.yml` があればそこからチェックコマンドとベースブランチを取る。なければリポジトリの既定ブランチ（`origin/HEAD`、なければ `main`）とテストコマンドを使い、どちらかが見つからなければ「`/dk:init` を実行」と伝えて止まる |
 | **Outputs** | すべて `.dev-kit/` に書く（rule O1）。`templates/report.md` に沿ったレポートで終える。重大度は blocker/major/minor の尺度を使う（rule S1） |
 
@@ -32,7 +32,7 @@
 - `.dev-kit/` は個人用です: 作成したものは何もコミットされず、`.gitignore` などの追跡対象ファイルを編集することもありません。
 
 **ステップと質問（順番どおり）**（フル実行での質問は最大 6 つ: コマンド、インデックス、大きなテストスイート、red の baseline、standards の読み返し、カンバンボードを使うか。最後に「はい」と答えると最大 3 つ増える）:
-1. **グラフツール:** `scripts/install-graph-tools.sh --check` で確認する。*足りないツールがある場合のみ質問:* インストールするか。断ると "G1 off" のまま続ける。`codegraph install` や `code-review-graph install` は決して実行しない（MCP、フック、指示ファイルを登録するため）。
+1. **グラフツール:** `scripts/graph.py check` で確認する。*Graphify がない場合のみ質問:* インストールするか。断ると "G1 off" のまま続ける。Graphify 自身の `install` や `hook` コマンドは決して実行しない（スキル、フック、指示ファイルを登録するため）。
 2. **調査のみ、質問なし:** コマンド、ベースブランチ、スタック、linter がすでに強制しているもの、すでに `.dev-kit/` の下で追跡されているファイル、プロジェクト自身の `GLOSSARY.md`、`docs/adr/`、`CONSTRAINTS.md`。
 3. *質問:* **コマンドとベースブランチ**（確認または修正）。ベースブランチは `origin/HEAD` だけでなく、最近のプルリクエストのマージ先とも照合する。食い違う場合は日付とコミット数を添えて選択肢として尋ねる。そのあと `*` を含む `.gitignore` 付きで `.dev-kit/` を作成し、`config.yml` を書く。
 4. *質問:* **グラフのインデックス**（既定は yes。想定サイズはインデックス対象のソースファイル 1 つあたり約 0.16 MB と 0.6 MB）。`git status` にまだ表示されるインデックスのフォルダーはリポジトリの exclude ファイル（`git rev-parse --git-path info/exclude`、すべての worktree で共有）に追加する。`.dev-kit/` は決してそこに追加しない。

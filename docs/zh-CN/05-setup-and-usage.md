@@ -13,7 +13,7 @@
 | `git` | 必需 |
 | 仓库的检查命令 | `make check`、`npm test`、…… `dk:init` 会检测并记录它 |
 | `gh` | 可选；dev-kit 自己从不开 PR |
-| `codegraph`、`code-review-graph` | 可选。`dk:init` 用 `scripts/install-graph-tools.sh` 检查；如果缺失，它会询问，然后用该脚本安装，并默认构建索引 |
+| Graphify | 可选，需要 `uv` 或 `pipx`。`dk:init` 用 `scripts/graph.py check` 检查；如果缺失，它会询问，然后用该脚本安装，并默认构建代码图 |
 
 ## 5.2 安装
 
@@ -73,25 +73,25 @@ dev-kit 的 rule 和 lab 证据都是在 Claude 上测量的。对于表中的 C
 ## 5.5 用脚本安装 graph 工具
 
 ```bash
-bash /path/to/dev-kit/scripts/install-graph-tools.sh --check    # see what is already installed
-bash /path/to/dev-kit/scripts/install-graph-tools.sh --install  # install the pinned version of whatever is missing
+python3 /path/to/dev-kit/scripts/graph.py check      # is the pinned version installed?
+python3 /path/to/dev-kit/scripts/graph.py install    # install it when it is missing
 ```
 
 | 工具 | 固定版本 | 安装方式 |
 |---|---|---|
-| codegraph | v1.5.0 | codegraph 官方的 `install.sh`，按 tag 固定；放在 `~/.codegraph/` 和 `~/.local/bin/codegraph` |
-| code-review-graph | 2.3.9 | `pipx`；如果没有 pipx，则回退到 `uv tool` |
+| Graphify（PyPI 上的 `graphifyy`） | 0.9.133 | `uv tool`；如果没有 uv，则回退到 `pipx`。放在自己的文件夹 `~/.dev-kit/tools/graphify-0.9.133/`（约 120 MB） |
 
 **说明：**
-- **已安装的工具不会动。** 脚本从不升级或降级，因为 codegraph 的 `install.sh` 在安装时会删除其他版本。
-- **脚本不注册 MCP server，也不注册 hook**（它从不运行 `… install`）。
+- **你已有的 graphify 不会动**，也不会被使用：kit 始终调用自己的那一份。
+- **脚本不注册 MCP server、skill 或 hook**（它从不运行 `graphify install`），也不传递 API key，所以不会向 LLM 发送任何内容。
+- **从 1.18 或更早版本升级：** 不再使用 codegraph 和 code-review-graph。运行一次 `/dk:init`；它会提议安装 Graphify，并在删除 `.codegraph/` 和 `.code-review-graph/` 之前询问你。
 - **`dk:init` 在询问你之后会调用这个脚本。** 你也可以自己运行它。
 
 ## 5.6 如果不安装 graph 工具会怎样
 
 **运行不受影响：** 每个 controller 仍然会做完它的所有步骤。只有 rule G1 是关闭的：
-- agent 用 grep 和读文件来查找代码，而不是用 `codegraph`；
-- `pre-pr-check` 没有关于风险和缺失测试的 CRG 摘要。
+- agent 只用 grep 和读文件来查找代码；
+- `pre-pr-check` 没有“没有任何测试提到名字的已修改函数”列表。
 
 lab 测量了 17 个 SWE Django 任务（Haiku）：有索引和没有索引都解决了 10/17，成本相同。唯一的变化是 agent 使用 grep 的次数大约少了一半。在大型或不熟悉的仓库中，收益可能更明显，因为那里查找代码才是难点；这一点未测量 ❓。
 

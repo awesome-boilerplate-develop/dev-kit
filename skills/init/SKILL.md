@@ -37,9 +37,9 @@ Other: type your own answer
 
 ## Steps
 
-### 1. Graph tools (machine; skipped when already done)
-- Run `bash ${CLAUDE_PLUGIN_ROOT}/scripts/install-graph-tools.sh --check` (run it, do not read it). Only if a tool is missing, **ask** whether to install it (default yes): `--install` (pinned versions); use the absolute path it prints if the tool is not on PATH. On no, note "rule G1 off: <tool> not installed".
-- Never run `codegraph install` or `code-review-graph install`: they register MCP servers, hooks and instruction files.
+### 1. Graph tool (machine; skipped when already done)
+- Run `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/graph.py check` (run it, do not read it). Only if Graphify is missing, **ask** whether to install it (default yes; about 120 MB in `~/.dev-kit/tools/`, a graphify the user already has is not touched): `graph.py install`. On no, note "rule G1 off: Graphify not installed" and skip step 4.
+- Never run `graphify` itself: its `install` and `hook` commands register skills, hooks and instruction files.
 
 ### 2. Probe (no questions)
 - Record `git status --porcelain`.
@@ -51,10 +51,10 @@ Other: type your own answer
 - Create `.dev-kit/` with `specs/`, `plans/`, `reports/` and a `.gitignore` containing `*`; write `.dev-kit/config.yml` from `${CLAUDE_PLUGIN_ROOT}/templates/config.yml`, with `kit_version` set to the `version` in `${CLAUDE_PLUGIN_ROOT}/.claude-plugin/plugin.json` (a re-run sets it again).
 - **`config.yml` already there** (an earlier run, or written by the user): edit it in place. Keep every key, value and comment it has, including keys the template lacks (such as `ticket.profile`); add only the template's missing keys, not its header comment, and set `kit_version`. In the question, the commands already in the file are `A`; a detected command that differs is another choice.
 
-### 4. Graph indexes (question, default yes)
-- In the question, give the expected size: count tracked source files (`.ts`, `.py`, `.cs`, `.go`, `.java`, …), about 0.16 MB each for codegraph and 0.6 MB each for code-review-graph.
-- On yes: `codegraph init` and `code-review-graph build`; set `graph.codegraph` / `graph.crg` in `config.yml`.
-- Append each index folder that `git status --porcelain` now lists (codegraph shows `?? .codegraph/`) to the exclude file `git rev-parse --path-format=absolute --git-path info/exclude`, never a line already there and never `.dev-kit/`. Check `git status --porcelain` is back to step 2's.
+### 4. Code graph (question, default yes)
+- In the question, say that it is built on this machine without an LLM, and give the expected size: count tracked source files (`.ts`, `.py`, `.cs`, `.go`, `.java`, …), about 0.02 MB each, in `.dev-kit/graph/`, which git already ignores.
+- On yes: `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/graph.py build`; on `graph: ready`, set `graph.graphify: true` in `config.yml`.
+- **From dev-kit 1.18 or older:** `graph.codegraph` and `graph.crg` in `config.yml` are no longer read: remove both keys. `.codegraph/` and `.code-review-graph/` are not used any more; name them with their size and **ask** whether to delete them (default: keep).
 
 ### 5. Baseline
 - **Large suite (question):** count tracked test files (names with `.test.`, `.spec.` or `_test.`, or under `__tests__/`, `test/`, `tests/`). At 500 or more, **ask**: `A` (Recommended) run the tests and build now, or `B` measure later. Fewer than 500, or `dk:init baseline` itself: run without asking. On `B`, run nothing and go to step 6.

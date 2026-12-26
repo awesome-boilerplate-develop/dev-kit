@@ -18,7 +18,7 @@ def report(certain="", suspect="", verdict="GO", diff="", result="PASS: 12 tests
 ## Review setup (required)
 {diff}
 - Depth: one — reason: small diff: 1 file, 3 lines
-- Graph: no .code-review-graph/ index
+- Graph: no code graph
 - Standards applied: none
 
 ## Review
@@ -207,15 +207,17 @@ class CheckReport(unittest.TestCase):
         r = self.check(report("| major | 90 | src/pay.ts:12 | total is negative | coding/no-such-file | open |"))
         self.assertIn("rule id 'coding/no-such-file' not found", r.stdout)
 
-    def test_graph_line_when_the_repo_has_an_index(self):
+    def test_graph_line_when_the_repo_has_a_graph(self):
         with tempfile.TemporaryDirectory() as d:
             subprocess.run(["git", "init", "-q", d], check=True)
-            pathlib.Path(d, ".code-review-graph").mkdir()
-            self.assertIn("but the repo has one", self.run_check(report(), d).stdout)
-            summary = report().replace("no .code-review-graph/ index", "risk 0.2, 1 test gap")
-            self.assertEqual(self.run_check(summary, d).returncode, 0)
+            pathlib.Path(d, ".dev-kit", "graph").mkdir(parents=True)
+            pathlib.Path(d, ".dev-kit", "graph", "graph.json").touch()
+            for line in ("no code graph", "used the graph, looks fine", "graph review failed:"):
+                self.assertIn("Graph line is not", self.run_check(report().replace("no code graph", line), d).stdout, line)
+            for line in ("graph review: 3 changed functions in 1 files, 0 not named by any test", "`graph review failed: exit 3`"):
+                self.assertEqual(self.run_check(report().replace("no code graph", line), d).returncode, 0, line)
 
-    def test_no_index_in_a_worktree_whose_main_checkout_has_one(self):
+    def test_no_graph_in_a_worktree_whose_main_checkout_has_an_older_index(self):
         with tempfile.TemporaryDirectory() as d:
             main, tree = pathlib.Path(d, "main"), pathlib.Path(d, "tree")
             git = ["git", "-C", str(main), "-c", "user.name=t", "-c", "user.email=t@t"]
@@ -224,7 +226,7 @@ class CheckReport(unittest.TestCase):
             subprocess.run([*git, "worktree", "add", "-q", str(tree)], check=True, capture_output=True)
             self.assertEqual(self.run_check(report(), tree).returncode, 0)
             (main / ".code-review-graph").mkdir()
-            self.assertIn("graph-ready.sh", self.run_check(report(), tree).stdout)
+            self.assertIn("Graph line is not", self.run_check(report(), tree).stdout)
 
     def test_ui_check_line(self):
         for ui in ("", "- UI check: ", "- UI check: <how it was opened; …>", "- UI check: not run"):

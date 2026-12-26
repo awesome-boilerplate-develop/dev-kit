@@ -155,7 +155,7 @@ Chi tiết theo từng CLI (nơi cài đặt, công cụ subagent, các lưu ý 
 - **Báo cáo được máy kiểm tra.** [`scripts/check_report.py`](scripts/check_report.py) từ chối một báo cáo cho đến khi mọi finding (certain hay suspect) ghi `file:line` nằm trong code đã đổi, finding certain không phải nhận xét chung chung kiểu thiếu test, chỉ trích dẫn những rule có thật, và báo cáo ghi rõ khoảng commit đã review. [`scripts/check_standards.py`](scripts/check_standards.py) kiểm các file standards mà `dk:init` ghi ra.
 - **Của riêng bạn, không bao giờ push.** Mọi thứ dev-kit ghi (config, spec, plan, báo cáo, tiêu chuẩn project của bạn) nằm trong `.dev-kit/`, thư mục này tự bị git bỏ qua; dev-kit không bao giờ sửa `.gitignore`, `CLAUDE.md`, `AGENTS.md` hay bất kỳ file nào đang được git theo dõi.
 - **Tiêu chuẩn theo lớp.** Tiêu chuẩn của kit, một thư mục dùng chung (`standards.team`, hiện điền tay; `dk:init` chỉ ghi vào repo), và tiêu chuẩn project của riêng bạn trong `.dev-kit/standards/`; mỗi reviewer chỉ nhận các chủ đề thuộc vai trò của mình.
-- **Công cụ graph (tùy chọn).** Với các index của [codegraph](https://github.com/colbymchenry/codegraph) và code-review-graph, controller tìm code, đo blast radius và chạy `detect-changes` trước khi review.
+- **Code graph (tùy chọn).** Với graph của [Graphify](https://github.com/Graphify-Labs/graphify), dựng ngay trên máy bạn và không dùng LLM, controller tìm đường trong code, đo blast radius, và liệt kê các hàm đã đổi mà chưa test nào nhắc tên trước khi review.
 
 ## Evidence
 

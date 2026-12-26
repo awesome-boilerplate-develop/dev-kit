@@ -23,7 +23,7 @@ dev-kit/
 ├── harness/                # per-CLI tool notes (Codex, Copilot, agy, OpenCode, omp)
 ├── rules/RULES.md          # the rule set: status + evidence
 ├── templates/              # spec.md, report.md, config.yml, baseline.md, standard.md, dogfood-log.md
-├── scripts/                # check_*.py, bump_version.py, ticket.py, test_*.py, install-graph-tools.sh
+├── scripts/                # check_*.py, bump_version.py, ticket.py, test_*.py, graph.py
 ├── UPSTREAM.md  LICENSES/  CHANGELOG.md  README.md  docs/
 ```
 
@@ -115,8 +115,7 @@ commands:
   lint: npm run lint
   build: npm run build
 graph:
-  codegraph: false   # true when .codegraph/ exists (rule G1)
-  crg: false         # true when .code-review-graph/ exists (rule G1)
+  graphify: false    # true when dk:init built the code graph in .dev-kit/graph/ (rule G1)
 ticket:             # written by dk:init (dk:init ticket) or dk:ticket
   provider: jira     # or azure
   site: acme.atlassian.net   # azure: org + project
@@ -127,15 +126,17 @@ Mẫu gốc: `templates/config.yml`. Nếu file tồn tại, controller dùng `c
 
 ## 2.6 Công cụ đồ thị (rule G1, `rules/graph-playbook.md`)
 
-| Công cụ | Dựng bằng | Controller dùng ở đâu |
+| Lệnh (`scripts/graph.py …`) | Làm gì | Controller dùng ở đâu |
 |---|---|---|
-| codegraph | `codegraph init` (qua `dk:init`) → `.codegraph/` | Mọi controller: `codegraph sync`, rồi `explore`/`callers`/`impact` để tìm code; `git diff --name-only \| codegraph affected --stdin -q` để chọn test chạy trước. bug-fixer lần từ triệu chứng tới code; code-refactor ghi blast radius vào báo cáo |
-| code-review-graph | `code-review-graph build` (qua `dk:init`, **không** chạy `install`) → `.code-review-graph/` | `pre-pr-check`: chạy `update` + `detect-changes --brief --base <base>` một lần, rồi đưa bản tóm tắt (rủi ro, test gap, hàm chưa có test) cho mọi reviewer |
+| `build` (qua `dk:init`), `ready` | Dựng hoặc cập nhật graph của Graphify trong `.dev-kit/graph/`; trong git worktree thì dựng khi checkout chính đã có | Mọi controller, một lần mỗi phiên |
+| `def`, `callers`, `callees`, `affected`, `importers`, `query`, … | Hỏi graph | Tìm code và đo blast radius. bug-fixer lần từ triệu chứng tới code; code-refactor ghi blast radius vào báo cáo |
+| `review --base <base>` | Các hàm đã đổi mà chưa test nào nhắc tên, và các hàm được dùng ở nhiều file khác nhất | `pre-pr-check`: chạy một lần, đưa cho mọi reviewer |
 
+- **Một script đứng trước [Graphify](https://github.com/Graphify-Labs/graphify):** script tự cài một version ghim riêng vào `~/.dev-kit/tools/`, không truyền API key (có key thì Graphify gửi tài liệu cho LLM), không cho Graphify tự cập nhật skill trong thư mục home, và giữ các file của nó ngoài repo.
 - **Chỉ dùng CLI:** không bật MCP server, không cài hook, không ghi file chỉ dẫn, nên không tăng context nền.
 - **Playbook:** chi tiết từng lệnh nằm trong [`rules/graph-playbook.md`](../../rules/graph-playbook.md), gồm §1 cập nhật, §2 tìm code, §3 blast radius, §4 test đang có, §5 refactor, §6 sơ đồ module, §7 review. 4 controller và 8 part có một dòng trỏ tới đúng mục.
-- **Repo không có index:** controller bỏ qua bước này.
-- **Kết quả đo:** trung tính, xem [06](06-evidence.md).
+- **Repo không có graph:** controller bỏ qua bước này.
+- **Kết quả đo:** xem [06](06-evidence.md), mục "Graphify thay codegraph và code-review-graph". Graph bỏ sót một số chỗ gọi, nên controller còn grep tên hàm trước khi sửa hàm đó.
 
 ## 2.7 Định dạng trao đổi giữa các bước
 

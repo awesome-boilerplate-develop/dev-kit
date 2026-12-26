@@ -344,6 +344,23 @@ Six generated clinic repos (web, app, api; blank and with business code), each r
 - **Tried and dropped:** `dk:init` ticking only items with a counterexample in the code, and `pre-pr-check` proposing a standard after a finding (18 runs). Required init checks fell from 84 to 82 of 86 and items written from 27 to 16; one web run left out the in-house table rule. No proposal was made: without the standard the review did not see the raw table. Rules are written up front, as in 1.12.0.
 - **Loading:** one story run listed `.dev-kit/standards/*`, saw only topic folders and loaded none of its three project standards; since 1.12.0 `scripts/list_standards.py` lists them (2 of 2 runs loaded all three).
 
+**Graphify instead of codegraph and code-review-graph (1.19.0).** Who uses a function? 80 functions of a private Angular/TypeScript repo (1,246 `.ts` files) picked at random; the truth is every `.ts` file whose reference the TypeScript compiler resolves to that function. The packages were not installed, so some references are missing from the truth and precision is understated:
+
+| | Files found | Of the listed files, right | Functions with no file missed |
+|---|---|---|---|
+| grep by name | 100% ¹ | 24% | 80/80 |
+| `codegraph callers` | 73% | 59% | 53/80 |
+| code-review-graph `callers_of` | 71% | 81% | 56/80 |
+| Graphify `callers` | 90% | 58% | 70/80 |
+| Graphify, the calls in its graph only | 27% | 100% | 4/80 |
+
+¹ By construction: the truth counts references by that name.
+
+- **Most of Graphify's result is its text check** ("graph-miss" lines, from ripgrep); without ripgrep it leaves them out, so `scripts/graph.py` adds them with `git grep`.
+- **Its `tests` command is not used:** it found a test for 1 of the 74 functions that have one, because calls inside `describe`/`it` blocks are not in the graph.
+- **A graph alone is not enough to change code.** Six "who uses this?" questions to Haiku 5.5, one run each: grep only found 29 of 29 files (0.027 USD); the two earlier graph tools first found 27 of 29 (0.033 USD). With Graphify plus the grep: 26 of 29 (0.034 USD); its commands had printed all 3 missing files, and the agent left them out itself. One run each, so the three are not ranked by this. Rule G1 asks for a grep of the name before an existing function is changed.
+- **What was lost:** code-review-graph's risk score, its dead-code list and its rename preview have no counterpart. `graph.py review` replaces its test gaps with "changed functions no test names", by name and class; whether that list is better or worse has not been measured ❓.
+
 ## 6.4 Findings that went into the design
 
 | Finding | Change in dev-kit |

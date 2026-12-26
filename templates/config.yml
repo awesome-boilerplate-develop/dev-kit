@@ -8,8 +8,7 @@ commands:
   build: ""
 baseline: not-measured     # green | known-failures (see baseline.md) | not-measured (not run yet, or could not run; run dk:init baseline)
 graph:
-  codegraph: false   # true when the repo has a .codegraph/ index (rule G1)
-  crg: false         # true when code-review-graph has built .code-review-graph/ (rule G1)
+  graphify: false   # true when dk:init built the code graph in .dev-kit/graph/ (rule G1)
 standards:
   kit: [review/finding-quality]   # ids under dev-kit/standards/
   team: ""                        # path to the team standards folder, or ""

@@ -31,9 +31,11 @@ File gốc: [`rules/RULES.md`](../../rules/RULES.md). Tài liệu này giải th
 
 **Loại:** phòng lỗi quy trình.
 
-### G1: Graph tools when indexed (optional)
+### G1: Code graph when built (optional)
 
-> If `.codegraph/` exists: `codegraph sync`, then `explore`/`callers`/`impact` to locate code and `affected` to choose tests. If `.code-review-graph/` exists: `pre-pr-check` runs `update` + `detect-changes --brief` once and gives the summary to the reviewer. CLI only. In a git worktree, `scripts/graph-ready.sh` builds the indexes the main checkout has.
+> Graphify through `scripts/graph.py` only: local, no LLM. `ready` once per session (in a git worktree it builds the graph when the main checkout has one), then `def`/`callers`/`affected`/`query` to find the way; before changing or deleting an existing function, also grep its name. `pre-pr-check` runs `review` once and gives the output to every reviewer.
+
+**Từ 1.19.0 graph do Graphify dựng,** thay cho codegraph và code-review-graph; các lần chạy dưới đây dùng hai công cụ cũ. So sánh: [06](06-evidence.md).
 
 **Bằng chứng (17 lần chạy SWE Django, Haiku 5.5):**
 

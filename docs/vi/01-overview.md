@@ -66,4 +66,4 @@ Từ lab (chi tiết ở [06](06-evidence.md)):
 - Nó không push code hay mở PR thay bạn. Kết quả là một commit trên branch hiện tại, kèm nội dung PR đã soạn sẵn.
 - Nó không thay quyết định của bạn về yêu cầu. Khi thẻ mơ hồ, skill sẽ hỏi bạn; chỉ khi chạy không có người (headless) thì nó mới tự chọn và đánh dấu lựa chọn đó là giả định.
 - Nó không cài công cụ hay đổi cấu hình ngoài repo mà không hỏi.
-- Nó chưa kết nối với tracker (GitHub Issues, Jira...) hay công cụ code-graph (codegraph, code-review-graph). Xem [08](../en/08-roadmap.md).
+- Nó không ghi vào tracker (Jira, Azure DevOps): `dk:ticket` chỉ đọc. Xem [08](../en/08-roadmap.md).

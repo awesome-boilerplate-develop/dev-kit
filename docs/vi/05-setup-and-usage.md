@@ -13,7 +13,7 @@
 | `git` | Bắt buộc |
 | Lệnh kiểm tra của repo | `make check`, `npm test`, … `dk:init` phát hiện và ghi lại |
 | `gh` | Tùy chọn; dev-kit không bao giờ tự mở PR |
-| `codegraph`, `code-review-graph` | Tùy chọn. `dk:init` kiểm tra bằng `scripts/install-graph-tools.sh`; nếu thiếu thì hỏi, rồi cài bằng chính script đó và mặc định dựng các index |
+| Graphify | Tùy chọn, cần `uv` hoặc `pipx`. `dk:init` kiểm tra bằng `scripts/graph.py check`; nếu thiếu thì hỏi, rồi cài bằng chính script đó và mặc định dựng code graph |
 
 ## 5.2 Cài đặt
 
@@ -73,25 +73,25 @@ Gợi ý: cài cho user của bạn, và chỉ chạy `dk:init` ở những repo
 ## 5.5 Cài công cụ graph bằng script
 
 ```bash
-bash /path/to/dev-kit/scripts/install-graph-tools.sh --check    # see what is already installed
-bash /path/to/dev-kit/scripts/install-graph-tools.sh --install  # install the pinned version of whatever is missing
+python3 /path/to/dev-kit/scripts/graph.py check      # is the pinned version installed?
+python3 /path/to/dev-kit/scripts/graph.py install    # install it when it is missing
 ```
 
 | Công cụ | Version được ghim | Cài bằng |
 |---|---|---|
-| codegraph | v1.5.0 | `install.sh` chính thức của codegraph, ghim theo tag; đặt vào `~/.codegraph/` và `~/.local/bin/codegraph` |
-| code-review-graph | 2.3.9 | `pipx`; chuyển sang `uv tool` nếu thiếu pipx |
+| Graphify (`graphifyy` trên PyPI) | 0.9.133 | `uv tool`; chuyển sang `pipx` nếu thiếu uv. Nằm trong thư mục riêng `~/.dev-kit/tools/graphify-0.9.133/` (khoảng 120 MB) |
 
 **Lưu ý:**
-- **Công cụ đã cài thì để nguyên.** Script không bao giờ nâng hay hạ version, vì `install.sh` của codegraph xóa các version khác khi cài.
-- **Script không đăng ký MCP server hay hook nào** (nó không bao giờ chạy `… install`).
+- **graphify bạn đã có thì để nguyên** và không được dùng: kit luôn gọi bản của riêng nó.
+- **Script không đăng ký MCP server, skill hay hook nào** (nó không bao giờ chạy `graphify install`), và không truyền API key, nên không có gì được gửi cho LLM.
+- **Nâng cấp từ 1.18 trở về trước:** codegraph và code-review-graph không còn được dùng. Chạy `/dk:init` một lần; nó đề nghị cài Graphify và hỏi trước khi xóa `.codegraph/` và `.code-review-graph/`.
 - **`dk:init` gọi script này** sau khi hỏi bạn. Bạn cũng có thể tự chạy.
 
 ## 5.6 Nếu bạn không cài công cụ graph
 
 **Việc chạy không bị ảnh hưởng:** mọi controller vẫn làm đủ các bước. Chỉ rule G1 tắt:
-- agent tìm code bằng grep và đọc file thay vì `codegraph`;
-- `pre-pr-check` không có bản tóm tắt CRG về rủi ro và test còn thiếu.
+- agent chỉ tìm code bằng grep và đọc file;
+- `pre-pr-check` không có danh sách các hàm đã đổi mà chưa test nào nhắc tên.
 
 Lab đã đo 17 tác vụ SWE Django (Haiku): có và không có index đều giải được 10/17, với cùng chi phí. Thay đổi duy nhất là agent dùng grep ít hơn khoảng một nửa. Lợi ích có thể rõ hơn ở repo lớn hoặc lạ, nơi việc tìm code là phần khó; điều này chưa được đo ❓.
 
