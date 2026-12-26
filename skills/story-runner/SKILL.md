@@ -55,7 +55,7 @@ Tests for several behaviours up front, or the code of several behaviours in one 
 
 How to split the work, rule C1 (G1: playbook §2/§3 when the story changes existing code; §6 for large work):
 - Small work → the cycles here, in this session.
-- Large work → parts `writing-plans`, `using-git-worktrees`, `subagent-driven-development`; stop SDD before its `finishing-a-development-branch` step: the gate in step 5 comes first. Every plan task with behaviour has the failing-test step first; tell each implementer that TDD is required and give it the path of part `test-driven-development`. Fill the table yourself from the RED lines of each report, before you start the next task.
+- Large work → parts `writing-plans`, `using-git-worktrees`, `subagent-driven-development`; in the new worktree run `bash ${CLAUDE_PLUGIN_ROOT}/scripts/graph-ready.sh` before the first code edit (rule G1), whether subagents or you write the code; stop SDD before its `finishing-a-development-branch` step: the gate in step 5 comes first. Every plan task with behaviour has the failing-test step first; tell each implementer that TDD is required and give it the path of part `test-driven-development`. Fill the table yourself from the RED lines of each report, before you start the next task.
 
 ### 4. Use the screen
 Only when the diff changes something a user sees. Unit tests and reviewers read code: neither notices a popup the mouse cannot open. Follow `${CLAUDE_PLUGIN_ROOT}/rules/ui-check.md` yourself, in this session (large work: in the worktree, after the last task), fix what you find as step 3 says, and fill the **UI check** line of the report. No screen changed → write `no screen changed`.
