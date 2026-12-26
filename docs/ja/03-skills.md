@@ -143,7 +143,7 @@ flowchart TD
 **Report-only モード:** リクエストに「コードを変更しない」とあれば、`.dev-kit/` の外のファイルは変更せず、ステップ 4 を省略する。レポートは書き、NO-GO なら古い PR body を削除する。
 
 **ステップ:**
-1. **チェックコマンドを今すぐ実行し**、出力を Evidence として残す。diff が空（base ブランチそのもの、またはマージ済み）なら停止する: review する対象がなく、verdict もない。review は HEAD を対象にする。未コミットの変更には手を触れず report に名前を記す。その場合 checks は HEAD ではなくそれらの変更の上で走るので、コミットするまで verdict は NO-GO になる。変更が残っている間は修正の前にあなたに確認する。baseline 外で失敗した check、または実行できなかった check は、それだけで verdict を NO-GO にする。`git diff <base branch>...HEAD` を読み、基準引き下げの兆候を探す: 新しいテストがスキップされている、`noqa`/`ts-ignore` が追加されている、assert が削除されている、しきい値が下げられている。
+1. **チェックコマンドを今すぐ実行し**、出力を Evidence として残す。diff が空（base ブランチそのもの、またはマージ済み）なら停止する: review する対象がなく、verdict もない。review は HEAD を対象にする。未コミットの変更には手を触れず report に名前を記す。その場合 checks は HEAD ではなくそれらの変更の上で走るので、コミットするまで verdict は NO-GO になる。変更が残っている間は修正の前にあなたに確認する。baseline 外で失敗したテストは base ブランチで 1 回だけ実行する。そこでも失敗すれば既知として記録し report に名前を記す。そこで成功すれば新しい失敗とみなし、変更した部分と関係のないテストならあなたに尋ねる。新しい失敗、または実行できなかった check は、それだけで verdict を NO-GO にする。`git diff <base branch>...HEAD` を読み、基準引き下げの兆候を探す: 新しいテストがスキップされている、`noqa`/`ts-ignore` が追加されている、assert が削除されている、しきい値が下げられている。
 2. **rule C2 に従ってレビューのレベルを選ぶ:**
 
    | レベル | 場面 | 内容 |
@@ -206,11 +206,11 @@ flowchart LR
 **ステップ:**
 1. **ボード設定:** 完全なリンクならすぐ取り込みます。その後 `.dev-kit/config.yml` に `ticket:` セクションがなければ、リンクから作って書き、そのことを伝えます。ボード未接続のリポジトリでキーだけ、または条件を渡した場合は、`dk:init ticket` と同じ手順でまずあなたと一緒にボードを接続します。ボードを推測することはありません。
 2. **認証情報:** `scripts/ticket.py check`。Jira は自分のターミナルで `ticket.py login jira` により保存した API トークン、Azure DevOps は `az login`(または PAT)を使います。 ボード外を指す画像はトークンなしで取得します。内部アドレス（localhost、LAN）はブロックしません。
-3. リンクやキーで**取り込む**か、依頼内容から書いた JQL / WIQL で**検索**します。各チケットはボードの表示どおりに保たれます: 実際のフォーム順のセクション(組織ごとにフォームをカスタマイズするため Azure DevOps のレイアウトを読みます)、元の位置の画像、リンク(関連アイテム、PR、コミット)、添付、ボードの順のコメント。ストーリー配下の Task や Sub-task はストーリーのファイルに書かれ、ストーリー本文のあとに専用のセクションとストーリーの子アイテム一覧が付きます。 スプリントやチームを言葉で指定した場合は、まずボード上の正式な名前を調べます（`ticket.py names`）。条件に合うチケットが取り込んだ数より多いときは、そのことを伝えます。
+3. リンクやキーで**取り込む**か、依頼内容から書いた JQL / WIQL で**検索**します。各チケットはボードの表示どおりに保たれます: 実際のフォーム順のセクション(組織ごとにフォームをカスタマイズするため Azure DevOps のレイアウトを読みます)、元の位置の画像、リンク(関連アイテム、PR、コミット)、添付、ボードの順のコメント。ストーリー配下の Task や Sub-task はストーリーのファイルに書かれ、ストーリー本文のあとに専用のセクションとストーリーの子アイテム一覧が付きます。 スプリントやチームを言葉で指定した場合は、まずボード上の正式な名前を調べます（`ticket.py names`）。条件に合うチケットが取り込んだ数より多いときは、そのことを伝えます。チケットは Feature または Epic ごとのフォルダーに入り（`1100-checkout/1200/`、なければ `no-feature/`）、index にはグループごとに表が 1 つあります。`ticket.group: sprint` ならスプリントごと、`none` ならグループ分けなしです。取り込み済みのチケットは元の場所に残るため、spec やレポート内のパスはそのまま使えます。グループのフォルダー全体を `dk:story-runner` のカードにもできます。
 4. 必要なら**翻訳**(`ticket.<lang>.md`。原文が正本で、チケットが変わると翻訳は古いと表示されます)。
 5. **次のスキル:** Bug → `dk:bug-fixer`、ストーリー → `dk:story-runner`(内容が薄いときは `dk:brainstorm`)、技術的負債 → `dk:code-refactor`、それ以外は質問します。`ticket.types` で上書きできます。チケットが 1 件なら、そのファイルをカードとしてすぐ実行するか尋ねます。
 
 ```mermaid
 flowchart LR
-    A["Link / key / filter"] --> B["check credentials"] --> C["ticket.py fetch | query"] --> D[".dev-kit/tickets/KEY/ticket.md"] --> E["translate? (optional)"] --> F["next: dk:bug-fixer | story-runner | ..."]
+    A["Link / key / filter"] --> B["check credentials"] --> C["ticket.py fetch | query"] --> D[".dev-kit/tickets/GROUP/KEY/ticket.md"] --> E["translate? (optional)"] --> F["next: dk:bug-fixer | story-runner | ..."]
 ```

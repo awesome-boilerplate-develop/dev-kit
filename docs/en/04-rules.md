@@ -93,9 +93,9 @@ In 1.1.0 the kit became strictly personal: `dk:init` used to add the index folde
 
 ### B1: Known-failure baseline
 
-> If tests were already red at `dk:init` and you accepted them, `.dev-kit/baseline.md` lists them. A check passes when nothing fails outside the list. New failures are blockers. Never add to the list to make a change pass.
+> If tests were already red at `dk:init` and you accepted them, `.dev-kit/baseline.md` lists them. A check passes when nothing fails outside the list. A failure outside it is run once on the base branch: it fails there too → recorded as known; else it is a blocker. Never add to the list to make a change pass.
 
-**Why:** tried on a real repo (an Angular micro-frontend, about 9,500 specs), the base branch already had 290–303 failing specs. Without this rule `dk:init` stops and no controller can run.
+**Why:** tried on a real repo (an Angular micro-frontend, about 9,500 specs), the base branch already had 290–303 failing specs. Without this rule `dk:init` stops and no controller can run. The one run on the base branch is for unstable tests, which `dk:init` can miss because it runs the tests once: a failure there proves the branch did not cause it. A pass proves nothing, so then you decide.
 
 ## 4.4 Rules that are off (experimental)
 

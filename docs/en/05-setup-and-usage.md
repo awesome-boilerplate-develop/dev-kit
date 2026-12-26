@@ -142,7 +142,7 @@ Use skill dk:bug-fixer for this card:
 
 ### Tickets from Jira or Azure DevOps (`dk:ticket`)
 
-Give `dk:ticket` a ticket link (`https://<site>.atlassian.net/browse/PROJ-42`, `https://dev.azure.com/<org>/<project>/_workitems/edit/1234`) or ask for "my open bugs". It writes `.dev-kit/tickets/<KEY>/ticket.md`, offers a translation, and names the skill to run next, for example `/dk:story-runner .dev-kit/tickets/1200/ticket.md`. The controllers do not change: the file is the card you hand them.
+Give `dk:ticket` a ticket link (`https://<site>.atlassian.net/browse/PROJ-42`, `https://dev.azure.com/<org>/<project>/_workitems/edit/1234`) or ask for "my open bugs". It writes `.dev-kit/tickets/<group>/<KEY>/ticket.md`, offers a translation, and names the skill to run next, for example `/dk:story-runner .dev-kit/tickets/1100-checkout/1200/ticket.md`. The controllers do not change: the file is the card you hand them.
 
 `dk:init` asks for the board as its last question; `/dk:init ticket` connects or changes it later. If you skipped it, a ticket link still works at once, and for a bare key or a filter `dk:ticket` first connects the board with you.
 

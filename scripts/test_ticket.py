@@ -210,7 +210,7 @@ def ado_routes():
                  "attributes": {"name": "Pull Request"}}]},
         "10": {"id": 10, "fields": {
             "System.WorkItemType": "User Story", "System.Title": "Override reason per row", "System.State": "Active",
-            "System.Parent": 1, "System.Description": "<p>As a doctor</p>",
+            "System.IterationPath": "Proj\\Phase 2\\Sprint 9", "System.Parent": 1, "System.Description": "<p>As a doctor</p>",
             "Microsoft.VSTS.Common.AcceptanceCriteria": "<ol><li>Finalize disabled</li></ol>"},
             "relations": [{"rel": "System.LinkTypes.Hierarchy-Forward", "url": f"https://dev.azure.com/org/_apis/wit/workItems/{i}",
                            "attributes": {}} for i in (11, 12)]},
@@ -317,8 +317,64 @@ class AdoFetch(unittest.TestCase):
             self.assertTrue(pathlib.Path(".dev-kit/.gitignore").read_text(encoding="utf-8").startswith("*"))
         finally:
             os.chdir(cwd)
-        self.assertIn("| [#100](100/ticket.md) | Bug | Drug name issues | Active | dk:bug-fixer |", index)
+        self.assertIn("| [#100](no-feature/100/ticket.md) | Bug | Drug name issues | Active |  | dk:bug-fixer |", index)
         self.assertEqual(self.fake.calls[0][1], {"query": "SELECT 1"})
+
+    def query(self, *keys, **cfg):
+        """Runs a query that finds `keys`; returns the index."""
+        self.fake.routes.insert(0, (r"/wiql", {"workItems": [{"id": k} for k in keys]}))
+        cfg = {"provider": "azure", "org": "org", "project": "Proj", **cfg}
+        with mock.patch.object(ticket, "board", lambda ref, c, e: self.board), mock.patch("builtins.print"):
+            self.assertEqual(ticket.cmd_query(["SELECT 1", "--out", str(self.out)], cfg, {}), 0)
+        return next(self.out.glob("index-*.md")).read_text(encoding="utf-8")
+
+    def test_index_has_a_table_per_feature_and_no_feature_last(self):
+        index = self.query(100, 10)
+        self.assertEqual(re.findall(r"^## (.+)$", index, re.M),
+                         ["Feature [#1](https://dev.azure.com/org/Proj/_workitems/edit/1) Rx (1)", "No feature (1)"])
+        self.assertIn("| [#10](1-rx/10/ticket.md) | User Story | Override reason per row | Active | Phase 2\\Sprint 9 |", index)
+
+    def test_group_by_sprint_or_not_at_all(self):
+        self.assertIn("## Phase 2\\Sprint 9 (1)", self.query(100, 10, group="sprint"))
+        self.assertTrue((self.out / "phase-2-sprint-9" / "10" / "ticket.md").exists())
+        self.assertTrue((self.out / "no-sprint" / "100" / "ticket.md").exists())
+        with tempfile.TemporaryDirectory() as d:
+            self.out = pathlib.Path(d)
+            self.assertNotIn("## ", self.query(100, 10, group="none"))
+            self.assertTrue((self.out / "10" / "ticket.md").exists())
+
+    def test_unknown_group_stops_before_the_board_is_asked(self):
+        with self.assertRaisesRegex(ticket.Fail, "feature, sprint, none"):
+            self.query(100, group="module")
+        self.assertEqual(self.fake.calls, [])
+
+    def test_a_ticket_fetched_before_stays_where_it_is(self):
+        first, *_ = ticket.fetch(self.board, "10", self.out, group="none")
+        self.assertEqual(first, self.out / "10" / "ticket.md")
+        self.assertEqual(ticket.fetch(self.board, "11", self.out)[0], first)
+        self.assertIn("Task #11", first.read_text(encoding="utf-8"))
+        (self.out / "2-moved").mkdir()
+        (self.out / "10").rename(self.out / "2-moved" / "10")
+        self.assertEqual(ticket.fetch(self.board, "10", self.out)[0], self.out / "2-moved" / "10" / "ticket.md")
+
+    def test_a_renamed_feature_keeps_its_folder(self):
+        (self.out / "1-old-name").mkdir()
+        self.assertEqual(ticket.fetch(self.board, "10", self.out)[0], self.out / "1-old-name" / "10" / "ticket.md")
+
+    def test_a_task_alone_is_grouped_by_the_feature_above_its_story(self):
+        path, *_ = ticket.fetch(self.board, "11", self.out, with_parent=False)
+        self.assertEqual(path, self.out / "1-rx" / "11" / "ticket.md")
+
+    def test_a_feature_opens_its_own_group(self):
+        item = ticket.Item(key="7", display="#7", type="Feature", title="Lab / Chart: Part 3", url="u",
+                           parent={"key": "6", "display": "#6", "type": "Epic", "title": "E", "url": "u"})
+        self.assertEqual(ticket.group_of(self.board, item, "feature")[0], "7-lab-chart-part-3")
+
+    def test_slug(self):
+        self.assertEqual(ticket.slug("  Đơn thuốc / 処方_箋 (v2)! "), "đơn-thuốc-処方-箋-v2")
+        self.assertEqual(ticket.slug("word " * 20), "-".join(["word"] * 10))
+        self.assertEqual(ticket.slug("x" * 80), "x" * 50)
+        self.assertEqual(ticket.slug("?!"), "")
 
     def test_comments_rendered_and_every_page(self):
         pages = {"": {"comments": [{"createdDate": "2026-10-03T00:00:00Z", "renderedText": "<ol><li>first</li></ol>",
@@ -400,6 +456,12 @@ class JiraFetch(unittest.TestCase):
         self.assertNotIn("[a.png]", text)  # shown inline already
         self.assertEqual((path.parent / "images" / "1.png").read_bytes(), PNG)
         self.assertLess(text.index("first"), text.index("second"))
+
+    def test_sprint_group_takes_the_active_sprint(self):
+        fields = self.fake.routes[4][1](re.search(r"(PROJ-1)", "PROJ-1"))["fields"]
+        self.assertEqual(ticket.fetch(self.board, "PROJ-1", self.out, group="sprint")[1].group[0], "sprint-5")
+        fields["customfield_5"] = [{"name": "Sprint 6", "state": "active"}, {"name": "Sprint 7", "state": "future"}]
+        self.assertEqual(ticket.fetch(self.board, "PROJ-1", self.out, group="sprint")[1].group[0], "sprint-6")
 
     def test_subtask_goes_into_its_story(self):
         path, item, wtype, *_, nxt, note = ticket.fetch(self.board, "PROJ-3", self.out)

@@ -31,6 +31,7 @@ ticket:
   profile:                       # optional: a second account on the same site/org
   ac_field:                      # jira, optional: the custom field that holds acceptance criteria (customfield_…)
   translate:                     # optional: a language (vi, ja…) or off; empty = ask after each fetch
+  group:                         # optional: feature (default), sprint or none: the folders under .dev-kit/tickets/
   types: { Bug: bug-fixer }      # optional: ticket type → dk skill, overrides the default next skill
 ```
 

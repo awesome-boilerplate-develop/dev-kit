@@ -5,14 +5,17 @@ Usage: python3 ticket.py fetch <link|key>... [--out DIR] [--no-parent]
        python3 ticket.py check [<link|key>]
        python3 ticket.py login jira --site <site>.atlassian.net [--profile P]   (the user runs it in a terminal)
        python3 ticket.py login azure --org <org> [--profile P]
-fetch writes <out>/<KEY>/ticket.md (+ images/, attachments/) and prints one line per ticket:
+fetch writes <out>/<group>/<KEY>/ticket.md (+ images/, attachments/) and prints one line per ticket:
   <path>  type=<type>  images=<n>  comments=<n>  sha=<content hash, Fetched line excluded>  next=<skill or ?>
   [translations=<lang>:current|stale,...]  [note]
 then one line translate=<lang> | off | ask (from ticket.translate).
 The ticket keeps the board's section order (the real form layout on ADO), comment order, image positions, links,
 attachments and formatting; nothing is analysed. A Task (ADO) or Sub-task (Jira) under a User Story/PBI/Story is
 written into the story's file: story first, then a section per requested task with its own content, then the
-story's children. --no-parent writes it on its own. query also writes <out>/index-<date>.md
+story's children. --no-parent writes it on its own. <group> comes from ticket.group: feature (default) is
+<feature key>-<title> of the Feature or Epic above the ticket, or no-feature; sprint is the sprint's name, or
+no-sprint; none writes <out>/<KEY>/. A ticket fetched before is refreshed where it is, so paths in specs and
+reports stay valid. query also writes <out>/index-<date>.md, one table per group,
 and prints more=yes when the filter matches more tickets than --limit (default 20) let through.
 names looks up what a filter needs, by whole words of the name: on ADO the iteration and area paths as WIQL wants
 them, on Jira the sprints of the project's boards with the id for JQL; without a name, all of them (first 100).
@@ -20,7 +23,8 @@ check proves the sign-in and that the project exists.
 Read-only: no request changes the board (the WIQL query is a POST that only reads).
 Credentials: environment (JIRA_EMAIL + JIRA_API_TOKEN, AZURE_DEVOPS_EXT_PAT), then ~/.dev-kit/credentials.json
 (written by login), then for ADO `az account get-access-token`. Tokens are never printed.
-Settings: the ticket: section of .dev-kit/config.yml (provider, site or org, project, tenant, profile, ac_field, types);
+Settings: the ticket: section of .dev-kit/config.yml (provider, site or org, project, tenant, profile, ac_field, types,
+translate, group);
 a bare key needs it. Default out: .dev-kit/tickets.
 Exit codes: 0 ok, 1 auth/config/network problem (stderr says the fix), 2 usage error."""
 import base64
@@ -35,6 +39,7 @@ import re
 import shutil
 import subprocess
 import sys
+import unicodedata
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -50,6 +55,11 @@ ADO_FALLBACK = ["System.Description", "Microsoft.VSTS.TCM.ReproSteps", "Microsof
                 "Microsoft.VSTS.Common.AcceptanceCriteria"]
 # A task-like item whose parent has one of these types is written into the parent's file.
 REQUIREMENT_TYPES = {"user story", "product backlog item", "requirement", "story"}
+GROUPS = ("feature", "sprint", "none")
+FEATURE_TYPES = {"feature", "epic"}  # such a ticket opens its own group
+# A parent of one of these types is not a feature yet: the group is looked up above it.
+BELOW_FEATURE = REQUIREMENT_TYPES | {"bug", "task", "issue"}
+MAX_SLUG = 50  # keeps group folders readable and Windows paths short; the feature key makes them unique
 IMAGE_TYPES = [(b"\x89PNG", "png"), (b"\xff\xd8\xff", "jpg"), (b"GIF8", "gif"), (b"RIFF", "webp"), (b"BM", "bmp")]
 
 
@@ -258,6 +268,15 @@ def cell(text):
 def safe_name(name):
     name = re.sub(r'[\\/:*?"<>|\x00-\x1f]', "_", name).strip(". ") or "file"
     return "_" + name if re.match(r"(?i)(con|prn|aux|nul|com\d|lpt\d)(\.|$)", name) else name  # Windows device names
+
+
+def slug(text):
+    """Lower case, words joined by hyphens, letters of any language kept, cut at a word."""
+    s = re.sub(r"[\W_]+", "-", unicodedata.normalize("NFC", text or "").lower()).strip("-")
+    if len(s) > MAX_SLUG:
+        cut = s[:MAX_SLUG + 1].rpartition("-")[0]
+        s = cut or s[:MAX_SLUG]
+    return s
 
 
 # ---------- HTTP ----------
@@ -511,6 +530,7 @@ class Item:
         self.key = self.display = self.url = self.type = self.title = self.state = ""
         self.meta, self.sections, self.links, self.attachments, self.comments = [], [], [], [], []
         self.labels, self.comment_order, self.parent, self.task_like = [], "newest first", None, False
+        self.sprint, self.group = "", ("", "", "")  # group: see group_of; set by fetch
         self.has_ac = False  # the board's acceptance-criteria field (by field id) is filled in
         self.__dict__.update(kw)
 
@@ -525,6 +545,7 @@ class Board:
 
     def __init__(self, auth):
         self.auth = auth
+        self.above = {}  # parent key -> that parent's own parent, for group_of
 
     def get(self, url, body=None, raw=False):
         try:
@@ -625,6 +646,7 @@ class Ado(Board):
         return Item(
             key=str(w["id"]), display=f"#{w['id']}", url=self.link(w["id"]), type=wtype,
             title=f.get("System.Title", ""), state=f.get("System.State", ""),
+            sprint=(f.get("System.IterationPath") or "").partition("\\")[2],  # without the project: the root is the backlog
             meta=[("Priority", f.get("Microsoft.VSTS.Common.Priority")),
                   ("Severity", f.get("Microsoft.VSTS.Common.Severity")),
                   ("Assigned to", person(f.get("System.AssignedTo"))), ("Iteration", f.get("System.IterationPath")),
@@ -743,11 +765,14 @@ class Jira(Board):
         comments = [((c.get("author") or {}).get("displayName", "?"), str(c.get("created", ""))[:16].replace("T", " "),
                      rendered.get(c.get("id")) or "") for c in raw]
         sprint = f.get(next((k for k, n in names.items() if n == "Sprint"), ""), None)
-        sprint = ", ".join(s.get("name", "") for s in sprint) if isinstance(sprint, list) else None
+        sprints = sprint if isinstance(sprint, list) else []
+        latest = next((x for x in sprints if x.get("state") == "active"), sprints[-1] if sprints else {})
+        sprint = ", ".join(x.get("name", "") for x in sprints)
         p = f.get("parent")
         return Item(
             key=i["key"], display=i["key"], url=f"{self.root}/browse/{i['key']}", type=itype.get("name", ""),
             title=f.get("summary", ""), state=(f.get("status") or {}).get("name", ""),
+            sprint=latest.get("name", ""),
             meta=[("Priority", (f.get("priority") or {}).get("name")),
                   ("Assignee", (f.get("assignee") or {}).get("displayName")),
                   ("Reporter", (f.get("reporter") or {}).get("displayName")), ("Sprint", sprint),
@@ -960,7 +985,44 @@ def next_skill(item, types):
     return "?"
 
 
-def fetch(board, key, out_root, with_parent=True, types=None):
+def group_of(board, item, group):
+    """(folder, index heading, feature key) of the group a ticket belongs to; ("", "", "") when tickets are not grouped."""
+    if group == "none":
+        return "", "", ""
+    if group == "sprint":
+        return (safe_name(slug(item.sprint)), item.sprint, "") if slug(item.sprint) else ("no-sprint", "No sprint", "")
+    top = {"key": item.key, "display": item.display, "type": item.type, "title": item.title, "url": item.url}
+    if item.type.lower() not in FEATURE_TYPES:
+        top = item.parent
+        for _ in range(3):  # task -> bug -> story -> feature is the deepest usual chain
+            if not top or top["type"].lower() not in BELOW_FEATURE:
+                break
+            if top["key"] not in board.above:
+                try:
+                    board.above[top["key"]] = board.item(top["key"]).parent
+                except NotFound:  # no access to the parent
+                    board.above[top["key"]] = None
+            top = board.above[top["key"]]
+    if not top:
+        return "no-feature", "No feature", ""
+    return (safe_name(f"{top['key']}-{slug(top['title']) or 'feature'}"),
+            f"{top['type']} [{top['display']}]({top['url']}) {top['title']}".strip(), top["key"])
+
+
+def locate(out_root, key, group):
+    """The folder of a ticket: where it was fetched before, else in its group. A feature renamed on the board keeps
+    its folder, found by the feature's key."""
+    name = safe_name(key)
+    old = [out_root / name / "ticket.md"] + sorted(out_root.glob(f"*/{name}/ticket.md"))
+    found = next((p.parent for p in old if p.exists()), None)
+    if found:
+        return found
+    folder, _, feature = group
+    same = sorted(p for p in out_root.glob(f"{feature}-*") if p.is_dir()) if feature else []
+    return (same[0] if same else out_root / folder) / name
+
+
+def fetch(board, key, out_root, with_parent=True, types=None, group="feature"):
     """Writes one ticket; returns (path, item it was written for, type, images, comments, next, note)."""
     item = board.item(key)
     doc = Doc(board)
@@ -969,12 +1031,13 @@ def fetch(board, key, out_root, with_parent=True, types=None):
         parent, new = board.item(item.parent["key"]), [item]
     elif item.requirement:
         parent = item
+    item.group = group_of(board, parent or item, group)
+    folder = locate(out_root, (parent or item).key, item.group)
     # Tasks attached to the story earlier stay in its file and are refreshed with it.
-    old = out_root / safe_name(parent.key) / "ticket.md" if parent else None
+    old = folder / "ticket.md" if parent else None
     keys = re.findall(r"^<!-- dk:ticket task=(\S+) -->$", old.read_text(encoding="utf-8"), re.M) if old and old.exists() else []
     keys = list(dict.fromkeys(keys + [t.key for t in new]))
     if parent:  # a story, also on its own: its children from the board are listed
-        folder = out_root / safe_name(parent.key)
         tasks, gone, moved = [], [], []
         for k in keys:
             try:
@@ -1015,7 +1078,7 @@ def fetch(board, key, out_root, with_parent=True, types=None):
             note += f"{'; ' if note else ''}images not downloaded, kept as links: {', '.join(doc.missed)}"
         n_com = len(parent.comments) + sum(len(t.comments) for t in tasks)
         return path, item, parent.type, len(doc.images), n_com, next_skill(parent, types), note
-    path = doc.write(out_root / safe_name(item.key), "\n\n".join([header(board, item)] + doc.body(item, 2)))
+    path = doc.write(folder, "\n\n".join([header(board, item)] + doc.body(item, 2)))
     note = f"images not downloaded, kept as links: {', '.join(doc.missed)}" if doc.missed else ""
     return path, item, item.type, len(doc.images), len(item.comments), next_skill(item, types), note
 
@@ -1049,15 +1112,23 @@ def cmd_fetch(args, cfg, env):
     if not args:
         return 2
     refs = [parse_ref(a, cfg) for a in args]
+    group = grouping(cfg)
     prepare_out(out)
     boards = {}
     for ref in refs:
         b = boards.get((ref.get("site"), ref.get("org"), ref.get("project")))
         if b is None:
             b = boards[(ref.get("site"), ref.get("org"), ref.get("project"))] = board(ref, cfg, env)
-        report(*fetch(b, ref["key"], out, with_parent, cfg.get("types")))
+        report(*fetch(b, ref["key"], out, with_parent, cfg.get("types"), group))
     print(translate_line(cfg))
     return 0
+
+
+def grouping(cfg):
+    group = cfg.get("group", "feature").lower()
+    if group not in GROUPS:
+        raise Fail(f"ticket.group in .dev-kit/config.yml is '{group}': use {', '.join(GROUPS)}")
+    return group
 
 
 def translate_line(cfg):
@@ -1135,22 +1206,26 @@ def cmd_query(args, cfg, env):
     if not ref:
         raise Fail("query needs ticket.provider and ticket.site (Jira) or ticket.org + ticket.project (ADO) "
                    "in .dev-kit/config.yml")
+    group = grouping(cfg)
     prepare_out(out)
     b = board(ref, cfg, env)
     keys = b.query(args[0], limit + 1)  # one more than asked tells whether the list was cut
     more, keys = len(keys) > limit, keys[:limit]
-    rows = []
+    groups = {}  # heading -> rows, in the order of the query
     for key in keys:
-        path, item, wtype, n_img, n_com, nxt, note = fetch(b, key, out, with_parent, cfg.get("types"))
+        path, item, wtype, n_img, n_com, nxt, note = fetch(b, key, out, with_parent, cfg.get("types"), group)
         report(path, item, wtype, n_img, n_com, nxt, note)
         rel = path.relative_to(out).as_posix()
-        rows.append(f"| [{item.display}]({rel}) | {item.type} | {cell(item.title)} | {item.state} | "
-                    f"{'dk:' + nxt if nxt != '?' else '?'} |")
+        groups.setdefault(item.group[1], []).append(
+            f"| [{item.display}]({rel}) | {item.type} | {cell(item.title)} | {item.state} | {cell(item.sprint)} | "
+            f"{'dk:' + nxt if nxt != '?' else '?'} |")
+    tables = "\n\n".join((f"## {heading} ({len(rows)})\n\n" if heading else "")
+                         + "| Ticket | Type | Title | State | Sprint | Next |\n|---|---|---|---|---|---|\n" + "\n".join(rows)
+                         for heading, rows in sorted(groups.items(), key=lambda g: g[0].startswith("No ")))
     index = out / f"index-{datetime.date.today().isoformat()}.md"
     index.write_text(f"# Tickets {datetime.date.today().isoformat()}\n\n- **Board:** {b.name}\n"
                      f"- **Filter:** `{args[0]}`\n- **Found:** {len(keys)}{' (cut at the limit, the board has more)' if more else ''}\n\n"
-                     "| Ticket | Type | Title | State | Next |\n|---|---|---|---|---|\n" + "\n".join(rows) + "\n",
-                     encoding="utf-8")
+                     f"{tables}\n", encoding="utf-8")
     print(f"{index}  tickets={len(keys)}" + (f"  more=yes (cut at --limit {limit})" if more else ""))
     print(translate_line(cfg))
     return 0
