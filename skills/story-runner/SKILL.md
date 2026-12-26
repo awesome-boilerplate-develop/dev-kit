@@ -45,7 +45,7 @@ Then one behaviour at a time:
 1. Write the test for this behaviour only.
 2. Run it and see an assertion fail because the behaviour is missing. A compile or import error is not that failure yet: add the type, the signature or an empty stub, and run it again.
 3. Write just enough code to pass, run the test until it is green, and commit the test and the code together.
-4. Fill the row (test, the failed assertion quoted, commit) before starting the next one.
+4. Record the row right after that commit, before the next test: `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/test_first.py .dev-kit/reports/<short-name>.md "<behaviour>" "<test>" "<the failed assertion, quoted>"` (run it, do not read it). It fills the row with the same behaviour text, or adds one, with HEAD as the commit; it refuses a second row for the same commit, so it cannot be left for the end. When a script of yours runs the cycles, this call goes inside its loop, not after it with rows kept in memory: a session that stops halfway would leave commits with no evidence.
 
 Tests for several behaviours up front, or the code of several behaviours in one go, is not test first: nobody sees which code turned which test green.
 
@@ -54,7 +54,7 @@ Tests for several behaviours up front, or the code of several behaviours in one 
 
 How to split the work, rule C1 (G1: playbook §2/§3 when the story changes existing code; §6 for large work):
 - Small work → the cycles here, in this session.
-- Large work → parts `writing-plans`, `using-git-worktrees`, `subagent-driven-development`; stop SDD before its `finishing-a-development-branch` step: the gate in step 4 comes first. Every plan task with behaviour has the failing-test step first; tell each implementer that TDD is required and give it the path of part `test-driven-development`. Fill the table from the RED lines of their reports.
+- Large work → parts `writing-plans`, `using-git-worktrees`, `subagent-driven-development`; stop SDD before its `finishing-a-development-branch` step: the gate in step 4 comes first. Every plan task with behaviour has the failing-test step first; tell each implementer that TDD is required and give it the path of part `test-driven-development`. Fill the table yourself from the RED lines of each report, before you start the next task.
 
 ### 4. Pre-PR check
 Run skill `dk:pre-pr-check`, also for a small diff: do not review the diff yourself instead. Its step 3 already picks self-review for a small diff, and its step 6 runs `check_report.py`, which a review of your own skips. It completes the report you started in step 3: keep the Test first table and `Controller: dk:story-runner`.

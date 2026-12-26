@@ -1,5 +1,11 @@
 # dev-kit changelog
 
+## Unreleased
+Found by running 1.16.0 in an interactive session on a fresh clone.
+- **Test first rows are written while working, not at the end:** new `scripts/test_first.py` records one row with HEAD as its commit, creates the report when it is missing, and refuses uncommitted code and a second row for the same commit. `dk:story-runner` calls it right after each commit, also inside a script that runs the cycles. In 10 runs of 1.16.0 only 1 wrote its rows commit by commit; the others filled the table after the code was done, so a session that stopped halfway would have left commits without evidence. With this version all 3 testbed story runs (Opus 5.6 once, Haiku 5.5 twice; 2.60 USD) recorded each row right after its commit, 12/12 checks each.
+- **`dk:init` recommends fixing tests that cannot run:** when the baseline could not run (package sign-in, a missing service), "continue without a baseline" was the recommended answer, but `dk:story-runner` then has no tests to work test first with. It now retries once with the runtime version the repo names, then recommends fixing the cause and says what you have to do. When nobody can answer, it still goes on with `not-measured`. Checked on the testbed with a private package that cannot be installed: headless it went on, answering every question with the recommended choice it asked again once and then went on.
+- **A new `config.yml` starts at `baseline: not-measured`,** not `green`: `dk:init` writes the file before it runs the tests, so a run that stopped in between left a green baseline nobody had measured. `green` and `known-failures` are now set when the tests have run.
+
 ## 1.16.0 (2026-12-25)
 Found by running 1.15.0 in interactive sessions.
 - **`dk:story-runner` really works test first:** step 3 said "test first" but never opened the kit's own `test-driven-development` part, and nothing asked for proof. It now reads the part before the first code edit and goes one behaviour at a time: test, a failed assertion, just enough code, green, commit. For large work every SDD implementer is told the same.

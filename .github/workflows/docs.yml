@@ -43,6 +43,7 @@ jobs:
       - name: Checker tests (report, parts, standards, translations)
         run: |
           python scripts/test_check_report.py
+          python scripts/test_test_first.py
           python scripts/test_check_parts.py
           python scripts/test_check_standards.py
           python scripts/test_list_standards.py
