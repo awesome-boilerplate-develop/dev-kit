@@ -28,9 +28,11 @@ Source file: [`rules/RULES.md`](../../rules/RULES.md). This document explains wh
 
 **Type:** prevents a process failure.
 
-### G1: Graph tools when indexed (optional)
+### G1: Code graph when built (optional)
 
-> If `.codegraph/` exists: `codegraph sync`, then `explore`/`callers`/`impact` to locate code and `affected` to choose tests. If `.code-review-graph/` exists: `pre-pr-check` runs `update` + `detect-changes --brief` once and gives the summary to the reviewer. CLI only. In a git worktree, `scripts/graph-ready.sh` builds the indexes the main checkout has.
+> Graphify through `scripts/graph.py` only: local, no LLM. `ready` once per session (in a git worktree it builds the graph when the main checkout has one), then `def`/`callers`/`affected`/`query` to find the way; before changing or deleting an existing function, also grep its name. `pre-pr-check` runs `review` once and gives the output to every reviewer.
+
+**Since 1.19.0 the graph is built by Graphify** instead of codegraph and code-review-graph; the runs below used the earlier two. Comparison: [06](06-evidence.md).
 
 **Evidence (17 SWE Django runs, Haiku 5.5):**
 

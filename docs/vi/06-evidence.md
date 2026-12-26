@@ -346,6 +346,23 @@ Sáu repo phòng khám sinh ra (web, app, api; trống và có code nghiệp v�
 - **Đã thử và bỏ:** `dk:init` chỉ tick mục mà code có ví dụ làm ngược, và `pre-pr-check` đề xuất standard sau một finding (18 lượt). Mục bắt buộc của init giảm từ 84 xuống 82/86 và số mục viết ra từ 27 xuống 16; một lượt web bỏ rule bảng nội bộ. Không có đề xuất nào: thiếu standard thì review không thấy `Table` thô. Rule được viết từ đầu, như 1.12.0.
 - **Nạp standards:** một lượt story liệt kê `.dev-kit/standards/*`, chỉ thấy thư mục topic và không nạp standard nào trong 3 standard của dự án; từ 1.12.0 `scripts/list_standards.py` liệt kê chúng (2/2 lượt nạp đủ 3).
 
+**Graphify thay codegraph và code-review-graph (1.19.0).** Câu hỏi: ai dùng hàm này? Lấy ngẫu nhiên 80 hàm của một repo Angular/TypeScript riêng tư (1.246 file `.ts`); đáp án là mọi file `.ts` có tham chiếu mà trình biên dịch TypeScript xác định đúng là hàm đó. Các package không được cài nên đáp án thiếu một số tham chiếu, và tỉ lệ đúng bị tính thấp hơn thực tế:
+
+| | Số file tìm thấy | Trong các file liệt kê, đúng | Số hàm không sót file nào |
+|---|---|---|---|
+| grep theo tên | 100% ¹ | 24% | 80/80 |
+| `codegraph callers` | 73% | 59% | 53/80 |
+| code-review-graph `callers_of` | 71% | 81% | 56/80 |
+| Graphify `callers` | 90% | 58% | 70/80 |
+| Graphify, chỉ các lệnh gọi có trong graph | 27% | 100% | 4/80 |
+
+¹ Do cách tính: đáp án đếm các tham chiếu theo đúng tên đó.
+
+- **Phần lớn kết quả của Graphify đến từ bước đối chiếu văn bản** (các dòng "graph-miss", tìm bằng ripgrep); máy không có ripgrep thì nó bỏ bước này, nên `scripts/graph.py` bù bằng `git grep`.
+- **Không dùng lệnh `tests` của nó:** nó chỉ tìm ra test cho 1 trong 74 hàm có test, vì lệnh gọi bên trong khối `describe`/`it` không có trong graph.
+- **Chỉ graph thì chưa đủ để sửa code.** Sáu câu hỏi "ai dùng hàm này?" cho Haiku 5.5, mỗi câu một lần: chỉ grep tìm được 29/29 file (0.027 USD); dùng hai công cụ graph cũ trước thì được 27/29 (0.033 USD). Dùng Graphify kèm grep: 26/29 (0.034 USD); cả 3 file thiếu đều có trong kết quả lệnh, agent tự loại chúng. Mỗi câu chỉ chạy một lần nên chưa đủ để xếp hạng ba cách. Rule G1 yêu cầu grep tên hàm trước khi sửa một hàm có sẵn.
+- **Phần mất đi:** điểm rủi ro, danh sách code chết và xem trước đổi tên của code-review-graph không có gì tương đương. `graph.py review` thay phần test gap bằng "các hàm đã đổi mà chưa test nào nhắc tên", xét theo tên và class; danh sách này tốt hơn hay kém hơn thì chưa đo ❓.
+
 ## 6.4 Những phát hiện đã đưa vào thiết kế
 
 | Phát hiện | Thay đổi trong dev-kit |

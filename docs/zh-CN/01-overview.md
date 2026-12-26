@@ -66,4 +66,4 @@ dev-kit 是一个包含 **7 个 skill** 的 Claude Code plugin：
 - 它不会替你推送代码或开 PR。结果是当前分支上的一个 commit，并备好 PR 文本。
 - 它不会替代你对需求的决定。当卡片含糊不清时，skill 会问你；只有在没有人在场的情况下运行（headless）时，它才会自己选择，并把这个选择标记为 assumption。
 - 它不会在没有询问的情况下安装工具或修改仓库之外的配置。
-- 它尚未接入 tracker（GitHub Issues、Jira……）或代码图工具（codegraph、code-review-graph）。见 [08](../en/08-roadmap.md)（英文）。
+- 它不会写入 tracker（Jira、Azure DevOps）：`dk:ticket` 只读取。见 [08](../en/08-roadmap.md)（英文）。

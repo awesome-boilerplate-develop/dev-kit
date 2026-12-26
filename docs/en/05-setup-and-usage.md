@@ -10,7 +10,7 @@ English | [Tiếng Việt](../vi/05-setup-and-usage.md) | [简体中文](../zh-C
 | `git` | Required |
 | The repo's check command | `make check`, `npm test`, … `dk:init` detects and records it |
 | `gh` | Optional; dev-kit never opens a PR itself |
-| `codegraph`, `code-review-graph` | Optional. `dk:init` checks with `scripts/install-graph-tools.sh`; if they are missing it asks, then installs them with that script and builds the indexes by default |
+| Graphify | Optional, needs `uv` or `pipx`. `dk:init` checks with `scripts/graph.py check`; if it is missing it asks, then installs it with that script and builds the code graph by default |
 
 ## 5.2 Install
 
@@ -70,25 +70,25 @@ Suggestion: install for your user, and run `dk:init` only in repos where you use
 ## 5.5 Installing the graph tools with the script
 
 ```bash
-bash /path/to/dev-kit/scripts/install-graph-tools.sh --check    # see what is already installed
-bash /path/to/dev-kit/scripts/install-graph-tools.sh --install  # install the pinned version of whatever is missing
+python3 /path/to/dev-kit/scripts/graph.py check      # is the pinned version installed?
+python3 /path/to/dev-kit/scripts/graph.py install    # install it when it is missing
 ```
 
 | Tool | Pinned version | Installed with |
 |---|---|---|
-| codegraph | v1.5.0 | codegraph's official `install.sh`, pinned by tag; placed in `~/.codegraph/` and `~/.local/bin/codegraph` |
-| code-review-graph | 2.3.9 | `pipx`; falls back to `uv tool` if pipx is missing |
+| Graphify (`graphifyy` on PyPI) | 0.9.133 | `uv tool`; falls back to `pipx`. In a folder of its own, `~/.dev-kit/tools/graphify-0.9.133/` (about 120 MB) |
 
 **Notes:**
-- **Tools that are already installed are left alone.** The script never upgrades or downgrades, because codegraph's `install.sh` deletes other versions when it installs.
-- **The script registers no MCP server and no hook** (it never runs `… install`).
+- **A graphify you already have is left alone** and not used: the kit always calls its own copy.
+- **The script registers no MCP server, skill or hook** (it never runs `graphify install`), and passes no API key on, so nothing is sent to an LLM.
+- **Upgrading from 1.18 or older:** codegraph and code-review-graph are no longer used. Run `/dk:init` once; it offers to install Graphify and asks before it deletes `.codegraph/` and `.code-review-graph/`.
 - **`dk:init` calls this script** after asking you. You can also run it yourself.
 
 ## 5.6 What if you do not install the graph tools
 
 **Running is not affected:** every controller still does all its steps. Only rule G1 is off:
-- the agent finds code with grep and file reads instead of `codegraph`;
-- `pre-pr-check` has no CRG summary of risk and missing tests.
+- the agent finds code with grep and file reads only;
+- `pre-pr-check` has no list of changed functions that no test names.
 
 The lab measured 17 SWE Django tasks (Haiku): with and without an index both solved 10/17, at the same cost. The only change was that the agent used grep about half as often. The benefit may be clearer on large or unfamiliar repos, where finding code is the hard part; this is not measured ❓.
 

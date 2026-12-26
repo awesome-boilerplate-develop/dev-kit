@@ -11,7 +11,7 @@ Bốn controller dùng chung các khối hành vi sau, đứng trước các bư
 |---|---|
 | **Parts** | Chỉ đọc một part khi một bước nhắc đến; part không phải là skill |
 | **Rules** | Áp dụng các rule đang bật trong `rules/RULES.md`: F1, F2, C1, C2, G1, T1, S1, O1, và R1 trong pre-pr-check ([04](04-rules.md)) |
-| **Graph** | Nếu repo có index codegraph/CRG thì dùng theo rule G1; nếu không thì bỏ qua |
+| **Graph** | Nếu repo có code graph thì dùng theo rule G1; nếu không thì bỏ qua |
 | **Commands** | Lấy lệnh kiểm tra và base branch từ `.dev-kit/config.yml` nếu có; nếu không thì dùng nhánh mặc định của repo (`origin/HEAD`, không có thì `main`) và lệnh test của repo, và dừng lại với "chạy `/dk:init`" khi không tìm được một trong hai |
 | **Outputs** | Mọi thứ được ghi vào `.dev-kit/` (rule O1); kết thúc bằng một báo cáo theo `templates/report.md`; mức độ nghiêm trọng dùng thang blocker/major/minor (rule S1) |
 
@@ -32,7 +32,7 @@ Các ví dụ dưới đây là **minh họa, chưa chạy** trên repo của b�
 - `.dev-kit/` là của riêng bạn: không thứ gì nó tạo ra bị commit, và nó không bao giờ sửa file đang được git theo dõi như `.gitignore`.
 
 **Các bước và câu hỏi, theo thứ tự** (một lần chạy đầy đủ hỏi tối đa sáu câu: lệnh, index, bộ test lớn, baseline đỏ, lần đọc lại tiêu chuẩn, có dùng kanban không; trả lời có ở câu cuối thì thêm tối đa ba câu):
-1. **Công cụ graph:** kiểm tra bằng `scripts/install-graph-tools.sh --check`. *Chỉ hỏi nếu thiếu một công cụ:* có cài không? Nếu bạn từ chối, nó tiếp tục với "G1 off". Nó không bao giờ chạy `codegraph install` hay `code-review-graph install` (hai lệnh đó đăng ký MCP, hook và các file hướng dẫn).
+1. **Công cụ graph:** kiểm tra bằng `scripts/graph.py check`. *Chỉ hỏi nếu thiếu Graphify:* có cài không? Nếu bạn từ chối, nó tiếp tục với "G1 off". Nó không bao giờ chạy lệnh `install` hay `hook` của Graphify (các lệnh đó đăng ký skill, hook và file hướng dẫn).
 2. **Probe, không hỏi:** lệnh, base branch, stack, những gì linter đã ép buộc, các file đã được theo dõi trong `.dev-kit/`, `GLOSSARY.md` của chính dự án, `docs/adr/`, `CONSTRAINTS.md`.
 3. *Câu hỏi:* **lệnh và base branch** (xác nhận hoặc sửa). Base branch được đối chiếu với nhánh mà các PR gần đây merge vào, không chỉ dựa vào `origin/HEAD`; nếu hai nhánh khác nhau thì được hỏi thành lựa chọn, kèm ngày commit và số commit chênh lệch. Sau đó nó tạo `.dev-kit/` cùng một `.gitignore` chứa `*` và ghi `config.yml`.
 4. *Câu hỏi:* **index graph** (mặc định có; dung lượng dự kiến khoảng 0,16 MB và 0,6 MB cho mỗi file nguồn được index). Các thư mục index vẫn hiện trong `git status` được đưa vào file exclude của repo (`git rev-parse --git-path info/exclude`, dùng chung cho mọi worktree); không bao giờ thêm `.dev-kit/` vào đó.

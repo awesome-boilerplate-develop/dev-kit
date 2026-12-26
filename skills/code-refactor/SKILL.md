@@ -15,7 +15,7 @@ description: Restructure code without changing behavior. Use when a tech-debt ca
 
 **Commands.** If `.dev-kit/config.yml` exists (written by `dk:init`), use its `commands.check` (else `commands.test`) and `base_branch` in place of `make check` and `main` below. Without the file, or for a value it does not have (`dk:ticket` can write a `config.yml` with only a `ticket:` section), do not guess: use the base branch only when `git symbolic-ref --short refs/remotes/origin/HEAD` names it (else a local `main` that exists), and the check command only when the repo has it (a `check` target in the `Makefile`, a `test` script in `package.json`, or a test command its README gives). If either is missing, stop before changing anything and tell the user to run `/dk:init` first: a wrong base branch reviews the wrong diff, and a wrong command reports a check that never ran. If `.dev-kit/baseline.md` lists known failures, a check passes when no test fails outside that list; report new failures as blockers and newly passing tests separately.
 
-**Graph (rule G1).** If `.codegraph/` or `.code-review-graph/` exists here or, from a git worktree, in the main checkout, follow `${CLAUDE_PLUGIN_ROOT}/rules/graph-playbook.md`: §1 once per session, then the sections the steps name. Summaries only (`jq -r '.summary'`). No index → skip.
+**Graph (rule G1).** Run `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/graph.py ready` once per session. `ready` → follow `${CLAUDE_PLUGIN_ROOT}/rules/graph-playbook.md` at the sections the steps name. `no code graph` → skip.
 
 **Standards (rule T1).** From the repo root run `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/list_standards.py` (run it, do not read it) and read in full every file it prints; do not list `.dev-kit/standards/` yourself (its files sit one folder down, by topic, so a glob or `ls` there shows only folders). It takes the project files under `.dev-kit/standards/`, the team folder `standards.team` and the kit ids `standards.kit` in `.dev-kit/config.yml`, leaves out `standards.disable`, and with paths, or `--diff <base>` for the files changed on the branch, keeps only files whose `applies_to` matches one of them: run it once before planning, and again with the files you will touch once you know them (reviewing a branch: `--diff` and `base_branch`). Skip the items it prints as `skip item:`. On conflict: project > team > kit. While planning apply `## Design`; while writing code apply `## Implement`. List the standards you applied in the report, and name each `no file:` line it prints under the standards (a renamed or removed id is not skipped silently) and each `note:` line under the open questions. It prints `# none` → skip.
 
@@ -29,13 +29,13 @@ description: Restructure code without changing behavior. Use when a tech-debt ca
 
 ### 1. New interface
 Decide the new interface (Read part `codebase-design` if the boundary is unclear).
-- With G1: playbook §3 for what you will move (record the blast radius in the report); §5 large-functions if the target is not yet chosen.
+- With G1: playbook §3 for what you will move (record the blast radius in the report); §5 hubs and circular imports if the target is not yet chosen.
 
 ### 2. Characterization tests
 Characterization tests at the public interface first (G1: playbook §5 — every public symbol you move without tests gets one), pinning current behaviour for any input — including behaviour that looks wrong (record it in the report as a suspected bug; never fix it here).
 
 ### 3. Move in small steps
-Rule C1 (G1: playbook §5 rename preview lists every edit site; check dead code before deleting):
+Rule C1 (G1: playbook §5, every line that names the old symbol is an edit site; check that nothing names it before deleting):
 - move code in small steps here, check after each, commit each step;
 - large work → the SDD parts as in story-runner.
 

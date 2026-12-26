@@ -16,14 +16,13 @@
 
 ```text
 Machine part (skipped automatically when already done)
-  1. Graph tools: install-graph-tools.sh --check
-     - missing: ask once; if the user agrees, --install (pinned version)
-     - not on PATH: use the absolute path the script prints
+  1. Graph tool: graph.py check
+     - missing: ask once; if the user agrees, graph.py install (pinned version, in ~/.dev-kit/tools/)
   2. ~/.dev-kit/config.yml: tool paths, team standards sets (ask once, reuse)
 
 Repo part (each repo or worktree)
   3. Detect test/lint/build commands, base branch, enabled linters → .dev-kit/config.yml
-  4. Build the index (on by default)                         → .codegraph/, .code-review-graph/
+  4. Build the code graph (on by default)                    → .dev-kit/graph/
   5. Baseline (500+ test files: now or later; if red, accept?) → .dev-kit/baseline.md
   6. Standards by topic (section 9.6)                        → .dev-kit/standards/, config.yml
   7. Report                                                  → .dev-kit/init-report.md
@@ -162,7 +161,7 @@ This keeps subtle behavioural bugs (exactly the kind the backtest is missing) wi
 2. **Kit topics:** suggest files that fit the stack. `validated` files are pre-ticked, `experimental` files are not.
 3. **Team/project rules: ask only where the agent cannot know,** using the graph to guess in advance, with evidence. Examples:
    - ui: "68 files use `<ui-…>`, 4 files use `mat-input`. Does the team prefer its own control set?"
-   - api: "Every HTTP call goes through `XxxRequestService` (`codegraph callers`). Record it as a rule?"
+   - api: "Every HTTP call goes through `XxxRequestService` (`graph.py importers`). Record it as a rule?"
    - security: "Authorization goes through `rbacResourceKeys`. Is there a separate policy for patient data?"
 4. **Two passes since 1.4.0** (was: one question per topic, ≤ 12 in total, one open question at the end). Pass 1 asks the rules for writing code (`## Design`/`## Implement`): architecture from the probe, then each fitting kit file, then in-house libraries, then a loop of the user's own conventions. Pass 2 asks the review checklist (`## Review`/`## Do not flag`/`## Severity`): severity of the kept rules, review-only checks that do not restate a rule, the Do-not-flag list, then a loop of the user's own checks. One group per question, each with its list in detail and a Recommended line; "skip" is a valid answer. Since 1.4.3 the scope is not asked: dev-kit is set up one repo at a time and everything goes to `.dev-kit/standards/`; the team tier (`standards.team`) is still loaded when set by hand, and offering it in `dk:init` waits for multi-repo support.
    - **Three stages replace the two passes (since 1.10.0):** items are asked by where they come from: found in the code (architecture, in-house libraries, review-only checks on a change), suggested from the kit (one group per kit file), then one loop for the user's own conventions and checks. Severity and the Do-not-flag list are drafted by the agent and shown with the items instead of being asked as groups; one read-back covers everything. Since 1.11.0 stage 1 also reads the git history (`scripts/history_scan.py`) and gained two groups, old and new ways and models to copy; "checks on a change" became "changes that go together", where a second change the author must make is a rule, not only a review check. The step list of 9.2 lost its empty step 2 (now 8 steps), and the quick-or-detailed question opens the standards step.
@@ -186,11 +185,11 @@ This keeps subtle behavioural bugs (exactly the kind the backtest is missing) wi
 1. **The report must have a `Review setup` section:**
    ```text
    Depth: <self | one | four> — reason: <C2 trigger | small diff>
-   Graph: <detect-changes summary> | "no .code-review-graph/ index"
+   Graph: <first line of graph.py review> | "no code graph"
    Standards applied: <list of ids>
    ```
 2. **Rule C2:** the review level must not be lowered because of cost; to lower it, the agent must ask the user.
-3. **`pre-pr-check`:** run `detect-changes` **first** and give the result to each reviewer as required input.
+3. **`pre-pr-check`:** run `graph.py review` **first** and give the result to each reviewer as required input.
 
 ## 9.8 Measurement
 

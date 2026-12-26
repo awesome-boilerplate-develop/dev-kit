@@ -155,7 +155,7 @@ for s in ~/dev-kit/skills/*; do ln -sfn "$s" ~/.config/opencode/skills/; done
 - **机器检查的报告。** [`scripts/check_report.py`](scripts/check_report.py) 会拒绝一份报告，直到其中每个 finding（certain 或 suspect）都给出被修改代码中的 `file:line`、certain finding 不是泛泛的“缺少测试”之类的评语、只引用存在的 rule，并且报告写明所 review 的提交范围。[`scripts/check_standards.py`](scripts/check_standards.py) 检查 `dk:init` 写入的 standards 文件。
 - **个人使用，从不推送。** dev-kit 写入的所有内容（配置、specs、plans、reports、你的项目标准）都放在 `.dev-kit/` 中，它会在 git 中自我忽略；dev-kit 从不修改 `.gitignore`、`CLAUDE.md`、`AGENTS.md` 或任何其他被跟踪的文件。
 - **分层的标准。** kit 标准、一个共享文件夹（`standards.team`，目前需手动设置；`dk:init` 只写入当前仓库），以及位于 `.dev-kit/standards/` 的你自己的项目标准；每个 reviewer 只会收到与其角色相关的主题。
-- **可选的 graph 工具。** 有了 [codegraph](https://github.com/colbymchenry/codegraph) 和 code-review-graph 索引，controller 会用它们来查找代码、衡量 blast radius，并在 review 之前运行 `detect-changes`。
+- **可选的代码图。** 有了 [Graphify](https://github.com/Graphify-Labs/graphify) 的图（在你的机器上构建，不使用 LLM），controller 会用它来查找代码、衡量 blast radius，并在 review 之前列出没有任何测试提到名字的已修改函数。
 
 ## 证据
 

@@ -8,7 +8,7 @@ The four controllers share the same behavior blocks before their own steps:
 |---|---|
 | **Parts** | Read a part only when a step mentions it; parts are not skills |
 | **Rules** | Apply the rules that are on in `rules/RULES.md`: F1, F2, C1, C2, G1, T1, S1, O1, and R1 in pre-pr-check ([04](04-rules.md)) |
-| **Graph** | If the repo has a codegraph/CRG index, use it per rule G1; if not, skip |
+| **Graph** | If the repo has a code graph, use it per rule G1; if not, skip |
 | **Commands** | Take the check commands and base branch from `.dev-kit/config.yml` if it exists; otherwise the repo's default branch (`origin/HEAD`, else `main`) and its test command, and stop with "run `/dk:init`" when either cannot be found |
 | **Outputs** | Everything is written into `.dev-kit/` (rule O1); finish with a report per `templates/report.md`; severity uses the blocker/major/minor scale (rule S1) |
 
@@ -29,7 +29,7 @@ The examples below are **illustrations, not run** on your repo. Real examples ar
 - `.dev-kit/` is personal: nothing it creates is committed, and it never edits a tracked file such as `.gitignore`.
 
 **Steps and questions, in order** (at most six questions in a full run: commands, indexes, a large test suite, a red baseline, the standards read-back, whether you use a kanban board; a yes to the last adds up to three more):
-1. **Graph tools:** checked with `scripts/install-graph-tools.sh --check`. *Question only if one is missing:* install it? If you decline, it continues with "G1 off". It never runs `codegraph install` or `code-review-graph install` (they register MCP, hooks and instruction files).
+1. **Graph tool:** checked with `scripts/graph.py check`. *Question only if Graphify is missing:* install it? If you decline, it continues with "G1 off". It never runs Graphify's own `install` or `hook` commands (they register skills, hooks and instruction files).
 2. **Probe, no questions:** commands, base branch, stack, what the linters already enforce, files already tracked under `.dev-kit/`, the project's own `GLOSSARY.md`, `docs/adr/`, `CONSTRAINTS.md`.
 3. *Question:* **commands and base branch** (confirm or correct). The base branch is checked against where recent pull requests merge, not only `origin/HEAD`; when they differ it is asked as a choice with dates and commit counts. Then it creates `.dev-kit/` with a `.gitignore` containing `*` and writes `config.yml`.
 4. *Question:* **graph indexes** (default yes; the expected size, about 0.16 MB and 0.6 MB per indexed source file). Index folders that still show in `git status` go to the repo's exclude file (`git rev-parse --git-path info/exclude`, shared by all worktrees); `.dev-kit/` is never added there.

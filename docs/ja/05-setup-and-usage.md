@@ -13,7 +13,7 @@
 | `git` | 必須 |
 | リポジトリのチェックコマンド | `make check`、`npm test` など。`dk:init` が検出して記録します |
 | `gh` | 任意。dev-kit 自身が PR を開くことはありません |
-| `codegraph`、`code-review-graph` | 任意。`dk:init` が `scripts/install-graph-tools.sh` で確認します。足りない場合は確認したうえで、そのスクリプトでインストールし、既定でインデックスを構築します |
+| Graphify | 任意。`uv` または `pipx` が必要です。`dk:init` が `scripts/graph.py check` で確認します。ない場合は確認したうえで、そのスクリプトでインストールし、既定でコードグラフを構築します |
 
 ## 5.2 インストール
 
@@ -73,25 +73,25 @@ dev-kit の rule と lab の根拠は Claude で測定したものです。表�
 ## 5.5 スクリプトでグラフツールをインストールする
 
 ```bash
-bash /path/to/dev-kit/scripts/install-graph-tools.sh --check    # see what is already installed
-bash /path/to/dev-kit/scripts/install-graph-tools.sh --install  # install the pinned version of whatever is missing
+python3 /path/to/dev-kit/scripts/graph.py check      # is the pinned version installed?
+python3 /path/to/dev-kit/scripts/graph.py install    # install it when it is missing
 ```
 
 | ツール | 固定バージョン | インストール方法 |
 |---|---|---|
-| codegraph | v1.5.0 | codegraph 公式の `install.sh`（タグで固定）。`~/.codegraph/` と `~/.local/bin/codegraph` に配置される |
-| code-review-graph | 2.3.9 | `pipx`。pipx がなければ `uv tool` にフォールバックする |
+| Graphify（PyPI の `graphifyy`） | 0.9.133 | `uv tool`。uv がなければ `pipx` にフォールバックする。専用フォルダー `~/.dev-kit/tools/graphify-0.9.133/` に置かれる（約 120 MB） |
 
 **注意:**
-- **すでにインストールされているツールはそのままです。** スクリプトはアップグレードもダウングレードもしません。codegraph の `install.sh` はインストール時に他のバージョンを削除するためです。
-- **スクリプトは MCP サーバーも hook も登録しません**（`… install` を実行することはありません）。
+- **すでにある graphify はそのまま残り**、使われません。kit は常に自分のコピーを呼び出します。
+- **スクリプトは MCP サーバーもスキルも hook も登録しません**（`graphify install` を実行することはありません）。API キーも渡さないため、LLM には何も送られません。
+- **1.18 以前からのアップグレード:** codegraph と code-review-graph は使われなくなりました。`/dk:init` を一度実行してください。Graphify のインストールを提案し、`.codegraph/` と `.code-review-graph/` を削除する前に確認します。
 - **`dk:init` は、あなたに確認したうえでこのスクリプトを呼び出します。** 自分で実行することもできます。
 
 ## 5.6 グラフツールをインストールしない場合
 
 **実行には影響しません:** どの controller も、すべてのステップをそのまま行います。off になるのは rule G1 だけです。
-- エージェントは `codegraph` ではなく、grep とファイル読み取りでコードを探します。
-- `pre-pr-check` には、リスクとテスト不足についての CRG の要約がありません。
+- エージェントは grep とファイル読み取りだけでコードを探します。
+- `pre-pr-check` には、どのテストにも名前が出てこない変更済み関数の一覧がありません。
 
 lab では SWE の Django タスク 17 件（Haiku）を測定しました。インデックスがある場合もない場合も 10/17 を解決し、コストは同じでした。変わったのは、エージェントが grep を使う頻度が約半分になったことだけです。コードを見つけること自体が難しい、大きなリポジトリや不慣れなリポジトリでは、効果がもっとはっきり出るかもしれません。これは未測定です ❓。
 

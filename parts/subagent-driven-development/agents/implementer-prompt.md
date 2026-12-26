@@ -19,10 +19,10 @@ Subagent (general-purpose):
 
     [Scene-setting: where this fits, dependencies, architectural context]
 
-    [dev-kit (G1), only when the repo has a graph index:] Code graph: run
-    `bash <dev-kit root>/scripts/graph-ready.sh` once, then find code, callers,
-    blast radius and existing tests with <dev-kit root>/rules/graph-playbook.md
-    §2-§4 before you grep.
+    [dev-kit (G1), only when the repo has a code graph:] Code graph: run
+    `python3 <dev-kit root>/scripts/graph.py ready` once, then find your way with
+    <dev-kit root>/rules/graph-playbook.md §2-§4. Before you change an existing
+    function, also `git grep -nw` its name: the graph misses some callers.
 
     ## Before You Begin
 

@@ -152,7 +152,7 @@ Per-CLI details (where the install lives, the subagent tool, known caveats): [`h
 - **Machine-checked reports.** [`scripts/check_report.py`](scripts/check_report.py) rejects a report until every finding (certain or suspect) gives a `file:line` in the changed code, a certain one is not a generic missing-test remark, it cites only rules that exist, and the report names the commit range it reviewed. [`scripts/check_standards.py`](scripts/check_standards.py) checks the standards files `dk:init` writes.
 - **Personal, never pushed.** Everything dev-kit writes (config, specs, plans, reports, your project standards) lives in `.dev-kit/`, which ignores itself in git; dev-kit never edits `.gitignore`, `CLAUDE.md`, `AGENTS.md` or any other tracked file.
 - **Layered standards.** Kit standards, a shared folder (`standards.team`, set by hand for now; `dk:init` writes only to the repo), and your own project standards in `.dev-kit/standards/`; each reviewer gets only the topics of its role.
-- **Optional graph tools.** With [codegraph](https://github.com/colbymchenry/codegraph) and code-review-graph indexes, controllers locate code, measure blast radius and run `detect-changes` before review.
+- **Optional code graph.** With a [Graphify](https://github.com/Graphify-Labs/graphify) graph, built on your machine without an LLM, controllers find their way in the code, measure blast radius, and list the changed functions that no test names before review.
 
 ## Evidence
 

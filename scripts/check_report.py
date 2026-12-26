@@ -8,8 +8,8 @@ With --base (run inside a repo): the Review setup Diff line must name the merge 
 .dev-kit/ (the kit's own output, such as the report) are allowed. Every finding must point to a file in the diff, and at least one
 cited line must be inside or next to (±5 lines) the changed code; otherwise it is pre-existing code, which R1 says not to flag → drop it.
 A bare file name that matches several changed files FAILs: give its path from the repo root.
-Run from inside a repo: if the repo has .code-review-graph/, the Graph line must have a detect-changes summary (or
-"detect-changes failed: <error>"); it must not say "no .code-review-graph/ index" (rule G1), nor in a worktree whose main checkout has one.
+Run from inside a repo that has a code graph, or a worktree whose main checkout has one: the Graph line must be the first line of
+`graph.py review` ("graph review: N changed functions …" or "graph review failed: <error>"), not "no code graph" (rule G1).
 A "certain" finding that cites no rule (an id that really exists in the kit/team/project standards, or a specific place in a spec; R1–R7 do not count)
 and is about a missing test or only points at a test file: Do not flag (R1) → move to suspect; keep it only if it clearly says the existing test is wrong.
 A rule id cited in the certain tier must exist in a standards file (rule T1, R7), and `file#ID` must name an item of that file; an id that is not found FAILs.
@@ -38,6 +38,8 @@ import re
 import subprocess
 import sys
 
+import graph as graph_tool
+
 sys.stdout.reconfigure(encoding="utf-8")  # messages quote the report and standards (≥, —, Vietnamese); Windows pipes are cp1252
 
 args = sys.argv[1:]
@@ -49,12 +51,6 @@ if "--base" in args:
 text = open(args[0], encoding="utf-8").read()
 problems = []
 root = pathlib.Path(subprocess.run(["git", "rev-parse", "--show-toplevel"], capture_output=True, text=True).stdout.strip() or ".")
-
-
-def main_checkout():
-    """The main checkout of this repo: root itself, unless root is a git worktree."""
-    common = subprocess.run(["git", "rev-parse", "--git-common-dir"], capture_output=True, text=True).stdout.strip()
-    return pathlib.Path(common).resolve().parent if common else root
 
 
 def standard_ids():
@@ -110,11 +106,8 @@ else:
     if re.search(r"Depth:.*(cost|cheap|sav(e|ing)|budget|expensive|tiết kiệm|rẻ|tốn|chi phí)", setup, re.I):
         problems.append("review depth justified by cost (rule C2 forbids lowering for cost)")
     graph = re.search(r"Graph:(.*)", setup)
-    if graph and any((d / ".code-review-graph").is_dir() for d in (root, main_checkout())):
-        if re.search(r"no\s+`?\.?code-review-graph", graph.group(1), re.I):
-            problems.append("Review setup says 'no .code-review-graph/ index' but the repo has one: run scripts/graph-ready.sh, then detect-changes (rule G1)")
-        elif not re.search(r"risk|detect-changes", graph.group(1), re.I):
-            problems.append("Graph line lacks the detect-changes summary although .code-review-graph/ exists (rule G1)")
+    if graph and graph_tool.wanted() and not re.search(r"graph review: \d+ changed|graph review failed: \S", graph.group(1)):
+        problems.append("Graph line is not the first line of `graph.py review --base <base>` although the repo has a code graph: run it and copy the line (rule G1)")
     diff_line = re.search(r"Diff:\s*`?([0-9a-f]{7,40})\.\.\.([0-9a-f]{7,40})", setup)
     if base and "Diff:" in setup:
         def sha(*a):

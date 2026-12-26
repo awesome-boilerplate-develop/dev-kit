@@ -20,7 +20,7 @@ dev-kit/
 ├── harness/                # per-CLI tool notes (Codex, Copilot, agy, OpenCode, omp)
 ├── rules/RULES.md          # the rule set: status + evidence
 ├── templates/              # spec.md, report.md, config.yml, baseline.md, standard.md, dogfood-log.md
-├── scripts/                # check_*.py, bump_version.py, ticket.py, test_*.py, install-graph-tools.sh
+├── scripts/                # check_*.py, bump_version.py, ticket.py, test_*.py, graph.py
 ├── UPSTREAM.md  LICENSES/  CHANGELOG.md  README.md  docs/
 ```
 
@@ -112,8 +112,7 @@ commands:
   lint: npm run lint
   build: npm run build
 graph:
-  codegraph: false   # true when .codegraph/ exists (rule G1)
-  crg: false         # true when .code-review-graph/ exists (rule G1)
+  graphify: false    # true when dk:init built the code graph in .dev-kit/graph/ (rule G1)
 ticket:             # written by dk:init (dk:init ticket) or dk:ticket
   provider: jira     # or azure
   site: acme.atlassian.net   # azure: org + project
@@ -124,15 +123,17 @@ Source template: `templates/config.yml`. If the file exists, controllers use `co
 
 ## 2.6 Graph tools (rule G1, `rules/graph-playbook.md`)
 
-| Tool | Built with | Where controllers use it |
+| Command (`scripts/graph.py …`) | What it does | Where controllers use it |
 |---|---|---|
-| codegraph | `codegraph init` (via `dk:init`) → `.codegraph/` | Every controller: `codegraph sync`, then `explore`/`callers`/`impact` to find code; `git diff --name-only \| codegraph affected --stdin -q` to pick which tests to run first. bug-fixer traces from symptom to code; code-refactor records the blast radius in the report |
-| code-review-graph | `code-review-graph build` (via `dk:init`, **not** `install`) → `.code-review-graph/` | `pre-pr-check`: one `update` + `detect-changes --brief --base <base>`, then a summary (risk, test gaps, functions without tests) handed to every reviewer |
+| `build` (via `dk:init`), `ready` | Builds or refreshes the Graphify graph in `.dev-kit/graph/`; in a git worktree, builds it when the main checkout has one | Every controller, once per session |
+| `def`, `callers`, `callees`, `affected`, `importers`, `query`, … | Questions to the graph | Finding code and measuring blast radius. bug-fixer traces from symptom to code; code-refactor records the blast radius in the report |
+| `review --base <base>` | Changed functions no test names, and those used in the most other files | `pre-pr-check`: once, handed to every reviewer |
 
+- **One script in front of [Graphify](https://github.com/Graphify-Labs/graphify):** it installs a pinned version of its own in `~/.dev-kit/tools/`, passes no API keys on (Graphify would send documents to an LLM), stops Graphify from updating skills in your home folder, and keeps its files out of the repo.
 - **CLI only:** no MCP server, no hooks, no instruction files written, so no added baseline context.
 - **Playbook:** the commands are detailed in [`rules/graph-playbook.md`](../../rules/graph-playbook.md): §1 update, §2 find code, §3 blast radius, §4 existing tests, §5 refactor, §6 module map, §7 review. The 4 controllers and 8 parts each have one line pointing to the right section.
-- **Repo without an index:** controllers skip this step.
-- **Measured result:** neutral, see [06](06-evidence.md).
+- **Repo without a graph:** controllers skip this step.
+- **Measured result:** see [06](06-evidence.md), "Graphify instead of codegraph and code-review-graph". The graph misses some callers, so controllers also grep a function's name before they change it.
 
 ## 2.7 Exchange formats between steps
 

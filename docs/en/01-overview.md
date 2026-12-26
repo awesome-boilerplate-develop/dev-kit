@@ -63,4 +63,4 @@ From the lab (details in [06](06-evidence.md)):
 - It does not push code or open PRs for you. The result is a commit on the current branch, with PR text prepared.
 - It does not replace your decisions about requirements. When a card is ambiguous, the skill asks you; only when running with no human (headless) does it choose for itself and mark the choice as an assumption.
 - It does not install tools or change configuration outside the repo without asking.
-- It is not yet connected to a tracker (GitHub Issues, Jira...) or to code-graph tools (codegraph, code-review-graph). See [08](08-roadmap.md).
+- It does not write to a tracker (Jira, Azure DevOps): `dk:ticket` only reads. See [08](08-roadmap.md).
