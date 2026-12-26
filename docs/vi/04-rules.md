@@ -96,9 +96,9 @@ Trong 1.1.0, kit trở nên hoàn toàn của riêng một người dùng: trư�
 
 ### B1: Known-failure baseline
 
-> If tests were already red at `dk:init` and you accepted them, `.dev-kit/baseline.md` lists them. A check passes when nothing fails outside the list. New failures are blockers. Never add to the list to make a change pass.
+> If tests were already red at `dk:init` and you accepted them, `.dev-kit/baseline.md` lists them. A check passes when nothing fails outside the list. A failure outside it is run once on the base branch: it fails there too → recorded as known; else it is a blocker. Never add to the list to make a change pass.
 
-**Vì sao:** khi thử trên một repo thật (một Angular micro-frontend, khoảng 9,500 spec), nhánh gốc đã có sẵn 290–303 spec fail. Không có rule này thì `dk:init` dừng và không controller nào chạy được.
+**Vì sao:** khi thử trên một repo thật (một Angular micro-frontend, khoảng 9,500 spec), nhánh gốc đã có sẵn 290–303 spec fail. Không có rule này thì `dk:init` dừng và không controller nào chạy được. Lượt chạy trên nhánh gốc dành cho test chập chờn, thứ `dk:init` có thể bỏ sót vì chỉ chạy test một lần: nhánh gốc cũng fail thì chắc chắn không phải do nhánh của bạn. Nhánh gốc pass thì chưa chứng minh được gì, nên khi đó bạn quyết định.
 
 ## 4.4 Các rule đang tắt (thử nghiệm)
 
