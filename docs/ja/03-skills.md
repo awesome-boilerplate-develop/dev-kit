@@ -101,7 +101,8 @@ flowchart LR
 3. **テストを先に書いて実装する**（`test-driven-development` part）。受け入れ基準の振る舞いを 1 つずつ: テストを書き、実行してアサーションの失敗を確認し、必要最小限のコードを書き、成功を確認してコミットする。振る舞いごとにレポートの **Test first** 表に 1 行（テスト、失敗の引用、コミット）をコミット直後に `test_first.py` で書き、`check_report.py` はこの表のないレポートを通さない。型、マイグレーション、翻訳、設定、純粋なレイアウトには専用のテストは不要。作業の分け方は rule C1 に従う:
    - **小さな作業:** このサイクルをセッション内でそのまま行う。コミットは feature ブランチに行う。ベースブランチ上なら最初のコミットの前にブランチを作る。`<base>...HEAD` が空だと pre-pr-check がレビューするものがないため。
    - **大きな作業**（タスクが 3 つより多い、または複数のモジュールにまたがる）: part を順に使う: `writing-plans` → `using-git-worktrees` → `subagent-driven-development`。SDD 自身の finishing の手前で止める。ステップ 4 の `dk:pre-pr-check` は worktree 内の feature ブランチでマージ前に実行し、GO のときだけ `finishing-a-development-branch` が選択肢（マージ、PR、ブランチを残す）を示し、あなたが選ぶ。答える人がいなければブランチを残す。
-4. **`dk:pre-pr-check` を実行する。**
+4. **画面を実際に使う**（diff が画面を変える場合）: 画面を開き、受け入れ基準の操作を実際のポインターとキーボードで行い、スクリーンショットを確認し、問題はテストを先に書いて直す（`rules/ui-check.md`）。レポートには **UI check** の行があり、画面ファイルが diff にあるのに "no screen changed" と書くと `check_report.py` は通さない。開けない場合は理由を書き、ユーザーに確認を頼む。
+5. **`dk:pre-pr-check` を実行する。**
 
 ```mermaid
 flowchart TD
@@ -155,7 +156,7 @@ flowchart TD
    各レビュアーは diff の範囲と spec/issue の文面を受け取り、`file:line | blocker/major/minor | reason` を返す。
 3. **結果を統合して** blocker/major/minor の尺度で 1 つの表にする。blocker が 1 つでも未解決、または check が失敗していれば `Verdict: NO-GO`、そうでなければ `GO`。
 4. **blocker がある場合:** `receiving-code-review` part を読み、根拠を示して修正する（または理由を添えて反論する）。修正ごとにコミットし、ステップ 1 に戻る。最大 2 ラウンド。
-5. **finding の表を付けてレポートする。** GO で report-only モードでなければ、`pr` part に沿って `.dev-kit/reports/pr-body.md` を書く（Summary / Evidence / Merge Danger）。Evidence はステップ 1 の出力にする。
+5. **finding の表を付けてレポートする。** GO で report-only モードでなければ、`pr` part に沿って `.dev-kit/reports/<name>.pr-body.md` を書く（Summary / Evidence / Merge Danger）。Evidence はステップ 1 の出力にする。
 
 **例（説明用）:** 「部分返金」のブランチが権限と個人データに触れるため、4 reviewers で実行する。結果は NO-GO で、blocker は次のとおり:
 - スタッフ以外のロールでも返金できてしまう。

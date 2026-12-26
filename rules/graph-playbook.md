@@ -1,13 +1,12 @@
 # Graph playbook (rule G1)
 
-Use only when the index exists: `.codegraph/` for codegraph, `.code-review-graph/` for code-review-graph (CRG). No index → skip, use grep/read as usual.
+Use only when the index exists, here or in the main checkout of this worktree: `.codegraph/` for codegraph, `.code-review-graph/` for code-review-graph (CRG). No index in either → skip, use grep/read as usual.
 CLI only. CRG prints JSON: always reduce it with `jq -r '.summary'` (or the field you need); never paste raw output into reports.
 `<base>` is `base_branch` from `.dev-kit/config.yml` (default `main`).
 
 ## §1 Freshness (once per session, before the first query)
 If a tool is not on PATH, `bash <dev-kit root>/scripts/install-graph-tools.sh --check` (the dev-kit root is the folder that contains this `rules/` folder) prints its absolute path; call it by that path for the rest of the session (no reload needed — dev-kit uses the CLI, not MCP).
-- `codegraph sync`
-- `code-review-graph update -q`
+`bash <dev-kit root>/scripts/graph-ready.sh` (run it, do not read it) refreshes both indexes. In a git worktree, which starts without them, it builds the ones the main checkout has (3.5 s for 283 files); never copy an index there. Run it again after new commits, before §7. `failed: …` → go on without that tool and quote the error where the step asks for the graph.
 
 ## §2 Locate code
 - Question or area: `codegraph explore "<symbols or question>" --max-files 5`

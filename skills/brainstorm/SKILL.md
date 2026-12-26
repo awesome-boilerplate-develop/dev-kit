@@ -13,7 +13,7 @@ description: Shape an idea into an agreed spec before any code. Use when the use
 
 ## Output
 
-**Outputs** (rule O1). The only file this skill writes is `.dev-kit/specs/<feature>.md`. It never writes code, commits, or edits a tracked file, and writes no report: there is no diff yet. Run subagents in the foreground and wait for them in this turn (rule F2). When no one can answer (headless run), choose the most reasonable option, mark it as an assumption in Decisions and leave the spec at `Status: draft`.
+**Outputs** (rule O1). The only file this skill writes is `.dev-kit/specs/<feature>.md`. It never writes code, commits, or edits a tracked file, and writes no report: there is no diff yet. Run subagents in the foreground (Claude Code: `run_in_background: false` on every Agent call, its default is background) and wait for them in this turn (rule F2). When no one can answer (headless run), choose the most reasonable option, mark it as an assumption in Decisions and leave the spec at `Status: draft`.
 
 ## Steps
 

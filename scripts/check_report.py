@@ -9,7 +9,7 @@ With --base (run inside a repo): the Review setup Diff line must name the merge 
 cited line must be inside or next to (±5 lines) the changed code; otherwise it is pre-existing code, which R1 says not to flag → drop it.
 A bare file name that matches several changed files FAILs: give its path from the repo root.
 Run from inside a repo: if the repo has .code-review-graph/, the Graph line must have a detect-changes summary (or
-"detect-changes failed: <error>"); it must not say "no .code-review-graph/ index" (rule G1).
+"detect-changes failed: <error>"); it must not say "no .code-review-graph/ index" (rule G1), nor in a worktree whose main checkout has one.
 A "certain" finding that cites no rule (an id that really exists in the kit/team/project standards, or a specific place in a spec; R1–R7 do not count)
 and is about a missing test or only points at a test file: Do not flag (R1) → move to suspect; keep it only if it clearly says the existing test is wrong.
 A rule id cited in the certain tier must exist in a standards file (rule T1, R7), and `file#ID` must name an item of that file; an id that is not found FAILs.
@@ -28,6 +28,8 @@ A dk:story-runner report (its Controller line, or any report with a "Test first"
 Test | Red: what failed before the code | Commit. The red cell quotes the failure: "yes" or "failed" alone FAILs, and so does a
 compile error alone, which shows no behaviour. The commit is a SHA, with --base one of the branch. No row at all needs a reason on
 the "Without a test first" line. The table shows what the agent wrote down, not the order it worked in.
+It also needs the "UI check:" line under Tests: what was done on the screen, "not run: <reason>" or "no screen changed"; with --base the
+last one FAILs when the diff changes files that draw a screen.
 With --base, an empty diff (HEAD is the merge base) FAILs: nothing was reviewed, so there is no verdict to give.
 Prints each violation; exits 1 if there are violations, 0 if the report passes."""
 import os
@@ -47,6 +49,12 @@ if "--base" in args:
 text = open(args[0], encoding="utf-8").read()
 problems = []
 root = pathlib.Path(subprocess.run(["git", "rev-parse", "--show-toplevel"], capture_output=True, text=True).stdout.strip() or ".")
+
+
+def main_checkout():
+    """The main checkout of this repo: root itself, unless root is a git worktree."""
+    common = subprocess.run(["git", "rev-parse", "--git-common-dir"], capture_output=True, text=True).stdout.strip()
+    return pathlib.Path(common).resolve().parent if common else root
 
 
 def standard_ids():
@@ -102,9 +110,9 @@ else:
     if re.search(r"Depth:.*(cost|cheap|sav(e|ing)|budget|expensive|tiết kiệm|rẻ|tốn|chi phí)", setup, re.I):
         problems.append("review depth justified by cost (rule C2 forbids lowering for cost)")
     graph = re.search(r"Graph:(.*)", setup)
-    if graph and (root / ".code-review-graph").is_dir():
+    if graph and any((d / ".code-review-graph").is_dir() for d in (root, main_checkout())):
         if re.search(r"no\s+`?\.?code-review-graph", graph.group(1), re.I):
-            problems.append("Review setup says 'no .code-review-graph/ index' but the repo has one: run detect-changes (rule G1)")
+            problems.append("Review setup says 'no .code-review-graph/ index' but the repo has one: run scripts/graph-ready.sh, then detect-changes (rule G1)")
         elif not re.search(r"risk|detect-changes", graph.group(1), re.I):
             problems.append("Graph line lacks the detect-changes summary although .code-review-graph/ exists (rule G1)")
     diff_line = re.search(r"Diff:\s*`?([0-9a-f]{7,40})\.\.\.([0-9a-f]{7,40})", setup)
@@ -235,6 +243,23 @@ if base:
                 problems.append(f"{tier} finding points outside the changed lines: pre-existing code is Do not flag (rule R1), drop it: {loc}")
 
 controller = re.search(r"Controller:([^\n]*)", text)
+# Files that draw a screen; .ts/.js logic is left out, since most of it changes nothing visible.
+SCREEN = re.compile(r"\.(html|tsx|jsx|vue|svelte|astro|css|scss|sass|less|razor|cshtml|erb|blade\.php)$", re.I)
+NOT_SCREEN = re.compile(r"[._](spec|test|stories)\.\w+$|^\.dev-kit/|(^|/)(tests?|__tests__|docs)/", re.I)
+if section("Test first") is not None or (controller and re.search(r"dk:story-runner", controller.group(1))):
+    ui = re.search(r"^\s*[-*]\s*\**UI check:?\**:?[ \t]*(.*)$", text, re.M | re.I)
+    said = ui.group(1).strip() if ui else ""
+    if not said or said.startswith("<how it was opened"):
+        problems.append("the 'UI check:' line under Tests is missing or empty: use the changed screen (rules/ui-check.md), or write "
+                        "'not run: <reason>' or 'no screen changed'")
+    elif re.fullmatch(r"not run\W*", said, re.I):
+        problems.append("UI check says 'not run' without a reason")
+    elif base and re.fullmatch(r"no screen changed\W*", said, re.I):
+        changed = subprocess.run(["git", "diff", "--name-only", f"{base}...HEAD"], capture_output=True, text=True).stdout.splitlines()
+        screens = [f for f in changed if SCREEN.search(f) and not NOT_SCREEN.search(f)]
+        if screens:
+            problems.append(f"UI check says 'no screen changed' but the diff has {', '.join(screens[:3])}: use the screen, or add why "
+                            "nothing visible changed")
 test_first = section("Test first")
 if test_first is None and controller and re.search(r"dk:story-runner", controller.group(1)):
     problems.append("a dk:story-runner report has no 'Test first' table: one row per behaviour, with the failure seen before its code")

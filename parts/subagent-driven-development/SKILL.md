@@ -184,6 +184,11 @@ Everything you paste into a dispatch prompt — and everything a subagent
 prints back — stays resident in your context for the rest of the session
 and is re-read on every later turn. Hand artifacts over as files.
 
+**dev-kit (rule F2):** dispatch every subagent in the foreground; on Claude Code
+pass `run_in_background: false` on each Agent call, since its default is the
+background. The next paragraph is only for harnesses without that choice and
+for an implementer you resume in the fix loop.
+
 **Waiting on dispatched subagents:** never poll a wait interface with
 short timeouts, and never sit in one silent, open-ended wait either.
 While you have local work — ledger updates, packaging the next review,

@@ -8,6 +8,7 @@
 ## Tests
 - Added: <test names>
 - Red before the fix / green after (bug fixes): <yes/no + how checked; the red run on the old code goes here, not under Commands run>
+- UI check: <how it was opened; each action done with the mouse or keyboard and what happened> | not run: <reason> | no screen changed
 
 ### Test first (dk:story-runner; other controllers delete this section)
 | Behaviour | Test | Red: what failed before the code | Commit |

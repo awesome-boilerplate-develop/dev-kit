@@ -15,7 +15,7 @@ description: Deliver a feature/story card. Use when a kanban story must be clari
 
 **Commands.** If `.dev-kit/config.yml` exists (written by `dk:init`), use its `commands.check` (else `commands.test`) and `base_branch` in place of `make check` and `main` below. Without the file, or for a value it does not have (`dk:ticket` can write a `config.yml` with only a `ticket:` section), do not guess: use the base branch only when `git symbolic-ref --short refs/remotes/origin/HEAD` names it (else a local `main` that exists), and the check command only when the repo has it (a `check` target in the `Makefile`, a `test` script in `package.json`, or a test command its README gives). If either is missing, stop before changing anything and tell the user to run `/dk:init` first: a wrong base branch reviews the wrong diff, and a wrong command reports a check that never ran. If `.dev-kit/baseline.md` lists known failures, a check passes when no test fails outside that list; report new failures as blockers and newly passing tests separately.
 
-**Graph (rule G1).** If `.codegraph/` or `.code-review-graph/` exists, follow `${CLAUDE_PLUGIN_ROOT}/rules/graph-playbook.md`: §1 once per session, then the sections the steps name. Summaries only (`jq -r '.summary'`). No index → skip.
+**Graph (rule G1).** If `.codegraph/` or `.code-review-graph/` exists here or, from a git worktree, in the main checkout, follow `${CLAUDE_PLUGIN_ROOT}/rules/graph-playbook.md`: §1 once per session, then the sections the steps name. Summaries only (`jq -r '.summary'`). No index → skip.
 
 **Standards (rule T1).** From the repo root run `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/list_standards.py` (run it, do not read it) and read in full every file it prints; do not list `.dev-kit/standards/` yourself (its files sit one folder down, by topic, so a glob or `ls` there shows only folders). It takes the project files under `.dev-kit/standards/`, the team folder `standards.team` and the kit ids `standards.kit` in `.dev-kit/config.yml`, leaves out `standards.disable`, and with paths, or `--diff <base>` for the files changed on the branch, keeps only files whose `applies_to` matches one of them: run it once before planning, and again with the files you will touch once you know them (reviewing a branch: `--diff` and `base_branch`). Skip the items it prints as `skip item:`. On conflict: project > team > kit. While planning apply `## Design`; while writing code apply `## Implement`. List the standards you applied in the report, and name each `no file:` line it prints under the standards (a renamed or removed id is not skipped silently) and each `note:` line under the open questions. It prints `# none` → skip.
 
@@ -23,7 +23,7 @@ description: Deliver a feature/story card. Use when a kanban story must be clari
 
 ## Output
 
-**Outputs** (rule O1). Everything this skill writes goes under `.dev-kit/`. Finish with `.dev-kit/reports/<short-name>.md` filled from `${CLAUDE_PLUGIN_ROOT}/templates/report.md`; keep it short, it is for a human reader. Severities use the dev-kit scale `blocker` / `major` / `minor` (rule S1). Run subagents in the foreground and wait for them in this turn; never schedule wakeups, loops or background waits (rule F2). End the final reply with: what was done, the verdict, and the report path.
+**Outputs** (rule O1). Everything this skill writes goes under `.dev-kit/`. Finish with `.dev-kit/reports/<short-name>.md` filled from `${CLAUDE_PLUGIN_ROOT}/templates/report.md`; keep it short, it is for a human reader. Severities use the dev-kit scale `blocker` / `major` / `minor` (rule S1). Run subagents in the foreground (Claude Code: `run_in_background: false` on every Agent call, its default is background) and wait for them in this turn; never schedule wakeups, loops or background waits (rule F2). End the final reply with: what was done, the verdict, and the report path.
 
 ## Steps
 
@@ -40,7 +40,7 @@ Write the spec to `.dev-kit/specs/<feature>.md` from `${CLAUDE_PLUGIN_ROOT}/temp
 ### 3. Implement, test first
 Before the first code edit, whatever the size of the work:
 - Read part `test-driven-development`. A test that never failed proves nothing, and a run at the end of the story cannot show it.
-- Create `.dev-kit/reports/<short-name>.md` from the template with its **Test first** table: one row per behaviour in the acceptance criteria ("staff cancelling records staff" is one behaviour, "the feature works" is not). The rows are the work list, and `check_report.py` reads them in step 4.
+- Create `.dev-kit/reports/<short-name>.md` from the template with its **Test first** table: one row per behaviour in the acceptance criteria ("staff cancelling records staff" is one behaviour, "the feature works" is not). The rows are the work list, and `check_report.py` reads them in step 5.
 
 Then one behaviour at a time:
 1. Write the test for this behaviour only.
@@ -55,8 +55,11 @@ Tests for several behaviours up front, or the code of several behaviours in one 
 
 How to split the work, rule C1 (G1: playbook §2/§3 when the story changes existing code; §6 for large work):
 - Small work → the cycles here, in this session.
-- Large work → parts `writing-plans`, `using-git-worktrees`, `subagent-driven-development`; stop SDD before its `finishing-a-development-branch` step: the gate in step 4 comes first. Every plan task with behaviour has the failing-test step first; tell each implementer that TDD is required and give it the path of part `test-driven-development`. Fill the table yourself from the RED lines of each report, before you start the next task.
+- Large work → parts `writing-plans`, `using-git-worktrees`, `subagent-driven-development`; in the new worktree run `bash ${CLAUDE_PLUGIN_ROOT}/scripts/graph-ready.sh` before the first code edit (rule G1), whether subagents or you write the code; stop SDD before its `finishing-a-development-branch` step: the gate in step 5 comes first. Every plan task with behaviour has the failing-test step first; tell each implementer that TDD is required and give it the path of part `test-driven-development`. Fill the table yourself from the RED lines of each report, before you start the next task.
 
-### 4. Pre-PR check
+### 4. Use the screen
+Only when the diff changes something a user sees. Unit tests and reviewers read code: neither notices a popup the mouse cannot open. Follow `${CLAUDE_PLUGIN_ROOT}/rules/ui-check.md` yourself, in this session (large work: in the worktree, after the last task), fix what you find as step 3 says, and fill the **UI check** line of the report. No screen changed → write `no screen changed`.
+
+### 5. Pre-PR check
 Run skill `dk:pre-pr-check`, also for a small diff: do not review the diff yourself instead. Its step 3 already picks self-review for a small diff, and its step 6 runs `check_report.py`, which a review of your own skips. It completes the report you started in step 3: keep the Test first table and `Controller: dk:story-runner`.
-- Large work: run it in the worktree, on the feature branch, before anything is merged. Then copy its report (and `pr-body.md` on GO) to `.dev-kit/reports/` of the main checkout. On GO, part `finishing-a-development-branch`: present its options, the choice is the user's; with no one to answer, keep the branch (its option 3) and name it. On NO-GO, leave the branch unmerged and say so.
+- Large work: run it in the worktree, on the feature branch, before anything is merged. Then copy its report (and `<short-name>.pr-body.md` on GO), replacing older copies of the same name, to `.dev-kit/reports/` of the main checkout. On GO, part `finishing-a-development-branch`: present its options, the choice is the user's; with no one to answer, keep the branch (its option 3) and name it. On NO-GO, leave the branch unmerged and say so.

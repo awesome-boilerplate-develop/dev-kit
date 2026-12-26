@@ -33,7 +33,7 @@ File gốc: [`rules/RULES.md`](../../rules/RULES.md). Tài liệu này giải th
 
 ### G1: Graph tools when indexed (optional)
 
-> If `.codegraph/` exists: `codegraph sync`, then `explore`/`callers`/`impact` to locate code and `affected` to choose tests. If `.code-review-graph/` exists: `pre-pr-check` runs `update` + `detect-changes --brief` once and gives the summary to the reviewer. CLI only.
+> If `.codegraph/` exists: `codegraph sync`, then `explore`/`callers`/`impact` to locate code and `affected` to choose tests. If `.code-review-graph/` exists: `pre-pr-check` runs `update` + `detect-changes --brief` once and gives the summary to the reviewer. CLI only. In a git worktree, `scripts/graph-ready.sh` builds the indexes the main checkout has.
 
 **Bằng chứng (17 lần chạy SWE Django, Haiku 5.5):**
 
