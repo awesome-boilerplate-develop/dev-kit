@@ -1,6 +1,6 @@
 # dev-kit changelog
 
-## Unreleased
+## 1.18.0 (2026-12-26)
 Found by watching 1.17.0 deliver 17 stories in one interactive session.
 - **`dk:story-runner` uses the changed screen before the review:** new step 4 and `rules/ui-check.md`. A popup that could not be opened with the mouse had passed test first and every task review; it was found only because the model opened the demo on its own. The report has a **UI check** line, `check_report.py` FAILs a story report without it and "no screen changed" on a diff with screen files. `dk:pre-pr-check` does the check when another controller did not.
 - **The code graph works in git worktrees:** large work always runs in one, and the graph was off there, so reviewers got no risk summary. New `scripts/graph-ready.sh` refreshes the indexes, or builds them in a worktree when the main checkout has them (3.5 s for 283 files; a copied code-review-graph index is refused by the tool). Implementers of large work are told to use it, and `check_report.py` no longer accepts "no index" when the main checkout has one.
