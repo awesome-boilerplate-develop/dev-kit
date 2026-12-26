@@ -84,7 +84,7 @@ python3 /path/to/dev-kit/scripts/graph.py install    # install it when it is mis
 **Lưu ý:**
 - **graphify bạn đã có thì để nguyên** và không được dùng: kit luôn gọi bản của riêng nó.
 - **Script không đăng ký MCP server, skill hay hook nào** (nó không bao giờ chạy `graphify install`), và không truyền API key, nên không có gì được gửi cho LLM.
-- **Nâng cấp từ 1.18 trở về trước:** codegraph và code-review-graph không còn được dùng. Chạy `/dk:init` một lần; nó đề nghị cài Graphify và hỏi trước khi xóa `.codegraph/` và `.code-review-graph/`.
+- **Nâng cấp từ 1.18 trở về trước:** codegraph và code-review-graph không còn được dùng. Chạy `/dk:init` một lần; khi thấy `.codegraph/` hoặc `.code-review-graph/`, nó tự cài Graphify, dựng graph mới rồi xóa các thư mục cũ, không hỏi lại.
 - **`dk:init` gọi script này** sau khi hỏi bạn. Bạn cũng có thể tự chạy.
 
 ## 5.6 Nếu bạn không cài công cụ graph

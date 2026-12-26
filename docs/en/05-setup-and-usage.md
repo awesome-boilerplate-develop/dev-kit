@@ -81,7 +81,7 @@ python3 /path/to/dev-kit/scripts/graph.py install    # install it when it is mis
 **Notes:**
 - **A graphify you already have is left alone** and not used: the kit always calls its own copy.
 - **The script registers no MCP server, skill or hook** (it never runs `graphify install`), and passes no API key on, so nothing is sent to an LLM.
-- **Upgrading from 1.18 or older:** codegraph and code-review-graph are no longer used. Run `/dk:init` once; it offers to install Graphify and asks before it deletes `.codegraph/` and `.code-review-graph/`.
+- **Upgrading from 1.18 or older:** codegraph and code-review-graph are no longer used. Run `/dk:init` once; where it finds `.codegraph/` or `.code-review-graph/` it installs Graphify, builds the new graph and then deletes the old folders, without asking.
 - **`dk:init` calls this script** after asking you. You can also run it yourself.
 
 ## 5.6 What if you do not install the graph tools

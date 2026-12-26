@@ -30,6 +30,8 @@ compile error alone, which shows no behaviour. The commit is a SHA, with --base 
 the "Without a test first" line. The table shows what the agent wrote down, not the order it worked in.
 It also needs the "UI check:" line under Tests: what was done on the screen, "not run: <reason>" or "no screen changed"; with --base the
 last one FAILs when the diff changes files that draw a screen.
+A test under "## Also failing on the base branch" in .dev-kit/baseline.md needs proof (rule B1): "accepted by the user" on its line, or
+"base <short SHA>" with that test failing in .dev-kit/base-test-<short SHA>.log, the output of the one run on the base branch.
 With --base, an empty diff (HEAD is the merge base) FAILs: nothing was reviewed, so there is no verdict to give.
 Prints each violation; exits 1 if there are violations, 0 if the report passes."""
 import os
@@ -335,6 +337,40 @@ elif dirty and verdict.group(1) != "NO-GO":
                     "is NO-GO until they are committed and the checks run again")
 elif not blockers and not failed and not dirty and verdict.group(1) == "NO-GO":
     problems.append("verdict NO-GO without an open certain blocker, a failing check or uncommitted changes")
+
+
+
+def plain(s):
+    return re.sub(r"[\W_]+", " ", re.sub(r"\x1b\[[0-9;]*[A-Za-z]", "", s)).strip().lower()
+
+
+def unproven(entry):
+    """Why this line of the baseline's base-branch section does not show that the base branch failed the test; None when it does."""
+    if re.search(r"accepted by the user", entry, re.I):
+        return None
+    m = re.search(r"\bbase\s+`?([0-9a-f]{7,40})\b", entry)
+    if not m:
+        return "names neither 'base <short SHA>' nor 'accepted by the user'"
+    log = next((f for f in (root / ".dev-kit").glob("base-test-*.log") if (s := f.stem.removeprefix("base-test-")) and
+                (s.startswith(m.group(1)) or m.group(1).startswith(s))), None)
+    if not log:
+        now = subprocess.run(["git", "merge-base", base, "HEAD"], capture_output=True, text=True).stdout.strip() if base else ""
+        # A log of an older base may be gone; the entry of this branch's own base was written from a run made just now.
+        return f"has no .dev-kit/base-test-{m.group(1)}.log" if now.startswith(m.group(1)) else None
+    name = re.split(r"\s+[—–]\s+", entry)[0]
+    names = {plain(name), plain(re.split(r"\s[›>]\s", name)[-1])} - {""}
+    passed = re.compile(r"\s*(✓|√|✔|ok\b|pass(ed)?\b|--- pass)|.*\bpassed\W*$", re.I)
+    lines = [re.sub(r"\x1b\[[0-9;]*[A-Za-z]", "", ln) for ln in log.read_text(encoding="utf-8", errors="ignore").splitlines()]
+    if any(n in plain(ln) for ln in lines if not passed.match(ln) for n in names):
+        return None
+    return f"does not fail in {log.name}, so the base branch passes it"
+
+
+baseline = root / ".dev-kit" / "baseline.md"
+listed = re.search(r"^## Also failing on the base branch[^\n]*\n(.*?)(?=^## |\Z)", baseline.read_text(encoding="utf-8"), re.S | re.M) if baseline.is_file() else None
+for entry in re.findall(r"^[-*] +(.+)$", listed.group(1), re.M) if listed else []:
+    if not re.match(r"none\b|<", entry, re.I) and (why := unproven(entry)):
+        problems.append(f"baseline.md lists a test as failing on the base branch, but it {why}: remove it and ask the user (rule B1): {entry[:120]}")
 
 for p in problems:
     print("FAIL:", p)
