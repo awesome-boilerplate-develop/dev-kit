@@ -474,5 +474,35 @@ class CheckReport(unittest.TestCase):
             self.assertIn("lacks 'Last review:'", self.run_check(missing, d, "--base", "main").stdout)
 
 
+    def test_a_finding_may_not_vanish_after_a_rejection(self):
+        gap = "| minor | 85 | src/field.spec.ts:45 | Limits of the custom inputs had no test | {} | fixed |"
+        bug = "| major | 90 | src/pay.ts:12 | total is negative when qty is 0 | — | fixed |"
+        with tempfile.TemporaryDirectory() as d:
+            def git(*a):
+                subprocess.run(["git", "-C", d, "-c", "user.name=t", "-c", "user.email=t@t", *a], check=True, capture_output=True)
+
+            def out(certain="", suspect=""):
+                return self.run_check(report(certain, suspect), d).stdout
+            git("init", "-q")
+            git("commit", "-q", "--allow-empty", "-m", "base")
+            rejected = f"{gap.format('—')}\n{bug}"
+            self.assertIn("do not delete it", out(rejected))
+            for _ in range(2):  # asking again does not wear it out
+                r = out(bug)
+                self.assertIn("is gone now", r)
+                self.assertIn("src/field.spec.ts:45 | Limits of the custom inputs had no test", r)
+            self.assertEqual(out(f"{gap.format('spec rule 9')}\n{bug}").strip(), "OK", "the rule was added")
+            self.assertEqual(out(bug).strip(), "OK", "a report that passed ends the list")
+            out(rejected)
+            moved = "| minor | 70 | src/field.spec.ts:51 | The custom inputs have limits that had no test | — |"
+            self.assertEqual(out(bug, moved).strip(), "OK", "moved to suspect, new line and wording")
+            out(rejected)
+            git("commit", "-q", "--allow-empty", "-m", "next")
+            self.assertEqual(out(bug).strip(), "OK", "a new commit is a new review")
+            weak = "| minor | 40 | src/pay.ts:30 | the name may be unclear | — |"
+            self.assertIn("drop it", out(bug, weak))
+            self.assertEqual(out(bug).strip(), "OK", "the script asked to drop it")
+
+
 if __name__ == "__main__":
     unittest.main()
