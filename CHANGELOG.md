@@ -1,6 +1,6 @@
 # dev-kit changelog
 
-## Unreleased
+## 1.20.0 (2026-12-27)
 
 - **grep finds, the graph sorts (rule G1):** new `graph.py users <Class.method>` lists every line that uses a function, class or field, sorted into *confirmed* (a call in the graph), *likely* (the file also names its class or imports its file) and *check* (the same name as text). On 80 functions of a TypeScript repo it misses no file, like grep; of the files it marks confirmed 100% are right, likely 61%, check 3% (grep alone: 24%). It replaces `callers` plus a separate grep in the playbook.
 - **Reviewers are told what the diff does not show:** `graph.py review` now names the files outside the diff that use a changed function, with line numbers, instead of only counting them, and every reviewer opens each one. It also gives the command that finds the readers of a changed field.
