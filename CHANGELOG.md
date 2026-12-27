@@ -1,5 +1,9 @@
 # dev-kit changelog
 
+## Unreleased
+
+- **A finding cannot vanish from the report:** an agent deleted a reviewer's finding because `check_report.py` rejected its row, and the next check said OK. The script now remembers the findings of a rejected report and rejects the next version when one is gone, unless the script itself said to drop it. The message for a missing-test finding says what to do instead (write the rule, or move it to suspect), and step 6 of `dk:pre-pr-check` no longer offers dropping as a way to pass.
+
 ## 1.20.0 (2026-12-27)
 
 - **grep finds, the graph sorts (rule G1):** new `graph.py users <Class.method>` lists every line that uses a function, class or field, sorted into *confirmed* (a call in the graph), *likely* (the file also names its class or imports its file) and *check* (the same name as text). On 80 functions of a TypeScript repo it misses no file, like grep; of the files it marks confirmed 100% are right, likely 61%, check 3% (grep alone: 24%). It replaces `callers` plus a separate grep in the playbook.

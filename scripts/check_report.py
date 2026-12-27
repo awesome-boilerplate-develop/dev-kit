@@ -39,7 +39,10 @@ A test under "## Also failing on the base branch" in .dev-kit/baseline.md needs 
 With --base, "Depth: self" FAILs when the diff is larger than rule C2 allows (2 files, under 50 changed lines), unless the line says the user
 asked for it.
 With --base, an empty diff (HEAD is the merge base) FAILs: nothing was reviewed, so there is no verdict to give.
-Prints each violation; exits 1 if there are violations, 0 if the report passes."""
+Prints each violation; exits 1 if there are violations, 0 if the report passes.
+A finding may not vanish between a rejected report and the next check at the same HEAD, unless this script said to drop it.
+"""
+import json
 import os
 import pathlib
 import re
@@ -185,6 +188,7 @@ def locs(cell):
 
 
 known_ids = standard_ids()
+may_drop = []  # rows this script itself tells the agent to drop
 
 for tier, rows_, cols in (("certain", certain, 6), ("suspect", suspect, 5)):
     for c in rows_:
@@ -220,7 +224,8 @@ for c in certain:
     no_rule = not valid and not re.search(r"specs?/|\bspec\b.*(§|#|\d)", rule, re.I)
     files = [f for f, _ in locs(c[2] if len(c) > 2 else "")]
     if no_rule and test_gap.search(" ".join(c)):
-        problems.append(f"'missing tests' reported as certain without a rule (Do not flag): {c[2]}")
+        problems.append("'missing tests' reported as certain without a rule (Do not flag): when the reviewer named a spec or standards rule, write it in "
+                        f"the Rule cell; otherwise move the row to suspect with confidence 50–79; do not delete it: {c[2]}")
     elif no_rule and files and all(test_file.search(f) for f in files) and not broken_test.search(" ".join(c[3:4])):
         problems.append("certain finding only on test files without a rule: missing coverage is Do not flag (move to suspect); "
                         f"a wrong test must say how it passes while the code is broken: {c[2]}")
@@ -228,6 +233,7 @@ for c in suspect:
     v = conf(c)
     if v is not None and v < 50:
         problems.append(f"suspect finding with confidence {v} < 50 (drop it): {c[2]}")
+        may_drop.append(c)
     if v is not None and v >= 80:
         problems.append(f"suspect finding with confidence {v} ≥ 80 (move to certain): {c[2]}")
 
@@ -269,6 +275,7 @@ if base:
                                 f"{', '.join(ambiguous)}")
             elif not ok:
                 problems.append(f"{tier} finding points outside the changed lines: pre-existing code is Do not flag (rule R1), drop it: {loc}")
+                may_drop.append(c)
 
 controller = re.search(r"Controller:([^\n]*)", text)
 # Files that draw a screen; .ts/.js logic is left out, since most of it changes nothing visible.
@@ -434,6 +441,47 @@ listed = re.search(r"^## Also failing on the base branch[^\n]*\n(.*?)(?=^## |\Z)
 for entry in re.findall(r"^[-*] +(.+)$", listed.group(1), re.M) if listed else []:
     if not re.match(r"none\b|<", entry, re.I) and (why := unproven(entry)):
         problems.append(f"baseline.md lists a test as failing on the base branch, but it {why}: remove it and ask the user (rule B1): {entry[:120]}")
+
+
+
+def same_finding(a, b):
+    """Is it one finding, also after its line number, its tier or part of its wording changed?"""
+    (loc_a, text_a), (loc_b, text_b) = a, b
+    if {(os.path.basename(f), ln) for f, ln in locs(loc_a) if ln} & {(os.path.basename(f), ln) for f, ln in locs(loc_b) if ln}:
+        return True
+    words_a, words_b = (set(re.findall(r"\w{3,}", t.lower())) for t in (text_a, text_b))
+    return bool(words_a and words_b) and len(words_a & words_b) * 2 >= min(len(words_a), len(words_b))
+
+
+def deleted_rows():
+    """Findings of the last rejected version of this report, at the same HEAD, that are gone now. The list lives in the git directory, so it
+    never shows in git status; a report that passes ends it, and a new commit starts a new one."""
+    def git(*a):
+        return subprocess.run(["git", *a], capture_output=True, text=True, encoding="utf-8").stdout.strip()
+    head, folder = git("rev-parse", "--verify", "-q", "HEAD"), git("rev-parse", "--git-path", "dev-kit-rejected")
+    if not head or not folder:
+        return []
+    memory = pathlib.Path(folder) / (re.sub(r"[^\w.-]+", "_", report_rel) + ".json")
+    try:
+        old = json.loads(memory.read_text(encoding="utf-8"))
+        before = [tuple(x) for x in old["findings"]] if old["head"] == head else []
+    except (OSError, ValueError, KeyError, TypeError):
+        before = []
+    now = [(c, (c[2], c[3])) for c in certain + suspect if len(c) > 3]
+    gone = [x for x in before if not any(same_finding(x, y) for _, y in now)]
+    try:
+        if problems or gone:
+            memory.parent.mkdir(parents=True, exist_ok=True)
+            memory.write_text(json.dumps({"head": head, "findings": gone + [y for c, y in now if c not in may_drop]}), encoding="utf-8")
+        else:
+            memory.unlink(missing_ok=True)
+    except OSError:
+        pass  # a read-only checkout: the other checks still count
+    return gone
+
+
+problems += [f"this finding was in the report when it was last rejected and is gone now: put it back (fixed: Status 'fixed <short SHA>'; no rule: "
+             f"suspect, confidence 50–79; wrong: Status 'pushed back'): {loc} | {finding}" for loc, finding in deleted_rows()]
 
 for p in problems:
     print("FAIL:", p)
