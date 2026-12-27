@@ -1,5 +1,11 @@
 # dev-kit changelog
 
+## Unreleased
+
+- **`dk:init` no longer asks about the graph when it upgrades a repo:** a `.codegraph/` or `.code-review-graph/` folder means the user already chose a graph, so init installs Graphify, builds the new graph and then deletes the old folders. It keeps them if the build fails or git tracks them. A repo without a graph is still asked.
+- **One run on the base branch is now one run (rule B1):** in a real story the agent met 4 unstable tests, ran the base code about 30 times and added them to `baseline.md` without asking. `dk:pre-pr-check` now keeps the output of the single run in `.dev-kit/base-test-<sha>.log`, reuses it, and may not rerun to study an unstable test. `check_report.py` rejects a test under "Also failing on the base branch" unless that log shows it failing or the line says "accepted by the user".
+- **Every reviewer reads the graph file:** the prompt tells each one to read it before the diff and to start the reply with its first line. In the same story all 4 reviewers were given the file and one did not open it.
+
 ## 1.19.0 (2026-12-26)
 - **Graphify replaces codegraph and code-review-graph (rule G1):** one tool instead of two, always through the new `scripts/graph.py`. It installs a pinned version of its own (`~/.dev-kit/tools/`), builds the graph on your machine in `.dev-kit/graph/`, passes no API key on, and does not let Graphify change skills or hooks. On 80 functions of a TypeScript repo it found 90% of the files that use them (codegraph 73%, code-review-graph 71%; docs 06).
 - **After the update, run `/dk:init` once:** it offers to install Graphify and asks before it deletes the old indexes. Until then the graph is off and reports say so. `graph.codegraph` and `graph.crg` are replaced by `graph.graphify`; `graph-ready.sh` and `install-graph-tools.sh` are gone.

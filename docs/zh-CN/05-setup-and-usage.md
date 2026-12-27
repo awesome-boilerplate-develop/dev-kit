@@ -84,7 +84,7 @@ python3 /path/to/dev-kit/scripts/graph.py install    # install it when it is mis
 **说明：**
 - **你已有的 graphify 不会动**，也不会被使用：kit 始终调用自己的那一份。
 - **脚本不注册 MCP server、skill 或 hook**（它从不运行 `graphify install`），也不传递 API key，所以不会向 LLM 发送任何内容。
-- **从 1.18 或更早版本升级：** 不再使用 codegraph 和 code-review-graph。运行一次 `/dk:init`；它会提议安装 Graphify，并在删除 `.codegraph/` 和 `.code-review-graph/` 之前询问你。
+- **从 1.18 或更早版本升级：** 不再使用 codegraph 和 code-review-graph。运行一次 `/dk:init`；如果发现 `.codegraph/` 或 `.code-review-graph/`，它会直接安装 Graphify、构建新的图，然后删除旧文件夹，不再询问。
 - **`dk:init` 在询问你之后会调用这个脚本。** 你也可以自己运行它。
 
 ## 5.6 如果不安装 graph 工具会怎样

@@ -38,7 +38,7 @@ Other: type your own answer
 ## Steps
 
 ### 1. Graph tool (machine; skipped when already done)
-- Run `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/graph.py check` (run it, do not read it). Only if Graphify is missing, **ask** whether to install it (default yes; about 120 MB in `~/.dev-kit/tools/`, a graphify the user already has is not touched): `graph.py install`. On no, note "rule G1 off: Graphify not installed" and skip step 4.
+- Run `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/graph.py check` (run it, do not read it). Only if Graphify is missing, **ask** whether to install it (no question when the repo has `.codegraph/` or `.code-review-graph/`: the user already chose a graph, so install it and say so; default yes; about 120 MB in `~/.dev-kit/tools/`, a graphify the user already has is not touched): `graph.py install`. On no, note "rule G1 off: Graphify not installed" and skip step 4.
 - Never run `graphify` itself: its `install` and `hook` commands register skills, hooks and instruction files.
 
 ### 2. Probe (no questions)
@@ -54,7 +54,7 @@ Other: type your own answer
 ### 4. Code graph (question, default yes)
 - In the question, say that it is built on this machine without an LLM, and give the expected size: count tracked source files (`.ts`, `.py`, `.cs`, `.go`, `.java`, …), about 0.02 MB each, in `.dev-kit/graph/`, which git already ignores.
 - On yes: `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/graph.py build`; on `graph: ready`, set `graph.graphify: true` in `config.yml`.
-- **From dev-kit 1.18 or older:** `graph.codegraph` and `graph.crg` in `config.yml` are no longer read: remove both keys. `.codegraph/` and `.code-review-graph/` are not used any more; name them with their size and **ask** whether to delete them (default: keep).
+- **From dev-kit 1.18 or older:** `graph.codegraph` and `graph.crg` in `config.yml` are no longer read: remove both keys. `.codegraph/` and `.code-review-graph/` show the user already chose a graph: build without the question above. After `graph: ready`, delete both folders without asking and name them with their size in the report; they are generated indexes that nothing reads any more. Keep them if the build failed or git tracks files in them (`git ls-files`), and say why.
 
 ### 5. Baseline
 - **Large suite (question):** count tracked test files (names with `.test.`, `.spec.` or `_test.`, or under `__tests__/`, `test/`, `tests/`). At 500 or more, **ask**: `A` (Recommended) run the tests and build now, or `B` measure later. Fewer than 500, or `dk:init baseline` itself: run without asking. On `B`, run nothing and go to step 6.

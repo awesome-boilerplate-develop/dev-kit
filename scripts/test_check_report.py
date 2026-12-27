@@ -228,6 +228,31 @@ class CheckReport(unittest.TestCase):
             (main / ".code-review-graph").mkdir()
             self.assertIn("Graph line is not", self.run_check(report(), tree).stdout)
 
+    def test_baseline_entry_needs_proof_from_the_base_run(self):
+        with tempfile.TemporaryDirectory() as d:
+            git = ["git", "-C", d, "-c", "user.name=t", "-c", "user.email=t@t"]
+            subprocess.run(["git", "init", "-q", "-b", "main", d], check=True)
+            subprocess.run([*git, "commit", "-q", "--allow-empty", "-m", "x"], check=True)
+            sha = subprocess.run([*git, "rev-parse", "--short", "HEAD"], check=True, capture_output=True, text=True).stdout.strip()
+            kit = pathlib.Path(d, ".dev-kit")
+            kit.mkdir()
+
+            def out(entry, *args):
+                (kit / "baseline.md").write_text(f"## Failing tests\n- old one\n\n## Also failing on the base branch\n{entry}\n", encoding="utf-8")
+                return self.run_check(report(), d, *args).stdout
+
+            says = "lists a test as failing on the base branch"
+            self.assertNotIn(says, out("- none"))
+            self.assertIn("names neither", out("- Cart adds tax\n\n> 1 above: seen in 5 of 29 runs"))
+            self.assertIn("has no .dev-kit/base-test-", out(f"- Cart adds tax — 2026-12-27, base {sha}", "--base", "main"))
+            self.assertNotIn(says, out("- Cart adds tax — 2026-01-02, base deadbee", "--base", "main"))  # an older base, its log is gone
+            log = kit / f"base-test-{sha}.log"
+            for text, ok in (("Chrome 1 (Mac) Cart adds tax \x1b[31mFAILED\x1b[39m", True), ("  ● Cart › adds tax", True), ("  ✕ adds tax (3 ms)", True),
+                             ("  ✓ adds tax (3 ms)", False), ("cart.py::adds_tax PASSED", False), ("all good", False)):
+                log.write_text(text + "\n", encoding="utf-8")
+                self.assertEqual(says not in out(f"- Cart › adds tax — 2026-12-27, base {sha}"), ok, text)
+            self.assertNotIn(says, out("- Cart › adds tax — 2026-12-27, accepted by the user"))
+
     def test_ui_check_line(self):
         for ui in ("", "- UI check: ", "- UI check: <how it was opened; …>", "- UI check: not run"):
             self.assertIn("UI check", self.check(story(ROW, ui=ui)).stdout, ui)

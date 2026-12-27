@@ -10,4 +10,4 @@ Remove a line when the test is fixed; never add a line to make a change pass. Th
 - <test name exactly as the runner prints it>
 
 ## Also failing on the base branch
-- <test name> — <YYYY-MM-DD>, base <short SHA> | none
+- <test name> — <YYYY-MM-DD>, base <short SHA> (it fails in `.dev-kit/base-test-<short SHA>.log`) or accepted by the user | none
