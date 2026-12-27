@@ -1,5 +1,9 @@
 # dev-kit changelog
 
+## Unreleased
+
+- **One run on the base branch, from the first check on (rule B1):** a `dk:bug-fixer` session ran the full suite 15 times, 13 of them to find out whether one failing test was unstable. The one-run rule stood only in `dk:pre-pr-check`, and the failure came in the check before it. `dk:bug-fixer`, `dk:story-runner` and `dk:code-refactor` now state it where they name the check command, and point to the steps in `dk:pre-pr-check`. Measured on a small repo with one unstable test (Opus 5.6, 3 runs each): the new text ran the base branch exactly once in 3 of 3, with 3–4 runs of the suite in total; 1.20.1 ran the suite 83 times in one run and never checked the base branch in the other two, which still said GO.
+
 ## 1.20.1 (2026-12-27)
 
 - **A finding cannot vanish from the report:** an agent deleted a reviewer's finding because `check_report.py` rejected its row, and the next check said OK. The script now remembers the findings of a rejected report and rejects the next version when one is gone, unless the script itself said to drop it. The message for a missing-test finding says what to do instead (write the rule, or move it to suspect), and step 6 of `dk:pre-pr-check` no longer offers dropping as a way to pass.
