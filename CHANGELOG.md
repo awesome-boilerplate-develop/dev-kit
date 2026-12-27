@@ -1,6 +1,6 @@
 # dev-kit changelog
 
-## Unreleased
+## 1.20.1 (2026-12-27)
 
 - **A finding cannot vanish from the report:** an agent deleted a reviewer's finding because `check_report.py` rejected its row, and the next check said OK. The script now remembers the findings of a rejected report and rejects the next version when one is gone, unless the script itself said to drop it. The message for a missing-test finding says what to do instead (write the rule, or move it to suspect), and step 6 of `dk:pre-pr-check` no longer offers dropping as a way to pass.
 
