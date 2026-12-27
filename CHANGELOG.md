@@ -1,6 +1,6 @@
 # dev-kit changelog
 
-## Unreleased
+## 1.20.2 (2026-12-27)
 
 - **One run on the base branch, from the first check on (rule B1):** a `dk:bug-fixer` session ran the full suite 15 times, 13 of them to find out whether one failing test was unstable. The one-run rule stood only in `dk:pre-pr-check`, and the failure came in the check before it. `dk:bug-fixer`, `dk:story-runner` and `dk:code-refactor` now state it where they name the check command, and point to the steps in `dk:pre-pr-check`. Measured on a small repo with one unstable test (Opus 5.6, 3 runs each): the new text ran the base branch exactly once in 3 of 3, with 3–4 runs of the suite in total; 1.20.1 ran the suite 83 times in one run and never checked the base branch in the other two, which still said GO.
 
