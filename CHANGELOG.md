@@ -1,6 +1,6 @@
 # dev-kit changelog
 
-## Unreleased
+## 1.19.2 (2026-12-27)
 
 - **Fixes are reviewed before GO (rule C2):** in a real story the second review found two majors, the agent fixed them in its last commits and gave GO, and no one but the agent had read those fixes. In `dk:pre-pr-check`, fixes of a blocker, a major or a failing check now get one more reviewer, who reads only the commits since the last review. There are still at most 2 rounds; what the last review finds stays open in the report. Review setup has a new **Last review** line, a fixed finding names its commit, and `check_report.py` rejects GO when a fixed blocker or major is newer than the last review. Fixes of minor findings need no new review.
 - **Checked on the dk-testbed** (1 headless run, Haiku 5.5, 0.12 USD): a branch with two seeded defects its tests missed. Four reviewers found both, the agent fixed them, a fifth reviewer read only the fix commit, then GO. Not seen in a run yet: the second round finding something, which then has to stay open.
