@@ -150,7 +150,7 @@ flowchart TD
    | 1 reviewer | Everything else | 1 general-purpose subagent that reads the `code-review` part |
    | 4 reviewers | You ask for it, or the diff touches auth/permissions, secrets, personal data, migrations, config/env | In parallel: 2 `code-review` reviewers (one axis each), `dk:security-auditor`, `dk:test-engineer` |
 
-   Each reviewer receives the diff range and the spec/issue text, and returns `file:line | blocker/major/minor | reason`.
+   Each reviewer receives the diff range, the spec/issue text and, with a code graph, the files outside the diff that use a changed function (the diff does not show them; the reviewer opens each one). It returns `file:line | blocker/major/minor | reason`. `check_report.py` rejects a self-review of a larger diff, unless you asked for it.
 3. **Merge the results** into one table on the blocker/major/minor scale. If any blocker is still open, or a check failed, `Verdict: NO-GO`; otherwise `GO`.
 4. **If there are blockers:** read the `receiving-code-review` part, fix with evidence (or push back with a reason), commit each fix, and go back to step 1. Fixes of a blocker, a major or a failing check are then read by one more reviewer (range: last reviewed commit to HEAD). At most 2 rounds; what the last review finds stays open in the report instead of being fixed unread. `check_report.py` rejects GO when such a fix is newer than the `Last review` commit.
 5. **Report with the findings table.** On GO and unless in report-only mode, write `.dev-kit/reports/<name>.pr-body.md` per the `pr` part (Summary / Evidence / Merge Danger), with Evidence being the output of step 1.
@@ -181,7 +181,7 @@ They are spawned only when pre-pr-check picks the 4-reviewer level. A persona do
 **Use when:** you have an idea but not yet a clear card, and want to compare approaches and agree on a design before any code. It is not a controller: it writes no code, makes no commit and no report.
 
 **Steps:**
-1. **Look at what the idea touches** (files, docs, recent commits). An idea that spans several independent subsystems is split; one at a time.
+1. **Look at what the idea touches** (files, docs, recent commits; with a code graph, a map of the repo first). An idea that spans several independent subsystems is split; one at a time.
 2. **Clarify** with the `grilling` part (and `domain-modeling` for new terms).
 3. **Propose 2–3 approaches** with trade-offs, the recommended one first; you choose.
 4. **Present the design section by section**, each confirmed before the next.

@@ -4,7 +4,9 @@ Usage, from inside the repo:
   graph.py check | install       is the pinned Graphify there / install it (dk:init asks the user first)
   graph.py build                 build the graph of this checkout (.dev-kit/graph/)
   graph.py ready                 refresh it; in a git worktree, build it when the main checkout has one
-  graph.py review --base <ref>   refresh, then: changed functions, which of them no test names, who calls them
+  graph.py review --base <ref>   refresh, then: changed functions, which of them no test names, the files outside the diff that use them
+  graph.py users <name>          every place that uses Class.method, FILE:name or name: git grep finds them, the graph sorts them
+  graph.py map                   the areas of the repo, what they use, its central parts and entry points
   graph.py <query> ...           def callers callees chain importers outline affected query explain path god-nodes cycles
 Every Graphify command goes through this script because Graphify, run directly:
 - sends docs to an LLM when it finds an API key: only variables it needs to start are passed on, and `--code-only`;
@@ -27,6 +29,11 @@ OLD_INDEXES = (".codegraph", ".code-review-graph")  # the graph tools of dev-kit
 QUERIES = {"def", "callers", "callees", "chain", "importers", "outline", "affected", "query", "explain", "path", "god-nodes", "cycles"}
 KEEP_ENV = {"PATH", "HOME", "TMPDIR", "LANG", "LC_ALL", "SYSTEMROOT", "USERPROFILE", "APPDATA", "LOCALAPPDATA", "TEMP", "TMP", "PATHEXT", "COMSPEC"}
 MAX_LINES = 80    # a query on a common name prints hundreds of lines
+MAX_CHECK = 40    # files listed per group by `users`; the rest is counted, with the grep that shows it
+MAX_USERS = 8     # files named per function in the review summary
+AREAS = 20        # areas described in `map`: enough to tell the parts of a large repo apart, short enough to read before every plan
+ENTRY = re.compile(r"(^|/)(main|server|cli|manage|worker|program|startup|__main__|wsgi|asgi)\.\w+$|^(src/)?(index|app)\.\w+$", re.I)
+OWN = {"method", "contains", "declares", "case_of", "rationale_for"}  # links from a thing to its own parts: not a use
 MAX_LISTED = 25   # files, and functions, named in the review summary
 WORKERS = "4"     # Graphify's default is one process per core
 TEST_FILE = re.compile(r"(^|/)(tests?|__tests__|specs?|e2e)/|[._-](test|spec|e2e|cy)\.\w+$|(^|/)test_[^/]*$|_test\.\w+$|Tests?\.\w+$")
@@ -148,15 +155,141 @@ def changed_functions(graph, changed):
     return list(found.values())
 
 
-def names_in_files(top, words):
-    """{word: files that contain it as a whole word}, from tracked files."""
-    out = {w: set() for w in words}
+def names_in_files(top, words, *flags):
+    """{word: {file: lines that contain it as a whole word}}, from tracked files."""
+    out = {w: {} for w in words}
     if words:
-        rows = git("grep", "-I", "-o", "-w", "-F", "--full-name", *[a for w in sorted(words) for a in ("-e", w)], cwd=top)
+        rows = git("grep", "-I", "-n", "-o", "-w", "-F", "--full-name", *flags, *[a for w in sorted(words) for a in ("-e", w)], cwd=top)
         for row in rows.splitlines():
-            file, _, word = row.rpartition(":")
-            if word in out:
-                out[word].add(file)
+            m = re.match(r"(.*?):(\d+):(.*)$", row)
+            if m and m.group(3) in out:
+                lines = out[m.group(3)].setdefault(m.group(1), [])
+                if int(m.group(2)) not in lines:
+                    lines.append(int(m.group(2)))
+    return out
+
+
+def line_of(node):
+    m = re.match(r"L(\d+)", node.get("source_location") or "")
+    return int(m.group(1)) if m else 0
+
+
+def plain_name(node):
+    return node["label"].removesuffix("()").strip(".")
+
+
+class Graph:
+    """graph.json, indexed by who uses what."""
+
+    def __init__(self, top):
+        self.top = top
+        self.data = json.loads((top / OUT / "graph.json").read_text(encoding="utf-8"))
+        self.nodes = {n["id"]: n for n in self.data["nodes"]}
+        self.owner, self.callers, self.children, self.parents, self.importers = {}, {}, {}, {}, {}
+        for e in self.data["links"]:
+            source, target, how, file = e["source"], e["target"], e["relation"], e["source_file"]
+            if how == "method":
+                self.owner[target] = source
+            elif how in ("calls", "indirect_call"):
+                self.callers.setdefault(target, set()).add(file)
+            elif how in ("inherits", "extends", "implements"):
+                self.children.setdefault(self.label(target), set()).add(self.label(source))
+                self.parents.setdefault(self.label(source), set()).add(self.label(target))
+            elif how in ("imports", "imports_from"):
+                self.importers.setdefault(self.file(target), set()).add(file)
+
+    def label(self, id_):
+        return self.nodes.get(id_, {}).get("label", "")
+
+    def file(self, id_):
+        return self.nodes.get(id_, {}).get("source_file", "")
+
+    def family(self, cls):
+        """The class, the classes below it (their users call the inherited method) and the bases above it (their users may get this one)."""
+        found = {cls}
+        for links in (self.children, self.parents):
+            todo = [cls]
+            while todo:
+                new = links.get(todo.pop(), set()) - found - {""}
+                found |= new
+                todo += new
+        return found
+
+    def definitions(self, name):
+        """[(file, line, class or "", node id)] of the functions, methods and classes with this name."""
+        return sorted((n["source_file"], line_of(n), self.label(self.owner.get(i)), i) for i, n in self.nodes.items()
+                      if n.get("_callable") and n.get("source_file") and plain_name(n) == name)
+
+    def sort(self, hits, file, node, class_files):
+        """{file: "confirmed" | "likely" | "check"} for the files with a hit, without the defining file. class_files: the files
+        that name its class, None for a function outside a class."""
+        name = plain_name(self.nodes[node]) if node in self.nodes else None
+        callers = self.callers.get(node, set())
+        close = self.importers.get(file, set()) if class_files is None else class_files
+        namesakes = {}  # the lines that define the same name in an unrelated class are no use of this one; an override is
+        family = self.family(self.label(self.owner.get(node))) - {""}
+        for f, line, cls, i in self.definitions(name) if name else []:
+            if i != node and cls not in family:
+                namesakes.setdefault(f, set()).add(line)
+        out = {}
+        for f in (set(hits) | callers) - {file}:
+            twin = file and f.rpartition(".")[0] == file.rpartition(".")[0]  # pay.component.html of pay.component.ts
+            if f in callers:
+                out[f] = "confirmed"
+            else:
+                used = not namesakes.get(f) or any(at not in namesakes[f] for at in hits[f])
+                out[f] = "likely" if used and (f in close or twin) else "check"
+        return out
+
+
+GROUPS = {"confirmed": "confirmed (a call in the graph)", "likely": "likely (the file also names its class or imports its file)",
+          "check": "check (the same name as text: another class, a template, a test, a string, or a use the graph cannot see)"}
+
+
+def users(top, target):
+    """Every line that names the target, sorted by how sure it is that it means this one. grep decides what is listed, so nothing is lost."""
+    file, colon, rest = target.rpartition(":")
+    cls, _, name = (rest if colon else target).rpartition(".")
+    found = names_in_files(top, {w for w in (name, cls) if w}, "--untracked")
+    hits = found[name]
+    if not hits:
+        return [f"no line names {name}"]
+
+    def rows(files, limit):
+        out = []
+        for f in sorted(files)[:limit]:
+            lines = hits.get(f, [])
+            try:
+                said = (top / f).read_text(encoding="utf-8", errors="replace").splitlines()[lines[0] - 1].strip()[:120] if lines else ""
+            except (OSError, IndexError):
+                said = ""
+            shown = ",".join(map(str, lines[:8])) + (f" (+{len(lines) - 8})" if len(lines) > 8 else "")
+            out.append(f"- {f}:{shown}  {said}" if lines else f"- {f}  (under another name)")
+        if len(files) > limit:
+            out.append(f"- … {len(files) - limit} more files: git grep -nw {name}")
+        return out
+    if not (top / OUT / "graph.json").is_file():
+        return [f"no code graph: text matches only, {len(hits)} files name {name}", *rows(hits, MAX_CHECK)]
+    graph = Graph(top)
+    defs = [d for d in graph.definitions(name) if (not file or d[0] == file) and (not cls or d[2] == cls)]
+    if len(defs) > 1 or (not defs and not cls and not file):
+        head = [f"{name}: {len(defs)} definitions; ask again with Class.name or FILE:name to sort the matches"] if defs else [f"{name}: not a function or class in the graph (a field, a constant, a key?)"]
+        return [*head, *[f"  {f}:{line} {c + '.' if c else ''}{name}" for f, line, c, _ in defs[:MAX_LISTED]], "",
+                f"text matches: {len(hits)} files", *rows(hits, MAX_CHECK)]
+    if defs:
+        file, line, cls, node = defs[0]
+    else:  # a field: the graph knows only its class
+        owner = [d for d in graph.definitions(cls) if d[0] == file or not file] if cls else []
+        file, line, node = (owner[0][0] if owner else file), 0, None
+    class_files = set().union(*names_in_files(top, graph.family(cls), "--untracked").values()) if cls else None
+    sure = graph.sort(hits, file, node, class_files)
+    out = [f"users of {cls + '.' if cls else ''}{name} ({file}{f':{line}' if line else ''}): {len(sure)} other files"]
+    if len(hits.get(file, [])) > 1:
+        out.append(f"in its own file: lines {','.join(map(str, hits[file][:20]))}")
+    for group, title in GROUPS.items():
+        files = [f for f, g in sure.items() if g == group]
+        if files:
+            out += ["", f"{title}: {len(files)}", *rows(files, MAX_CHECK)]
     return out
 
 
@@ -168,38 +301,33 @@ def review(top, base):
     error = build(top)
     if error:
         return [f"graph review failed: {error}"]
-    graph = json.loads((top / OUT / "graph.json").read_text(encoding="utf-8"))
-    changed = {f: lines for f, lines in changed_lines(top, base).items() if not TEST_FILE.search(f)}
-    functions = changed_functions(graph, changed)
-    label = {n["id"]: n["label"] for n in graph["nodes"]}
-    source = {n["id"]: n["source_file"] for n in graph["nodes"]}
-    callers, children, importers = {}, {}, {}
-    for e in graph["links"]:
-        if e["relation"] in ("calls", "indirect_call"):
-            callers.setdefault(e["target"], set()).add(e["source_file"])
-        elif e["relation"] in ("inherits", "extends", "implements"):
-            children.setdefault(label.get(e["target"], ""), set()).add(label.get(e["source"], ""))
-        elif e["relation"] in ("imports", "imports_from"):
-            importers.setdefault(source.get(e["target"]), set()).add(e["source_file"])
-    family = {}  # class: itself and the classes below it, whose users call the inherited method
-    for cls in {f[2] for f in functions if f[2]}:
-        family[cls], todo = {cls}, [cls]
-        while todo:
-            new = children.get(todo.pop(), set()) - family[cls] - {""}
-            family[cls] |= new
-            todo += new
+    graph = Graph(top)
+    in_diff = changed_lines(top, base)
+    changed = {f: lines for f, lines in in_diff.items() if not TEST_FILE.search(f)}
+    functions = changed_functions(graph.data, changed)
+    family = {cls: graph.family(cls) for cls in {f[2] for f in functions if f[2]}}
     files = names_in_files(top, {f[3] for f in functions} | {c for names in family.values() for c in names})
     untested, total, used = {}, {}, []
     for file, line, cls, name, node in functions:
         total[file] = total.get(file, 0) + 1
         # a method name alone (list, get) is in many files: a file that uses this one names its class too
         named = set().union(*(files[c] for c in family[cls])) if cls else None
-        hits = named if cls and name in CONSTRUCTORS else files[name] & named if cls else files[name]
-        hits = hits | callers.get(node, set())
-        users = hits if cls else hits & (importers.get(file, set()) | callers.get(node, set()))
-        if not any(TEST_FILE.search(f) for f in hits):
+        if cls and name in CONSTRUCTORS:
+            lines, tested = files[cls], named  # with injection every file that names the class would count: only those that create it do
+            sure = {f: "confirmed" for f in graph.callers.get(node, set()) | graph.callers.get(graph.owner.get(node), set())}
+        else:
+            lines = files[name]
+            sure = graph.sort(lines, file, node, named)
+            tested = {f for f, group in sure.items() if group != "check"} if cls else set(sure)
+        if not any(TEST_FILE.search(f) for f in tested):
             untested.setdefault(file, []).append(f"{name}:{line}")
-        used.append((len({f for f in users if f != file and not TEST_FILE.search(f)}), f"{file}:{line} {cls + '.' if cls else ''}{name}"))
+        near = [f for f, group in sure.items() if group != "check" and f != file and not TEST_FILE.search(f)]
+        outside = sorted((f for f in near if f not in in_diff), key=lambda f: (sure[f] != "confirmed", f))
+        if outside:
+            shown = ", ".join(f"{f}:{lines[f][0]} ({sure[f]})" if lines.get(f) else f"{f} ({sure[f]})" for f in outside[:MAX_USERS])
+            more = [f"{len(outside) - MAX_USERS} more outside: graph.py users {cls + '.' if cls else ''}{name}"] if len(outside) > MAX_USERS else []
+            more += [f"{len(near) - len(outside)} more in the diff"] if len(near) > len(outside) else []
+            used.append((len(outside), "; ".join([f"{file}:{line} {cls + '.' if cls else ''}{name}: {shown}", *more])))
     gaps = sum(map(len, untested.values()))
     out = [f"graph review: {len(functions)} changed functions in {len(total)} files, {gaps} not named by any test"]
 
@@ -211,11 +339,75 @@ def review(top, base):
                 out.append(f"- … {len(rows) - MAX_LISTED} more")
     listed("Not named by any test, name:line per file (a test that goes through a caller or the screen does not show here: check before you report a gap):",
            [f"{f} ({len(names)} of {total[f]}): {' '.join(names)}" for f, names in sorted(untested.items(), key=lambda x: -len(x[1]))])
-    listed("Used in the most other files (files that name it and its class, or name it and import its file):",
-           [f"{where}: {n}" for n, where in sorted(used, key=lambda x: -x[0])[:10] if n > 1])
+    listed("Users the diff does not show: files outside it that use a changed function. Open each one and decide whether the new behaviour is right for it:",
+           [row for _, row in sorted(used, key=lambda x: -x[0])])
+    if functions:
+        out.append("Not listed: readers of a field, constant or return value whose content the diff changes. For each one, run: "
+                   f"python3 {pathlib.Path(__file__).resolve()} users <Class.field>")
     others = len(changed) - len(total)
     if others:
         out.append(f"{others} more changed files have no changed function in the graph (types, templates, styles, config, other languages)")
+    return out
+
+
+def repo_map(top):
+    """Areas, central parts and entry points, from the graph; libraries and tests left out."""
+    if not (top / OUT / "graph.json").is_file():
+        return ["no code graph"]
+    graph = Graph(top)
+    files = {n["source_file"] for n in graph.nodes.values()
+             if n.get("source_file") and n.get("file_type", "code") == "code" and not TEST_FILE.search(n["source_file"])}
+    users_of, uses = {}, {}
+    for e in graph.data["links"]:
+        to, by = graph.file(e["target"]), e["source_file"]
+        if e["relation"] in OWN or to == by or to not in files or by not in files or graph.nodes[e["target"]].get("file_type", "code") != "code":
+            continue
+        uses.setdefault(by, set()).add(to)
+        if graph.nodes[e["target"]].get("_callable"):
+            users_of.setdefault(graph.owner.get(e["target"], e["target"]), set()).add(by)  # a method counts for its class
+
+    def under(folder):
+        return [f for f in files if f.startswith(folder)]
+    areas = {f.partition("/")[0] + "/" if "/" in f else "": 1 for f in files}
+    areas = {a: len(under(a)) if a else sum("/" not in f for f in files) for a in areas}
+    tried = set()
+    while True:  # split the largest area while there is room, and one that holds much of the repo in any case
+        big = max((a for a in areas if a and a not in tried), key=lambda a: areas[a], default=None)
+        if big is None or areas[big] < 4 or (len(areas) >= AREAS / 2 and areas[big] < len(files) / 10):
+            break
+        tried.add(big)
+        parts = {}
+        for f in under(big):
+            head, slash, _ = f[len(big):].partition("/")
+            part = big + head + "/" if slash else big
+            parts[part] = parts.get(part, 0) + 1
+        del areas[big]
+        areas.update(parts)
+
+    def area(file):
+        return max((a for a in areas if file.startswith(a) and (a or "/" not in file)), key=len, default="")
+    ranked = sorted(users_of, key=lambda i: (-len(users_of[i]), i))
+    symbols, needs = {}, {}
+    for i in ranked:
+        symbols.setdefault(area(graph.file(i)), []).append(plain_name(graph.nodes[i]))
+    for by, tos in uses.items():
+        for to in tos:
+            if area(to) != area(by):
+                needs.setdefault(area(by), {}).setdefault(area(to), set()).add(by)
+    out = [f"repo map: {len(files)} code files (tests and libraries left out)", "",
+           "Areas (files): most used parts → the areas it uses most"]
+    by_size = sorted(areas.items(), key=lambda x: (-x[1], x[0]))
+    for a, n in by_size[:AREAS]:
+        most = sorted(needs.get(a, {}).items(), key=lambda x: (-len(x[1]), x[0]))[:3]
+        out.append(f"- {a or './'} ({n}): {', '.join(symbols.get(a, [])[:4]) or '-'}" + (f" → {', '.join(t or './' for t, _ in most)}" if most else ""))
+    if by_size[AREAS:]:
+        out.append(f"- {len(by_size) - AREAS} smaller: " + ", ".join(a or "./" for a, _ in by_size[AREAS:AREAS * 3]))
+    out += ["", "Central parts, with the number of other files that use them (a change here reaches far):"]
+    out += [f"- {plain_name(graph.nodes[i])} ({graph.file(i)}:{line_of(graph.nodes[i])}): {len(users_of[i])}" for i in ranked[:15]]
+    imported = set().union(*uses.values()) if uses else set()
+    starts = sorted((f for f in uses if ENTRY.search(f) and f not in imported), key=lambda f: (f.count("/"), f))
+    if starts:
+        out += ["", "Entry points:", *[f"- {f}" for f in starts[:10]]]
     return out
 
 
@@ -247,7 +439,7 @@ def main(args):
         if not binary():
             install()
         return check()
-    if cmd not in {"build", "ready", "review"} | QUERIES:
+    if cmd not in {"build", "ready", "review", "users", "map"} | QUERIES:
         sys.exit(__doc__)
     top, _ = checkouts()
     if not top:
@@ -264,6 +456,14 @@ def main(args):
         if len(args) != 3 or args[1] != "--base":
             sys.exit("usage: graph.py review --base <ref>")
         print("\n".join(review(top, args[2])))
+        return 0
+    if cmd == "users":
+        if len(args) != 2:
+            sys.exit("usage: graph.py users <Class.method | FILE:name | name>")
+        print("\n".join(users(top, args[1])))
+        return 0
+    if cmd == "map":
+        print("\n".join(repo_map(top)))
         return 0
     if not binary():
         print("Graphify is not installed (dk:init installs it)", file=sys.stderr)

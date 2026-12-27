@@ -18,7 +18,7 @@ description: Shape an idea into an agreed spec before any code. Use when the use
 ## Steps
 
 ### 1. Context
-Look at what the idea touches: the files, docs and recent commits it would change. If it spans several independent subsystems, say so and agree with the user which one comes first; brainstorm one at a time.
+With a code graph, run `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/graph.py ready`, then `graph.py map` (run it, do not read it): the areas of the repo, what depends on what, and its central parts; `no code graph` → skip. Then look at what the idea touches: the files, docs and recent commits it would change. If it spans several independent subsystems, say so and agree with the user which one comes first; brainstorm one at a time.
 
 ### 2. Clarify
 Read part `grilling` and settle purpose, constraints and success criteria with the user in its rounds: the whole frontier per message, each question numbered with a recommended answer. If the idea introduces new domain terms, also Read part `domain-modeling`.

@@ -126,14 +126,16 @@ Source template: `templates/config.yml`. If the file exists, controllers use `co
 | Command (`scripts/graph.py …`) | What it does | Where controllers use it |
 |---|---|---|
 | `build` (via `dk:init`), `ready` | Builds or refreshes the Graphify graph in `.dev-kit/graph/`; in a git worktree, builds it when the main checkout has one | Every controller, once per session |
-| `def`, `callers`, `callees`, `affected`, `importers`, `query`, … | Questions to the graph | Finding code and measuring blast radius. bug-fixer traces from symptom to code; code-refactor records the blast radius in the report |
-| `review --base <base>` | Changed functions no test names, and those used in the most other files | `pre-pr-check`: once, handed to every reviewer |
+| `users <Class.method>` | Every line that uses a function, class or field: `git grep` finds them, the graph sorts them into confirmed, likely and check | Before existing code is changed |
+| `map` | The areas of the repo with their main parts and what they depend on, the central parts, the entry points | `brainstorm` and `story-runner`, before they ask or plan |
+| `def`, `callees`, `importers`, `outline`, `chain`, … | Questions to the graph | Finding code. bug-fixer traces from symptom to code; code-refactor records the blast radius in the report |
+| `review --base <base>` | Changed functions no test names, and the files outside the diff that use a changed function, with line numbers | `pre-pr-check`: once, handed to every reviewer |
 
 - **One script in front of [Graphify](https://github.com/Graphify-Labs/graphify):** it installs a pinned version of its own in `~/.dev-kit/tools/`, passes no API keys on (Graphify would send documents to an LLM), stops Graphify from updating skills in your home folder, and keeps its files out of the repo.
 - **CLI only:** no MCP server, no hooks, no instruction files written, so no added baseline context.
 - **Playbook:** the commands are detailed in [`rules/graph-playbook.md`](../../rules/graph-playbook.md): §1 update, §2 find code, §3 blast radius, §4 existing tests, §5 refactor, §6 module map, §7 review. The 4 controllers and 8 parts each have one line pointing to the right section.
 - **Repo without a graph:** controllers skip this step.
-- **Measured result:** see [06](06-evidence.md), "Graphify instead of codegraph and code-review-graph". The graph misses some callers, so controllers also grep a function's name before they change it.
+- **Measured result:** see [06](06-evidence.md), "Graphify instead of codegraph and code-review-graph". The graph alone misses most callers, so `users` lets grep find and the graph only sorts.
 
 ## 2.7 Exchange formats between steps
 

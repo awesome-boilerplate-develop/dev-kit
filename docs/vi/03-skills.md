@@ -153,7 +153,7 @@ flowchart TD
    | 1 reviewer | Mọi trường hợp còn lại | 1 subagent đa dụng đọc part `code-review` |
    | 4 reviewer | Bạn yêu cầu, hoặc diff đụng tới auth/quyền, secret, dữ liệu cá nhân, migration, config/env | Song song: 2 reviewer `code-review` (mỗi người một trục), `dk:security-auditor`, `dk:test-engineer` |
 
-   Mỗi reviewer nhận phạm vi diff và nội dung spec/issue, và trả về `file:line | blocker/major/minor | lý do`.
+   Mỗi reviewer nhận phạm vi diff, nội dung spec/issue và, khi có code graph, các file ngoài diff đang dùng hàm đã đổi (diff không cho thấy chúng; reviewer mở từng file). Kết quả trả về là `file:line | blocker/major/minor | lý do`. `check_report.py` từ chối self-review với diff lớn hơn mức này, trừ khi bạn yêu cầu.
 3. **Gộp kết quả** vào một bảng theo thang blocker/major/minor. Nếu còn blocker nào mở, hoặc có check fail, thì `Verdict: NO-GO`; ngược lại là `GO`.
 4. **Nếu có blocker:** đọc part `receiving-code-review`, sửa kèm bằng chứng (hoặc phản biện kèm lý do), commit từng bản sửa, rồi quay lại bước 1. Bản sửa cho blocker, major hoặc check fail được thêm một reviewer đọc lại (từ commit đã review gần nhất tới HEAD). Tối đa 2 vòng; lỗi mà lượt review cuối tìm ra được để mở trong report, không sửa thêm khi không còn ai đọc. `check_report.py` từ chối GO nếu bản sửa như vậy mới hơn commit ở dòng `Last review`.
 5. **Báo cáo kèm bảng finding.** Khi GO và không ở chế độ report-only, ghi `.dev-kit/reports/<name>.pr-body.md` theo part `pr` (Summary / Evidence / Merge Danger), trong đó Evidence là output của bước 1.
@@ -184,7 +184,7 @@ Chúng chỉ được sinh ra khi pre-pr-check chọn mức 4 reviewer. Một pe
 **Dùng khi:** bạn có một ý tưởng nhưng chưa có card rõ ràng, muốn so sánh các hướng làm và chốt thiết kế trước khi code. Đây không phải controller: nó không viết code, không commit, không viết report.
 
 **Các bước:**
-1. **Xem ý tưởng đụng tới đâu** (file, docs, commit gần đây). Ý tưởng trải trên nhiều subsystem độc lập thì được tách ra; làm từng cái một.
+1. **Xem ý tưởng đụng tới đâu** (file, docs, commit gần đây; có code graph thì xem bản đồ repo trước). Ý tưởng trải trên nhiều subsystem độc lập thì được tách ra; làm từng cái một.
 2. **Làm rõ** bằng part `grilling` (thêm `domain-modeling` nếu có thuật ngữ mới).
 3. **Đề xuất 2–3 hướng làm** kèm trade-off, hướng được khuyến nghị đứng đầu; bạn chọn.
 4. **Trình bày thiết kế theo từng phần**, mỗi phần được xác nhận rồi mới sang phần sau.

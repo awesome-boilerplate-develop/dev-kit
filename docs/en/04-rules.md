@@ -30,7 +30,7 @@ Source file: [`rules/RULES.md`](../../rules/RULES.md). This document explains wh
 
 ### G1: Code graph when built (optional)
 
-> Graphify through `scripts/graph.py` only: local, no LLM. `ready` once per session (in a git worktree it builds the graph when the main checkout has one), then `def`/`callers`/`affected`/`query` to find the way; before changing or deleting an existing function, also grep its name. `pre-pr-check` runs `review` once and gives the output to every reviewer.
+> Graphify through `scripts/graph.py` only: local, no LLM. `ready` once per session (in a git worktree it builds the graph when the main checkout has one), `map` before planning, then `def`/`callees`/`importers` to find the way; before changing or deleting an existing function or field, `users` lists every place that uses it (grep finds, the graph sorts). `pre-pr-check` runs `review` once and gives the output to every reviewer.
 
 **Since 1.19.0 the graph is built by Graphify** instead of codegraph and code-review-graph; the runs below used the earlier two. Comparison: [06](06-evidence.md).
 

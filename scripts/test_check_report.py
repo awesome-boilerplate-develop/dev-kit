@@ -357,6 +357,35 @@ class CheckReport(unittest.TestCase):
                 r = self.run_check(report(suspect=f"| minor | 60 | {loc} | x | — |", diff=diff), d, "--base", "main")
                 self.assertEqual(r.returncode, 0, f"{loc}: {r.stdout}")
 
+    def test_self_review_only_for_a_small_diff(self):
+        with tempfile.TemporaryDirectory() as d:
+            def git(*a):
+                return subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@t", *a], cwd=d, check=True, capture_output=True, text=True).stdout.strip()
+
+            def checked(depth, **files):
+                for name, lines in files.items():
+                    (pathlib.Path(d) / f"{name}.ts").write_text("x\n" * lines)
+                    git("add", f"{name}.ts")
+                if files:
+                    git("commit", "-qm", "x")
+                diff = f"- Diff: {git('merge-base', 'main', 'HEAD')[:7]}...{git('rev-parse', 'HEAD')[:7]}"
+                return self.run_check(report(diff=diff).replace("Depth: one — reason: small diff: 1 file, 3 lines", f"Depth: {depth}"), d, "--base", "main").stdout
+            git("init", "-q", "-b", "main")
+            (pathlib.Path(d) / ".gitignore").write_text("report.md\n")
+            git("add", ".gitignore")
+            git("commit", "-qm", "x")
+            git("switch", "-qc", "work")
+            def depth(ref="main"):
+                return subprocess.run([sys.executable, str(SCRIPT), "--depth", ref], cwd=d, capture_output=True, text=True, encoding="utf-8")
+            self.assertEqual(checked("self — reason: small diff", a=20, b=29), "OK\n")
+            self.assertIn("2 files, 49 changed lines → self-review is enough", depth().stdout)
+            self.assertIn("2 files and 50 changed lines", checked("self — reason: small diff", b=30))
+            self.assertIn("reviewer subagents are required", depth().stdout)
+            self.assertNotEqual(depth("nope").returncode, 0)
+            self.assertIn("3 files", checked("self-review — reason: user-facing text", c=1))
+            self.assertEqual(checked("self — reason: asked by the user"), "OK\n")
+            self.assertEqual(checked("one — reason: 3 files"), "OK\n")
+
     def test_base_checks_cited_line_against_diff(self):
         with tempfile.TemporaryDirectory() as d:
             def git(*a):
