@@ -1,6 +1,6 @@
 # dev-kit changelog
 
-## Unreleased
+## 1.19.1 (2026-12-27)
 
 - **`dk:init` no longer asks about the graph when it upgrades a repo:** a `.codegraph/` or `.code-review-graph/` folder means the user already chose a graph, so init installs Graphify, builds the new graph and then deletes the old folders. It keeps them if the build fails or git tracks them. A repo without a graph is still asked.
 - **One run on the base branch is now one run (rule B1):** in a real story the agent met 4 unstable tests, ran the base code about 30 times and added them to `baseline.md` without asking. `dk:pre-pr-check` now keeps the output of the single run in `.dev-kit/base-test-<sha>.log`, reuses it, and may not rerun to study an unstable test. `check_report.py` rejects a test under "Also failing on the base branch" unless that log shows it failing or the line says "accepted by the user".
