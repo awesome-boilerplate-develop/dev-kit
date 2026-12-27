@@ -363,6 +363,36 @@ Sáu repo phòng khám sinh ra (web, app, api; trống và có code nghiệp v�
 - **Chỉ graph thì chưa đủ để sửa code.** Sáu câu hỏi "ai dùng hàm này?" cho Haiku 5.5, mỗi câu một lần: chỉ grep tìm được 29/29 file (0.027 USD); dùng hai công cụ graph cũ trước thì được 27/29 (0.033 USD). Dùng Graphify kèm grep: 26/29 (0.034 USD); cả 3 file thiếu đều có trong kết quả lệnh, agent tự loại chúng. Mỗi câu chỉ chạy một lần nên chưa đủ để xếp hạng ba cách. Rule G1 yêu cầu grep tên hàm trước khi sửa một hàm có sẵn.
 - **Phần mất đi:** điểm rủi ro, danh sách code chết và xem trước đổi tên của code-review-graph không có gì tương đương. `graph.py review` thay phần test gap bằng "các hàm đã đổi mà chưa test nào nhắc tên", xét theo tên và class; danh sách này tốt hơn hay kém hơn thì chưa đo ❓.
 
+**Kết hợp grep và graph (sau 1.19.2).** `graph.py users` giữ mọi file `git grep` tìm thấy và để graph xếp loại. Vẫn 80 hàm và đáp án như trên:
+
+| Nhóm | Số file liệt kê | Đúng |
+|---|---|---|
+| confirmed: có lệnh gọi trong graph | 58 | 100% |
+| likely: file còn nhắc tên class (hoặc class cha, con) hoặc import file đó | 220 | 61% |
+| check: chỉ trùng tên | 585 | 3% |
+
+Không sót file nào (80/80). Confirmed và likely gộp lại chứa 93% chỗ dùng thật và đúng 69%; `callers` của Graphify tìm được 90% và đúng 58%.
+
+**Có giúp review không?** `dk:pre-pr-check`, chỉ báo cáo, Haiku 5.5, mỗi ô 4 lần chạy; lỗi nào cũng chỉ lộ ra ở một file ngoài diff:
+
+| Nhánh | 1.19.2, có graph | 1.19.2, không graph | Bản tóm tắt nêu tên file | Thêm gợi ý về field đã đổi |
+|---|---|---|---|---|
+| 1: bốn lỗi | 10/16 | 10/16 | 14/16 | 16/16 |
+| 2: ba lỗi | 12/12 | không chạy | không chạy | 11/12 |
+
+- **Nhánh 1:** phần hơn nằm ở hai lỗi. Lỗi trong app bệnh nhân: 1.19.2 tìm ra 1/8 lần, bản nêu tên file tìm ra 8/8. Lỗi khoảng thời gian tính từ một field đã đổi: trước 1/4 và 2/4, có gợi ý thì 4/4. Chi phí mỗi lần 0.061 USD trước, 0.068 sau. Bản tóm tắt được sửa sau khi đã xem nhánh này.
+- **Nhánh 2** được viết sau đó để thử trên thứ mới: không hơn. Bản cũ đã nêu đủ ba lỗi; spec của nhánh này nói rõ phần nào không được đổi, có thể vì vậy mà dễ. Lỗi mà bản mới chỉ nghi ngờ nằm ở lần chạy bỏ qua reviewer.
+- **Bỏ qua reviewer:** 2/8 lần chạy trên nhánh 2 (mỗi bản một lần) agent tự review 10 file. 1.19.2 chấp nhận báo cáo đó; `check_report.py` mới từ chối, nhưng agent vẫn nộp. Khi được bảo chỉ làm bước cuối trên báo cáo đó, agent gọi reviewer 0/3 lần, với câu báo lỗi rõ hơn là 1/3. Khi được bảo làm tiếp tới khi xong báo cáo thì 3/3, kể cả với câu báo lỗi cũ, nên một phần là do câu lệnh. Từ đó script nêu mức review tối thiểu trước khi review: 6/6 lần review mới dùng bốn reviewer và nêu đủ ba lỗi (18/18).
+
+**Bản đồ có giúp lập kế hoạch không?** Năm card thật của cùng repo riêng đó, câu hỏi "phải sửa những file có sẵn nào?", đáp án là commit đã làm việc đó; mỗi card 4 lần có và 4 lần không có `graph.py map`:
+
+| | File đúng tìm được | Trong các file liệt kê, đúng | Số bước | USD mỗi lần |
+|---|---|---|---|---|
+| có bản đồ | 61/120 | 65% | 11.2 | 0.014 |
+| không có | 60/120 | 65% | 13.8 | 0.021 |
+
+Kế hoạch không tốt hơn, chỉ rẻ hơn. Lần chạy đầu của mỗi card cho 19 so với 15 trên 30; các lần lặp lại không xác nhận điều đó.
+
 ## 6.4 Những phát hiện đã đưa vào thiết kế
 
 | Phát hiện | Thay đổi trong dev-kit |

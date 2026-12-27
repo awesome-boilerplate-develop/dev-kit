@@ -22,7 +22,7 @@ Subagent (general-purpose):
     [dev-kit (G1), only when the repo has a code graph:] Code graph: run
     `python3 <dev-kit root>/scripts/graph.py ready` once, then find your way with
     <dev-kit root>/rules/graph-playbook.md §2-§4. Before you change an existing
-    function, also `git grep -nw` its name: the graph misses some callers.
+    function or field, run `graph.py users <Class.name>` and read its users.
 
     ## Before You Begin
 

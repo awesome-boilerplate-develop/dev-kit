@@ -30,6 +30,7 @@ description: Deliver a feature/story card. Use when a kanban story must be clari
 ### 1. Clarify
 - **A folder as the card** (a group from `dk:ticket`, `.dev-kit/tickets/<group>/`): the cards are the stories in its `*/ticket.md`. Read them all, list them with the order you will work in, use the Feature's own ticket there only as context, and name any other ticket (a bug, a refactor) as left out.
 - If `.dev-kit/specs/<feature>.md` already has `Status: agreed` (written by `dk:brainstorm`), use it and go to step 3.
+- With a code graph, run `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/graph.py map` once (playbook §2) before you ask or plan: it shows which areas the story touches and what depends on them, so no question asks what the code answers.
 - If the card is ambiguous, Read part `grilling` and resolve the questions with the user in its rounds: the whole frontier per message, each question numbered with a recommended answer.
 - If the story introduces new domain terms, also Read part `domain-modeling`.
 - When no one can answer (headless run), choose the most reasonable option and mark it as an assumption.

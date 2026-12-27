@@ -153,7 +153,7 @@ flowchart TD
    | 1 reviewer | それ以外すべて | `code-review` part を読む汎用の subagent を 1 つ |
    | 4 reviewers | あなたが求めたとき、または diff が auth/権限、シークレット、個人データ、マイグレーション、config/env に触れるとき | 並列で: `code-review` のレビュアー 2 人（それぞれ 1 軸）、`dk:security-auditor`、`dk:test-engineer` |
 
-   各レビュアーは diff の範囲と spec/issue の文面を受け取り、`file:line | blocker/major/minor | reason` を返す。
+   各レビュアーは diff の範囲、spec/issue の文面、そしてコードグラフがあれば、変更された関数を使っている diff 外のファイルの一覧を受け取る（diff には現れないので、1 つずつ開いて確認する）。`file:line | blocker/major/minor | reason` を返す。この範囲を超える diff の self-review は、あなたが求めた場合を除き `check_report.py` が拒否する。
 3. **結果を統合して** blocker/major/minor の尺度で 1 つの表にする。blocker が 1 つでも未解決、または check が失敗していれば `Verdict: NO-GO`、そうでなければ `GO`。
 4. **blocker がある場合:** `receiving-code-review` part を読み、根拠を示して修正する（または理由を添えて反論する）。修正ごとにコミットし、ステップ 1 に戻る。blocker、major、失敗した check の修正は、もう 1 人のレビュアーが読む（範囲は最後にレビューしたコミットから HEAD まで）。最大 2 ラウンド。最後のレビューで見つかったものは、誰にも読まれない修正をせず、レポートに未解決のまま残す。そうした修正が `Last review` のコミットより新しい場合、`check_report.py` は GO を拒否する。
 5. **finding の表を付けてレポートする。** GO で report-only モードでなければ、`pr` part に沿って `.dev-kit/reports/<name>.pr-body.md` を書く（Summary / Evidence / Merge Danger）。Evidence はステップ 1 の出力にする。
@@ -184,7 +184,7 @@ pre-pr-check が 4 reviewers のレベルを選んだときにだけ起動され
 **使うとき:** アイデアはあるがまだ明確なカードがなく、コードを書く前に方針を比べて設計を決めたいとき。controller ではありません。コードもコミットも report も書きません。
 
 **ステップ:**
-1. **アイデアが触れる範囲を確認**（ファイル、ドキュメント、最近のコミット）。独立した複数のサブシステムにまたがるアイデアは分割し、1 つずつ扱います。
+1. **アイデアが触れる範囲を確認**（ファイル、ドキュメント、最近のコミット。コードグラフがあれば、先にリポジトリの地図を見る）。独立した複数のサブシステムにまたがるアイデアは分割し、1 つずつ扱います。
 2. `grilling` part で**明確化**（新しい用語があれば `domain-modeling` も）。
 3. トレードオフ付きで **2〜3 の方針を提案**し、推奨を先頭に置きます。選ぶのはあなたです。
 4. **設計をセクションごとに提示**し、各セクションの確認を得てから次へ進みます。

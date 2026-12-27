@@ -10,7 +10,7 @@ Two-axis review of the diff between `HEAD` and a fixed point the user supplies:
 
 Both axes run as **parallel sub-agents** so they don't pollute each other's context, then this skill aggregates their findings. Start every sub-agent with a fresh context window.
 
-**dev-kit modes.** When a dev-kit controller asks for *self-review* (rule C2) or gives you a reviewer role ("both axes", "Standards axis only", "Spec axis only"), do exactly that yourself in the current session — no sub-agents. Spawn the two sub-agents only when this part is used on its own. With graph indexes, apply `../../rules/graph-playbook.md` §7 (risk and test-gap summary, long and unreferenced new code).
+**dev-kit modes.** When a dev-kit controller asks for *self-review* (rule C2) or gives you a reviewer role ("both axes", "Standards axis only", "Spec axis only"), do exactly that yourself in the current session — no sub-agents. Spawn the two sub-agents only when this part is used on its own. With graph indexes, apply `../../rules/graph-playbook.md` §7 (functions no test names, files outside the diff that use a changed function, unreferenced new code).
 
 **Severity.** Label every finding `blocker`, `major` or `minor` (dev-kit scale, `rules/RULES.md` S1) and give `file:line`.
 

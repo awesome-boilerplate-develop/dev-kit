@@ -10,19 +10,21 @@ Never call `graphify` directly, and never run its `install`, `hook` or `extract`
 - `graph: failed: …` → go on without the graph and quote the error where a step asks for it.
 
 ## How far to trust it
-Measured on 80 functions of a TypeScript repo: `callers` with its text check found 90% of the files that use a function, grep by name 100%; for a name that several classes share, 7 in 10 of the files it lists use another one.
-- The graph is for finding your way. **Before you change, rename or delete an existing function, also `git grep -nw <name>`**: the graph misses calls through dependency injection, templates and tests.
-- Read a hit before you count it as a caller.
+grep finds, the graph sorts. `graph users <name>` lists every line `git grep` finds, tracked or new, and sorts the files by what the graph knows. Measured on 80 functions of a TypeScript repo (real uses by the type checker): no file missed, and of the files listed as
+- **confirmed** (a call in the graph) 58 of 58 use the function;
+- **likely** (the file also names its class or a relative of it, or imports its file) 6 in 10;
+- **check** (the same name as text) 3 in 100: other classes, but also templates, dependency injection and strings, which no graph sees.
+
+So open the confirmed and likely files; for `check`, read the printed line. **Before you rename or delete, no group may be skipped.**
 
 ## §2 Locate code
-- Where something is defined: `graph def <name>` · the symbols of a file: `graph outline <file>`
-- A question or an area: `graph query "<symbols or question>" --budget 1500`
-- Who calls it, what it calls: `graph callers <Class.method>` · `graph callees <Class.method>`. `callers` prints the calls in the graph, then "graph-miss" lines found as text: read both.
-- An ambiguous name lists the candidates: use `Class.method` or `FILE:NAME`.
-- Trace a symptom backwards (debugging): start at the failing function, follow `graph callers` up to where the bad value is produced; `graph chain <from> <to>` shows the shortest call path.
+- A repo or area you do not know yet: `graph map` (areas with their main parts and what they depend on, central parts, entry points).
+- Where something is defined: `graph def <name>` · the symbols of a file: `graph outline <file>` · words from the task: `git grep`
+- Who uses it: `graph users <Class.method>` (also `FILE:name`, a class, or a field as `Class.field`; a name with several definitions lists them) · what it calls: `graph callees <Class.method>`
+- Trace a symptom backwards (debugging): start at the failing function, follow `graph users` up to where the bad value is produced; `graph chain <from> <to>` shows the shortest call path.
 
 ## §3 Blast radius before changing existing code
-- One symbol: `graph affected <Class.method> --depth 2` (also subclasses and references), then `git grep -nw <name>`
+- What you will change: `graph users <Class.method>`, and again for each public function above it whose result changes too. A field whose meaning or value changes: `graph users <Class.field>`.
 - A file you will touch: `graph importers <file>`
 
 ## §4 Existing tests (where to add a test, what to run first)
@@ -32,13 +34,14 @@ Run the tests found here first, then the full check command.
 ## §5 Refactor support
 - Hubs that many parts depend on: `graph god-nodes --top 10` · circular imports: `graph cycles`
 - Characterization targets: §4 on every public symbol you will move; untested ones get characterization tests first.
-- Rename or delete: every line of `git grep -nw <old name>`, templates and config included, is an edit site to handle or to explain.
+- Rename or delete: every line of `git grep -nw <old name>` (`graph users` shortens long lists), templates and config included, is an edit site to handle or to explain.
 
 ## §6 Large work (story/refactor through plans)
-- Module map for placing new code: `graph god-nodes --top 15`, then `graph query "<area>" --budget 1500` and `graph importers <file>` for the files the plan touches.
+- Where new code belongs: `graph map`, then `graph outline <file>` and `graph importers <file>` for the files the plan touches, and `graph users` for each existing function it changes.
 
 ## §7 Review (pre-pr-check, code-review, task reviewers)
-- Once, in the main session: `graph review --base <base>` (it refreshes the graph itself). It lists the changed functions no test names, and those used in the most other files. Give the whole output to every reviewer; its first line goes into the report.
+- Once, in the main session: `graph review --base <base>` (it refreshes the graph itself). It lists the changed functions no test names, and the files **outside the diff** that use a changed function. Give the whole output to every reviewer; its first line goes into the report.
+- Every reviewer: the diff does not show those outside files, so open each one at the line given and decide whether the new behaviour is right for it. For a field or constant that now holds something else, which the list leaves out, run `graph users <Class.field>` and check its readers.
 - Spec axis / test engineer: each function listed as not named by any test is a question, not a finding: look for a test that reaches it through a caller or the screen. Without one, it must be covered or explained.
 - Standards axis: `git grep -nw <name>` on new functions, for code nothing calls (Speculative Generality).
 - SDD task review: `graph review --base <task base SHA>`.

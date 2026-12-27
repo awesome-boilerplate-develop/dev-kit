@@ -1,5 +1,6 @@
 """Machine-check a pre-pr-check report against rules R1/C2.
 Usage: python3 check_report.py <report.md> [--base <branch>]
+       python3 check_report.py --depth <branch>    before the review: the size of the diff and the least depth rule C2 allows
 Every finding, certain or suspect, must give a file:line location (rule R1: located). Rows follow the template:
 certain = Severity | Conf. | file:line | Finding | Rule | Status, suspect = the same without Status;
 Severity is blocker / major / minor (rule S1), Status is fixed / open / pushed back.
@@ -35,6 +36,8 @@ It also needs the "UI check:" line under Tests: what was done on the screen, "no
 last one FAILs when the diff changes files that draw a screen.
 A test under "## Also failing on the base branch" in .dev-kit/baseline.md needs proof (rule B1): "accepted by the user" on its line, or
 "base <short SHA>" with that test failing in .dev-kit/base-test-<short SHA>.log, the output of the one run on the base branch.
+With --base, "Depth: self" FAILs when the diff is larger than rule C2 allows (2 files, under 50 changed lines), unless the line says the user
+asked for it.
 With --base, an empty diff (HEAD is the merge base) FAILs: nothing was reviewed, so there is no verdict to give.
 Prints each violation; exits 1 if there are violations, 0 if the report passes."""
 import os
@@ -53,6 +56,26 @@ if "--base" in args:
     i = args.index("--base")
     base = args[i + 1]
     del args[i:i + 2]
+SELF_FILES, SELF_LINES = 2, 50  # rule C2: a small diff has at most 2 files and under 50 changed lines
+
+
+def diff_size(ref):
+    """(files, added + deleted lines) of the branch, without the kit's own output."""
+    r = subprocess.run(["git", "diff", "--numstat", f"{ref}...HEAD"], capture_output=True, text=True, encoding="utf-8", errors="replace")
+    if r.returncode:
+        sys.exit(f"git diff {ref}...HEAD failed: {r.stderr.strip()[:200]}")
+    rows = [row.split("\t", 2) for row in r.stdout.splitlines()]
+    rows = [row for row in rows if not row[2].startswith(".dev-kit/")]
+    return len(rows), sum(int(n) for row in rows for n in row[:2] if n.isdigit())  # "-" for a binary file
+
+
+if args[:1] == ["--depth"] and len(args) == 2:
+    n_files, n_lines = diff_size(args[1])
+    small = n_files <= SELF_FILES and n_lines < SELF_LINES
+    print(f"review depth (rule C2): {n_files} files, {n_lines} changed lines → "
+          + ("self-review is enough" if small else "NOT a small diff: reviewer subagents are required, self-review will be rejected")
+          + "; four reviewers if it touches auth/permissions, secrets, personal or health data, migrations or config/env")
+    sys.exit(0)
 text = open(args[0], encoding="utf-8").read()
 problems = []
 root = pathlib.Path(subprocess.run(["git", "rev-parse", "--show-toplevel"], capture_output=True, text=True).stdout.strip() or ".")
@@ -110,6 +133,13 @@ else:
     # Reports may be written in the user's language: keep non-English alternatives (Vietnamese) in these patterns.
     if re.search(r"Depth:.*(cost|cheap|sav(e|ing)|budget|expensive|tiết kiệm|rẻ|tốn|chi phí)", setup, re.I):
         problems.append("review depth justified by cost (rule C2 forbids lowering for cost)")
+    depth = re.search(r"Depth:[\W_]*self[^\n]*", setup, re.I)
+    if base and depth and not re.search(
+            r"\b(asked|chosen|chose|requested|approved|accepted) by the user|\buser (asked|chose|requested|wants|approved|accepted)|người dùng (yêu cầu|chọn|đồng ý)|no subagent tool", depth.group(), re.I):
+        files, lines = diff_size(base)
+        if files > SELF_FILES or lines >= SELF_LINES:
+            problems.append(f"Depth is self-review, but the diff has {files} files and {lines} changed lines: rule C2 allows it up to {SELF_FILES} files and "
+                            f"under {SELF_LINES} lines. Rewording does not fix this: run the reviewers of step 3 now, merge their findings, then check again (only when the user chose this depth: write 'asked by the user')")
     graph = re.search(r"Graph:(.*)", setup)
     if graph and graph_tool.wanted() and not re.search(r"graph review: \d+ changed|graph review failed: \S", graph.group(1)):
         problems.append("Graph line is not the first line of `graph.py review --base <base>` although the repo has a code graph: run it and copy the line (rule G1)")

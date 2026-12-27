@@ -135,6 +135,110 @@ class Script(unittest.TestCase):
         self.assertIn("- src/pay.ts (2 of 3): refund:8 round:12", out)
         self.assertTrue(out[-1].startswith("1 more changed files"), out)
 
+    def users_repo(self):
+        """Pay.total: called through an edge, by a file that names the class, by a template, and a namesake in another class."""
+        g = json.loads(json.dumps(GRAPH))
+        g["nodes"] += [node("till", ".close()", 3, "src/till.ts"), node("other", ".total()", 2, "src/other.ts")]
+        g["links"].append({"source": "till", "target": "total", "relation": "calls", "source_file": "src/till.ts"})
+        pathlib.Path(f"{self.log}.json").write_text(json.dumps(g))
+        self.write("src/till.ts", "import { Pay } from './pay';\nclass Till {\n close() { this.x.total(); }\n}\n")
+        self.write("src/shop.ts", "constructor(private pay: Pay) {}\nrun() { return this.pay.total(); }\n")
+        self.write("src/pay.html", "{{ total() }}\n")
+        self.write("src/other.ts", "class Other { x: Pay;\n total() {}\n}\n")
+        self.write("src/list.ts", "cart.total();\n")
+        self.commit()
+        self.run_(self.main, "build")
+
+    def test_users_keeps_every_text_hit_and_sorts_it(self):
+        self.users_repo()
+        self.write("src/new.ts", "new Pay().total();\n")  # not committed yet
+        out = self.run_(self.main, "users", "Pay.total").stdout
+        self.assertIn("users of Pay.total (src/pay.ts:3): 6 other files", out)
+        groups = {part.split(" ")[0]: part for part in out.split("\n\n")[1:]}
+        self.assertIn("- src/till.ts:3  close() { this.x.total(); }", groups["confirmed"])
+        for f in ("src/shop.ts:2", "src/pay.html:1", "src/new.ts:1"):
+            self.assertIn(f"- {f} ", groups["likely"])
+        self.assertIn("- src/list.ts:1 ", groups["check"])
+        self.assertIn("- src/other.ts:2 ", groups["check"])  # names Pay, but the hit is its own total()
+
+    def test_users_through_a_base_class_and_overrides(self):
+        g = json.loads(json.dumps(GRAPH))
+        g["nodes"] += [node("ctotal", ".total()", 2, "src/card.ts")]
+        g["links"].append({"source": "card", "target": "ctotal", "relation": "method", "source_file": "src/card.ts"})
+        pathlib.Path(f"{self.log}.json").write_text(json.dumps(g))
+        self.write("src/card.ts", "class CardPay extends Pay {\n total() {}\n}\n")
+        self.write("src/shop.ts", "function f(p: Pay) { p.total(); }\n")
+        self.commit()
+        self.run_(self.main, "build")
+        self.assertIn("likely (the file also names its class or imports its file): 2\n- src/card.ts:2", self.run_(self.main, "users", "Pay.total").stdout)
+        self.assertNotIn("check (", self.run_(self.main, "users", "CardPay.total").stdout)  # shop.ts names only the base
+
+    def test_users_of_a_shared_name_lists_the_definitions(self):
+        self.users_repo()
+        out = self.run_(self.main, "users", "total").stdout
+        self.assertIn("2 definitions", out)
+        self.assertIn("src/pay.ts:3 Pay.total", out)
+        self.assertIn("- src/list.ts:1 ", out)
+        self.assertIn("(src/other.ts:2)", self.run_(self.main, "users", "src/other.ts:total").stdout)
+
+    def test_users_of_a_field_and_without_a_graph(self):
+        self.write("src/a.ts", "class A { doneAt: Date }\n")
+        self.write("src/b.ts", "x.doneAt = 1\n")
+        self.commit()
+        out = self.run_(self.main, "users", "A.doneAt")
+        self.assertEqual(out.returncode, 0)
+        self.assertIn("no code graph: text matches only", out.stdout)
+        self.assertIn("- src/b.ts:1  x.doneAt = 1", out.stdout)
+        self.assertIn("no line", self.run_(self.main, "users", "A.nothingHere").stdout)
+
+    def test_users_never_drops_files_silently(self):
+        for i in range(graph.MAX_CHECK + 5):
+            self.write(f"src/x{i}.ts", "cart.total();\n")
+        self.commit()
+        self.assertIn("… 6 more files: git grep -nw total", self.run_(self.main, "users", "total").stdout)
+
+    def test_review_names_the_files_outside_the_diff(self):
+        self.users_repo()
+        self.git(self.main, "switch", "-qc", "work")
+        self.write("src/pay.ts", SERVICE.replace("return 1", "return 10"))
+        self.write("src/shop.ts", "constructor(private pay: Pay) {}\nrun() { return this.pay.total() + 1; }\n")
+        self.commit()
+        out = self.run_(self.main, "review", "--base", "main").stdout
+        self.assertIn("- src/pay.ts:3 Pay.total: src/till.ts:3 (confirmed), src/pay.html:1 (likely); 1 more in the diff", out)
+        self.assertNotIn("src/list.ts", out)
+        self.assertIn(f"{SCRIPT} users <Class.field>", out)
+
+    def test_a_changed_constructor_lists_only_files_that_create_the_class(self):
+        g = json.loads(json.dumps(GRAPH))
+        g["nodes"].append(node("ctor", ".constructor()", 3))
+        g["links"] += [{"source": "pay", "target": "ctor", "relation": "method", "source_file": "src/pay.ts"},
+                       {"source": "x", "target": "pay", "relation": "calls", "source_file": "src/make.ts"}]
+        pathlib.Path(f"{self.log}.json").write_text(json.dumps(g))
+        self.write("src/make.ts", "\nnew Pay();\n")
+        self.write("src/inject.ts", "f(p: Pay)\n")
+        self.commit()
+        self.run_(self.main, "build")
+        self.git(self.main, "switch", "-qc", "work")
+        self.write("src/pay.ts", SERVICE.replace("  total() {", "  constructor(a) {"))
+        self.commit()
+        out = self.run_(self.main, "review", "--base", "main").stdout
+        self.assertIn("Pay.constructor: src/make.ts:2 (confirmed)", out)
+        self.assertNotIn("src/inject.ts", out)
+
+    def test_map_names_areas_central_parts_and_entry_points(self):
+        self.users_repo()
+        g = json.loads(pathlib.Path(f"{self.log}.json").read_text())
+        g["nodes"] += [{"id": "rx", "label": "rxjs", "source_file": ""}, {"id": "mainf", "label": "main.ts", "source_file": "src/main.ts", "source_location": "L1"}]
+        g["links"] += [{"source": "mainf", "target": "pay", "relation": "imports", "source_file": "src/main.ts"},
+                       {"source": "mainf", "target": "rx", "relation": "imports", "source_file": "src/main.ts"}]
+        pathlib.Path(f"{self.log}.json").write_text(json.dumps(g))
+        self.run_(self.main, "build")
+        out = self.run_(self.main, "map").stdout
+        self.assertIn("Pay (src/pay.ts:2): 3", out)  # card, till, main; the method counts for its class
+        self.assertIn("- src/main.ts", out)
+        self.assertNotIn("rxjs", out)
+        self.assertEqual(self.run_(self.tree, "map").stdout, "no code graph\n")
+
     def test_query_is_cut_and_keeps_the_exit_code(self):
         self.assertEqual(self.run_(self.main, "def", "x").returncode, 4)
         self.run_(self.main, "build")

@@ -361,6 +361,36 @@ Six generated clinic repos (web, app, api; blank and with business code), each r
 - **A graph alone is not enough to change code.** Six "who uses this?" questions to Haiku 5.5, one run each: grep only found 29 of 29 files (0.027 USD); the two earlier graph tools first found 27 of 29 (0.033 USD). With Graphify plus the grep: 26 of 29 (0.034 USD); its commands had printed all 3 missing files, and the agent left them out itself. One run each, so the three are not ranked by this. Rule G1 asks for a grep of the name before an existing function is changed.
 - **What was lost:** code-review-graph's risk score, its dead-code list and its rename preview have no counterpart. `graph.py review` replaces its test gaps with "changed functions no test names", by name and class; whether that list is better or worse has not been measured ❓.
 
+**grep and the graph together (after 1.19.2).** `graph.py users` keeps every file `git grep` finds and lets the graph sort them. Same 80 functions and the same truth as above:
+
+| Group | Files listed | Right |
+|---|---|---|
+| confirmed: a call in the graph | 58 | 100% |
+| likely: also names the class (or a relative) or imports the file | 220 | 61% |
+| check: the same name as text | 585 | 3% |
+
+No file is missed (80/80). Confirmed and likely together hold 93% of the real uses and are 69% right; Graphify's own `callers` found 90% at 58%.
+
+**Does it help a review?** `dk:pre-pr-check`, report only, Haiku 5.5, 4 runs per cell; every defect shows only in a file outside the diff:
+
+| Branch | 1.19.2, with graph | 1.19.2, no graph | File names in the summary | Plus the hint about changed fields |
+|---|---|---|---|---|
+| 1: four defects | 10/16 | 10/16 | 14/16 | 16/16 |
+| 2: three defects | 12/12 | not run | not run | 11/12 |
+
+- **Branch 1:** the gain is one defect in the patient app, found by 1 of 8 runs of 1.19.2 and by 8 of 8 with the file names, and a time window computed from a changed field: 1 and 2 of 4 before, 4 of 4 with the hint. Cost per run 0.061 USD before, 0.068 after. The summary was changed after looking at this branch.
+- **Branch 2** was written afterwards, to test on something new: no gain. The old version already named all three defects; its spec says plainly which parts must not change, which may have made them easy. The one the new version only suspected was in a run that skipped the reviewers.
+- **Skipped reviewers:** 2 of 8 runs on branch 2 (one per version) reviewed 10 files themselves. 1.19.2 accepted that report; the new `check_report.py` rejected it, and the agent handed it in all the same. Told to do only the last step on that report, agents ran the reviewers in 0 of 3 runs, and in 1 of 3 with a clearer message. Told to continue until the report is finished, they did so in 3 of 3 even with the old message, so part of this was the prompt. Since then the script states the least depth before the review: 6 of 6 new reviews used four reviewers and named all three defects (18/18).
+
+**Does the map help planning?** Five real cards of the same private repo, "which existing files must be edited?", the truth being the commit that did it; 4 runs each with and without `graph.py map`:
+
+| | Right files found | Of the listed files, right | Steps | USD per run |
+|---|---|---|---|---|
+| with the map | 61/120 | 65% | 11.2 | 0.014 |
+| without | 60/120 | 65% | 13.8 | 0.021 |
+
+The plan is not better, only cheaper to reach. The first run of each card had shown 19 against 15 of 30; the repeats did not confirm it.
+
 ## 6.4 Findings that went into the design
 
 | Finding | Change in dev-kit |
