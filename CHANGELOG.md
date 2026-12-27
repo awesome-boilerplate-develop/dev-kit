@@ -1,5 +1,10 @@
 # dev-kit changelog
 
+## Unreleased
+
+- **Fixes are reviewed before GO (rule C2):** in a real story the second review found two majors, the agent fixed them in its last commits and gave GO, and no one but the agent had read those fixes. In `dk:pre-pr-check`, fixes of a blocker, a major or a failing check now get one more reviewer, who reads only the commits since the last review. There are still at most 2 rounds; what the last review finds stays open in the report. Review setup has a new **Last review** line, a fixed finding names its commit, and `check_report.py` rejects GO when a fixed blocker or major is newer than the last review. Fixes of minor findings need no new review.
+- **Checked on the dk-testbed** (1 headless run, Haiku 5.5, 0.12 USD): a branch with two seeded defects its tests missed. Four reviewers found both, the agent fixed them, a fifth reviewer read only the fix commit, then GO. Not seen in a run yet: the second round finding something, which then has to stay open.
+
 ## 1.19.1 (2026-12-27)
 
 - **`dk:init` no longer asks about the graph when it upgrades a repo:** a `.codegraph/` or `.code-review-graph/` folder means the user already chose a graph, so init installs Graphify, builds the new graph and then deletes the old folders. It keeps them if the build fails or git tracks them. A repo without a graph is still asked.
