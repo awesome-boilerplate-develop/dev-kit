@@ -62,8 +62,12 @@ Every reviewer (and you, in self-review) gets: the diff range, the spec (`.dev-k
 - Split the rest into **certain** (≥ 80) and **suspect** (50–79). Map other severity labels with rule S1.
 - Any open certain `blocker`, a check that is `FAIL` / `NOT RUN` in step 1, or uncommitted changes on the Tree line → `Verdict: NO-GO`; otherwise `Verdict: GO`.
 
-### 5. Fix certain blockers
-Certain blockers and failing checks. If step 1 found uncommitted changes, ask the user before fixing (a fix commit could take theirs along); with no one to answer, fix nothing and leave the verdict as it is. Read part `receiving-code-review`, fix with evidence (or push back with reasons), commit each fix (only the files you changed) so the next round checks and reviews HEAD, back to step 1 (max 2 rounds).
+### 5. Fix, then review the fixes
+Certain blockers and failing checks. If step 1 found uncommitted changes, ask the user before fixing (a fix commit could take theirs along); with no one to answer, fix nothing and leave the verdict as it is. Read part `receiving-code-review`, fix with evidence (or push back with reasons), commit each fix (only the files you changed). Then one round = both of these on HEAD:
+- Step 1 again.
+- **The fixes get their own review** when one of them closes a blocker, a major or a failing check: fixes break things too, and whoever wrote them does not see it. Refresh the step-2 graph file, then one reviewer subagent ("both axes"; at self-review depth, you) gets what step 3 lists, with `<last reviewed SHA>..HEAD` as its range, plus the findings being fixed. It says for each one whether it is really fixed, and what the fix broke. Merge by step 4. Fixes of minor findings alone need no review.
+
+At most 2 rounds. What the review of round 2 finds is **not fixed any more**: it stays `open` in the report and is named in the final reply (an open blocker means NO-GO), so no fix of a blocker or major goes out unread. A Status `fixed` names its commit (`fixed a1b2c3d`), and the **Last review** line of Review setup names the HEAD the last review read.
 
 ### 6. Report and PR body
 - Report from the template, including the required **Review setup** section; its Diff line is `git merge-base main HEAD`...`git rev-parse HEAD`, taken when you write the report.

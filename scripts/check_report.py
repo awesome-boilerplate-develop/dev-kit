@@ -20,6 +20,9 @@ check. A row fails when its Result starts with FAIL, NOT RUN or SKIP (or the Vie
 bỏ qua, with or without accents), or says anywhere that it did not run ("could not run", "not executed", "0 tests ran"), names a
 new failure ("1 new failure"), or names more failures than it names known / baseline ones ("3 failed (2 known)"); a non-zero exit
 fails unless known failures explain it.
+With --base, Review setup names the commit the last review read ("Last review: <sha>"). GO FAILs when a certain blocker or major is
+"fixed" in a commit after it, or without naming a commit: nobody but its author read that fix. A fix outside the code (a list in the
+report, a PR text) says "fixed, no commit: <what>".
 Uncommitted changes outside .dev-kit/ (the Tree line says "uncommitted", or git status shows them now) mean the checks ran on
 something other than HEAD: GO FAILs, and NO-GO is allowed for that reason alone.
 A failing row needs Verdict NO-GO: a failing required check gates on its own, findings or not.
@@ -101,7 +104,7 @@ setup = section("Review setup (required)") or section("Review setup")
 if not setup:
     problems.append("missing section 'Review setup'")
 else:
-    for key in ("Depth:", "Graph:", "Standards applied:") + (("Diff:",) if base else ()):
+    for key in ("Depth:", "Graph:", "Standards applied:") + (("Diff:", "Last review:") if base else ()):
         if key not in setup:
             problems.append(f"Review setup lacks '{key}'")
     # Reports may be written in the user's language: keep non-English alternatives (Vietnamese) in these patterns.
@@ -299,6 +302,34 @@ def fixed(status):
 
 blockers = [c for c in certain if c[0].strip("*` ").lower() == "blocker" and not (len(c) > 5 and fixed(c[5]))]
 commands = rows(section("Commands run"))
+
+
+def git_ok(*a):
+    return subprocess.run(["git", *a], capture_output=True).returncode == 0
+
+
+def unread_fixes():
+    """Fixes of certain blockers and majors that the last review did not read."""
+    m = re.search(r"Last review:\s*`?([0-9a-f]{7,40})\b", setup or "")
+    if not m:
+        return ["Last review line names no commit: write the HEAD the last reviewer read"] if "Last review:" in (setup or "") else []
+    last = m.group(1)
+    if not git_ok("merge-base", "--is-ancestor", last, "HEAD"):
+        return [f"Last review {last} is not a commit of this branch"]
+    out = []
+    for c in certain:
+        if len(c) < 6 or c[0].strip("*` ").lower() == "minor" or not fixed(c[5]):
+            continue
+        shas = re.findall(r"\b[0-9a-f]{7,40}\b", c[5])
+        if not shas and not re.search(r"\bno commit\W+\w", c[5], re.I):
+            out.append(f"fixed {c[0]} names no commit (write 'fixed <short SHA>', or 'fixed, no commit: <what>'): {c[2]}")
+        for s in shas:
+            if not git_ok("merge-base", "--is-ancestor", s, "HEAD"):
+                out.append(f"fix {s} is not a commit of this branch: {c[2]}")
+            elif not git_ok("merge-base", "--is-ancestor", s, last):
+                out.append(f"fix {s} of a {c[0]} came after the last review ({last}): have a reviewer read {last}..HEAD before GO, "
+                           f"then update the Last review line: {c[2]}")
+    return out
 if section("Commands run") is not None and not commands:
     problems.append("Commands run lists no check: run the check command and record its result")
 
@@ -337,6 +368,8 @@ elif dirty and verdict.group(1) != "NO-GO":
                     "is NO-GO until they are committed and the checks run again")
 elif not blockers and not failed and not dirty and verdict.group(1) == "NO-GO":
     problems.append("verdict NO-GO without an open certain blocker, a failing check or uncommitted changes")
+if base and verdict and verdict.group(1) == "GO":
+    problems += unread_fixes()
 
 
 

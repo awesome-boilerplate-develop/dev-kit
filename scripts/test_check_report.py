@@ -10,6 +10,8 @@ SCRIPT = pathlib.Path(__file__).resolve().parent / "check_report.py"
 
 
 def report(certain="", suspect="", verdict="GO", diff="", result="PASS: 12 tests"):
+    if diff and "Last review" not in diff:
+        diff += f"\n- Last review: {diff.split('...')[1]} — fixes after it: none"
     return f"""## Commands run
 | Command | Result |
 |---|---|
@@ -403,6 +405,44 @@ class CheckReport(unittest.TestCase):
             merged = self.run_check(report(diff=f"- Diff: {git('rev-parse', 'HEAD')[:7]}...{git('rev-parse', 'HEAD')[:7]}"),
                                     d, "--base", "main")
             self.assertIn("empty diff has no review", merged.stdout)
+
+    def test_fix_of_a_blocker_or_major_is_read_by_a_reviewer(self):
+        with tempfile.TemporaryDirectory() as d:
+            def git(*a):
+                return subprocess.run(["git", "-C", d, "-c", "user.name=t", "-c", "user.email=t@t", *a],
+                                      check=True, capture_output=True, text=True, encoding="utf-8").stdout.strip()
+            git("init", "-q", "-b", "main")
+            git("commit", "-q", "--allow-empty", "-m", "base")
+            git("switch", "-q", "-c", "feature")
+            shas = []
+            for i in range(3):  # the work, a fix the second review read, a fix nobody read
+                pathlib.Path(d, "pay.ts").write_text(f"v{i}\n")
+                git("add", ".")
+                git("commit", "-qm", f"c{i}")
+                shas.append(git("rev-parse", "--short", "HEAD"))
+            work, read, unread = shas
+
+            def out(status, last=read, severity="major", verdict="GO", extra=""):
+                diff = f"- Diff: {git('rev-parse', '--short', 'main')}...{unread}"
+                diff += f"\n- Last review: {last}" if last is not None else "\n- Last review:"
+                rows = f"| {severity} | 90 | pay.ts:1 | total is negative | — | {status} |{extra}"
+                return self.run_check(report(rows, diff=diff, verdict=verdict), d, "--base", "main").stdout
+            self.assertEqual(out(f"fixed {read}").strip(), "OK")
+            for severity in ("major", "blocker"):
+                self.assertIn("came after the last review", out(f"fixed {unread}", severity=severity))
+                self.assertIn("came after the last review", out(f"fixed {read}, {unread}", severity=severity))
+            self.assertEqual(out(f"fixed {unread}", last=unread).strip(), "OK")
+            self.assertEqual(out(f"fixed {unread}", severity="minor").strip(), "OK", "a minor fix needs no second review")
+            self.assertEqual(out("open").strip(), "OK", "a major left open does not block")
+            open_blocker = "\n| blocker | 90 | pay.ts:1 | loses the order | — | open |"
+            self.assertEqual(out(f"fixed {unread}", verdict="NO-GO", extra=open_blocker).strip(), "OK", "NO-GO claims nothing about the fixes")
+            self.assertIn("names no commit", out("fixed"))
+            self.assertEqual(out("fixed, no commit: keys listed in the PR body").strip(), "OK")
+            self.assertIn("fix deadbee is not a commit", out("fixed deadbee"))
+            self.assertIn("Last review deadbee is not a commit", out(f"fixed {work}", last="deadbee"))
+            self.assertIn("Last review line names no commit", out(f"fixed {work}", last=None))
+            missing = report(diff=f"- Diff: {git('rev-parse', '--short', 'main')}...{unread}").replace("- Last review:", "- Reviewed:")
+            self.assertIn("lacks 'Last review:'", self.run_check(missing, d, "--base", "main").stdout)
 
 
 if __name__ == "__main__":

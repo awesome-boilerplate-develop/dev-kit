@@ -152,7 +152,7 @@ flowchart TD
 
    Each reviewer receives the diff range and the spec/issue text, and returns `file:line | blocker/major/minor | reason`.
 3. **Merge the results** into one table on the blocker/major/minor scale. If any blocker is still open, or a check failed, `Verdict: NO-GO`; otherwise `GO`.
-4. **If there are blockers:** read the `receiving-code-review` part, fix with evidence (or push back with a reason), commit each fix, and go back to step 1. At most 2 rounds.
+4. **If there are blockers:** read the `receiving-code-review` part, fix with evidence (or push back with a reason), commit each fix, and go back to step 1. Fixes of a blocker, a major or a failing check are then read by one more reviewer (range: last reviewed commit to HEAD). At most 2 rounds; what the last review finds stays open in the report instead of being fixed unread. `check_report.py` rejects GO when such a fix is newer than the `Last review` commit.
 5. **Report with the findings table.** On GO and unless in report-only mode, write `.dev-kit/reports/<name>.pr-body.md` per the `pr` part (Summary / Evidence / Merge Danger), with Evidence being the output of step 1.
 
 **Example (illustration):** a "partial refund" branch touches permissions and personal data, so it runs 4 reviewers. The result is NO-GO with these blockers:

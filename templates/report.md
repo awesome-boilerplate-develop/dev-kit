@@ -23,6 +23,7 @@
 
 ## Review setup (required)
 - Diff: <merge-base sha>...<HEAD sha> (the range reviewed)
+- Last review: <HEAD sha the last reviewer read> — fixes after it: none | <SHAs, minor findings only>
 - Tree: clean | uncommitted: <files> (the checks ran with them, not on HEAD: verdict NO-GO)
 - Depth: <self | one | four> — reason: <the C2 trigger or "small diff: N files, M lines">
 - Graph: <first line of `graph.py review`, as printed: "graph review: N changed functions in N files, N not named by any test"> | "graph review failed: <error>" | "no code graph"
@@ -34,7 +35,7 @@ Verdict: GO | NO-GO (from open **certain** blockers, checks that FAIL or did NOT
 ### Certain findings
 | Severity | Conf. | file:line | Finding (what, when it happens, impact, fix) | Rule | Status |
 |---|---|---|---|---|---|
-| blocker / major / minor | 80–100 | | | <rule id or —> | fixed / open / pushed back |
+| blocker / major / minor | 80–100 | | | <rule id or —> | fixed <short SHA> / open / pushed back |
 
 ### Suspect findings (do not block)
 | Severity | Conf. | file:line | Finding | Rule |

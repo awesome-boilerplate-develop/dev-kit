@@ -184,6 +184,7 @@ This keeps subtle behavioural bugs (exactly the kind the backtest is missing) wi
 
 1. **The report must have a `Review setup` section:**
    ```text
+   Last review: <HEAD sha the last reviewer read> — fixes after it: none | <SHAs, minor findings only>
    Depth: <self | one | four> — reason: <C2 trigger | small diff>
    Graph: <first line of graph.py review> | "no code graph"
    Standards applied: <list of ids>
