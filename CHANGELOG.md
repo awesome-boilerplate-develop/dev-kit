@@ -1,5 +1,11 @@
 # dev-kit changelog
 
+## Unreleased
+
+- **A cause that cannot run on this machine (`dk:bug-fixer`):** when the bug comes from a device, a browser or input method, another service or production data, the reproduction is only a model of it. In a real session the agent modelled one behaviour, fixed that one and said GO, while another behaviour with the same symptom still failed. The skill now lists the ways that would give the same symptom, tests each one, and says with the verdict that the real thing is not confirmed.
+- **A stale local base branch:** when the local base branch is behind `origin/<base_branch>` and the work contains the newer commits, the controllers compare with `origin/<base_branch>`. In a real session another person's commit was part of the reviewed diff.
+- **Checked on a small repo** (Opus 5.6, 3 runs each against 1.22.0; a hosted broker that sends messages again, local base one commit behind): the reply said "not confirmed with the real broker" in 3 of 3 (1.22.0: 0 of 3), with 7 to 8 new tests instead of 4 to 5, at the same cost (1.02 and 1.03 USD per run). No difference in the rest: both versions fixed repeated and overlapping delivery in 3 of 3, and both picked the right base in 3 of 3, so the base rule only makes explicit what the agent did not do in the longer session.
+
 ## 1.22.0 (2026-12-28)
 
 - **`dk:init` asks for your own rules:** the standards step has one open question for rules of any kind (commit author and message form, branches, PRs, language, tests), before the checklist. Until now they could only be typed under "Other" in the checklist, which nothing pointed out. One answer may hold several rules; each is drafted, checked against the repo and shown ticked for confirmation. `dk:init standards <a rule in words>` still adds one later. A rule on who commits covers author and committer, since `--author` alone leaves the committer as in the git config.

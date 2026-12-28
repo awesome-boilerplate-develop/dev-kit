@@ -71,7 +71,7 @@ Khi không có `CONSTRAINTS.md`, `dk:pre-pr-check` vẫn đánh dấu các skip,
 **Dùng khi:** một ticket bug, kể cả bug hiệu năng (thứ gì đó chậm đi sau một thay đổi).
 
 **Các bước:**
-1. **Tái hiện và tìm nguyên nhân gốc.** Với bug khó hoặc bug hiệu năng, đọc part `systematic-debugging` hoặc `diagnosing-bugs` và làm theo. Sau đó `scripts/history.py <file>` cho biết những thẻ nào từng sửa file, kèm thẻ, spec và báo cáo, để biết quyết định cũ hoặc bản sửa dở dang trước khi sửa tiếp.
+1. **Tái hiện và tìm nguyên nhân gốc.** Với bug khó hoặc bug hiệu năng, đọc part `systematic-debugging` hoặc `diagnosing-bugs` và làm theo. Sau đó `scripts/history.py <file>` cho biết những thẻ nào từng sửa file, kèm thẻ, spec và báo cáo, để biết quyết định cũ hoặc bản sửa dở dang trước khi sửa tiếp. Khi nguyên nhân nằm ở thứ không chạy được trên máy (thiết bị, trình duyệt hay bộ gõ, một dịch vụ khác), bản tái hiện chỉ là mô hình của nó: skill liệt kê các kiểu hoạt động khác có thể gây cùng triệu chứng, viết test cho từng kiểu, và nói rõ cùng với kết luận rằng chưa xác nhận trên hệ thống thật.
 2. **Liệt kê nơi đang dùng code** sắp sửa (`scripts/graph.py users`, gồm cả template), rồi **viết regression test** fail đúng lý do → sửa tại nguyên nhân gốc → test chuyển xanh.
 3. **Chạy các lệnh kiểm tra.** Commit trên feature branch (đang ở base branch thì tạo branch trước); message nêu nguyên nhân gốc.
 4. **Chạy `dk:pre-pr-check`.**

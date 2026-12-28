@@ -68,7 +68,7 @@ Without `CONSTRAINTS.md`, `dk:pre-pr-check` still flags new skips, suppressions,
 **Use when:** a bug ticket, including performance bugs (something got slower after a change).
 
 **Steps:**
-1. **Reproduce and find the root cause.** For a hard bug or a performance bug, read the `systematic-debugging` or `diagnosing-bugs` part and follow it. `scripts/history.py <file>` then shows which tickets changed the file before, with their ticket, spec and report, so an earlier decision or a half-finished fix is known before the new one.
+1. **Reproduce and find the root cause.** For a hard bug or a performance bug, read the `systematic-debugging` or `diagnosing-bugs` part and follow it. `scripts/history.py <file>` then shows which tickets changed the file before, with their ticket, spec and report, so an earlier decision or a half-finished fix is known before the new one. When the cause sits in something that cannot run on the machine (a device, a browser or input method, another service), the reproduction is only a model of it: the skill lists the other ways it could behave that give the same symptom, tests each one, and says with the verdict that the real thing is not confirmed.
 2. **List who uses the code** it will change (`scripts/graph.py users`, templates included), then **write a regression test** that fails for the right reason → fix at the root cause → test goes green.
 3. **Run the check commands.** Commit on a feature branch (on the base branch it creates one first); the message states the root cause.
 4. **Run `dk:pre-pr-check`.**
