@@ -16,6 +16,13 @@
 | <one rule from the acceptance criteria> | <file › test name> | <the failed assertion, quoted: expected …, received …> | <short SHA> |
 - Without a test first: <files — reason> | none
 
+### Reproduction (dk:bug-fixer; other controllers delete this section)
+- Reproduced: in the real thing | with a model of <what cannot run here> (the repo's own code run here is the real thing; a simulated device, input method or service is a model)
+| How it may behave | Source | Test | Before the fix | After the fix |
+|---|---|---|---|---|
+| <one way the real thing may behave; only with a model> | <docs, ticket, code, commit, or "guess"> | <file › test name> | works / fails: <what went wrong> | works / not covered: <reason> |
+- Only one way: <why no other behaviour is possible> | no
+
 ## Commands run
 | Command | Result |
 |---|---|

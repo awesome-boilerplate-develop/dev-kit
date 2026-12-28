@@ -43,7 +43,9 @@ class TestFirst(unittest.TestCase):
         self.record("two", "b.spec › two", "expected x | y\nreceived z")
         self.assertEqual(self.table(), [f"| huỷ lịch | a.spec › one | expected 1, received 0 | {a} |",
                                         f"| two | b.spec › two | expected x / y received z | {b} |"])
-        self.assertIn("## Commands run", (self.repo / REPORT).read_text(encoding="utf-8"))
+        text = (self.repo / REPORT).read_text(encoding="utf-8")
+        self.assertIn("## Commands run", text)
+        self.assertNotIn("Reproduction", text)  # the bug-fixer section of the template
 
     def test_fills_the_planned_row_in_place(self):
         self.record("first", "t", "expected 1, received 0")
