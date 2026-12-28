@@ -208,6 +208,33 @@ class Script(unittest.TestCase):
         self.assertNotIn("src/list.ts", out)
         self.assertIn(f"{SCRIPT} users <Class.field>", out)
 
+    def test_templates_that_use_a_directive_through_its_selector(self):
+        g = json.loads(json.dumps(GRAPH))
+        g["nodes"] += [node("limit", "LimitDirective", 4, "src/limit.ts"), node("onin", ".onInput()", 5, "src/limit.ts"), node("money", "MoneyPipe", 2, "src/limit.ts")]
+        g["links"].append({"source": "limit", "target": "onin", "relation": "method", "source_file": "src/limit.ts"})
+        pathlib.Path(f"{self.log}.json").write_text(json.dumps(g))
+        code = "@Pipe({ name: 'money' })\nexport class MoneyPipe {}\n@Directive({ selector: 'input[appLimit], app-limit:not([off])' })\nexport class LimitDirective {\n  onInput() { return 1; }\n}\nclass Plain {}\n"
+        self.write("src/limit.ts", code)
+        self.write("src/bill.html", "<div>\n<input [appLimit]=\"2\">{{ x | money }}\n")
+        self.write("src/card.html", "<app-limit></app-limit>\n")
+        self.write("src/no.html", "<app-limit-more appLimitless> money </app-limit-more>\n")
+        self.write("src/a.scss", "[appLimit] { x: y }\n")
+        self.commit()
+        without = self.run_(self.main, "users", "LimitDirective").stdout
+        self.run_(self.main, "build")
+        for out in (without, self.run_(self.main, "users", "LimitDirective").stdout, self.run_(self.main, "users", "LimitDirective.onInput").stdout):
+            self.assertIn("template (uses LimitDirective through appLimit, app-limit): 2\n- src/bill.html:2  <input", out)
+            self.assertIn("- src/card.html:1 ", out)
+            self.assertNotIn("src/no.html", out)
+            self.assertNotIn("a.scss", out)
+        self.assertIn("through money): 1\n- src/bill.html:2", self.run_(self.main, "users", "MoneyPipe").stdout)
+        self.assertNotIn("template (", self.run_(self.main, "users", "Plain").stdout)
+        self.git(self.main, "switch", "-qc", "work")
+        self.write("src/limit.ts", code.replace("return 1", "return 2"))
+        self.write("src/card.html", "<app-limit>x</app-limit>\n")
+        self.commit()
+        self.assertIn("- src/limit.ts LimitDirective: src/bill.html:2\n", self.run_(self.main, "review", "--base", "main").stdout)
+
     def test_a_changed_constructor_lists_only_files_that_create_the_class(self):
         g = json.loads(json.dumps(GRAPH))
         g["nodes"].append(node("ctor", ".constructor()", 3))

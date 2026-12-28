@@ -5,7 +5,8 @@ Usage, from inside the repo:
   graph.py build                 build the graph of this checkout (.dev-kit/graph/)
   graph.py ready                 refresh it; in a git worktree, build it when the main checkout has one
   graph.py review --base <ref>   refresh, then: changed functions, which of them no test names, the files outside the diff that use them
-  graph.py users <name>          every place that uses Class.method, FILE:name or name: git grep finds them, the graph sorts them
+  graph.py users <name>          every place that uses Class.method, FILE:name or name: git grep finds them, the graph sorts them;
+                                 for an Angular directive, component or pipe also the templates that use its selector
   graph.py map                   the areas of the repo, what they use, its central parts and entry points
   graph.py <query> ...           def callers callees chain importers outline affected query explain path god-nodes cycles
 Every Graphify command goes through this script because Graphify, run directly:
@@ -38,6 +39,7 @@ MAX_LISTED = 25   # files, and functions, named in the review summary
 WORKERS = "4"     # Graphify's default is one process per core
 TEST_FILE = re.compile(r"(^|/)(tests?|__tests__|specs?|e2e)/|[._-](test|spec|e2e|cy)\.\w+$|(^|/)test_[^/]*$|_test\.\w+$|Tests?\.\w+$")
 CONSTRUCTORS = {"constructor", "__init__"}  # tests name the class instead
+STYLES = (".css", ".scss", ".sass", ".less")
 NO_CODE = re.compile(r"^\s*($|[@/#*}\])])")  # blank, decorator, comment, closing bracket: not a change of the function above
 
 
@@ -242,6 +244,55 @@ class Graph:
         return out
 
 
+def selectors(top, file, cls):
+    """[(word, pattern of a use)] for the names a template uses instead of the class: the selector of an Angular directive or
+    component, the name of a pipe. Neither grep for the class nor the graph finds those uses."""
+    try:
+        text = (top / file).read_text(encoding="utf-8", errors="replace")
+    except (OSError, TypeError):
+        return []
+    at = re.search(rf"\bclass\s+{re.escape(cls)}\b", text) if cls else None
+    decorators = list(re.finditer(r"@(Directive|Component|Pipe)\s*\(", text[:at.start()])) if at else []
+    if not decorators or re.search(r"\bclass\s+\w+[^{;]*\{", text[decorators[-1].end():at.start()]):  # it belongs to a class above
+        return []
+    key = "name" if decorators[-1].group(1) == "Pipe" else "selector"
+    value = re.search(rf"\b{key}\s*:\s*(['\"`])(.+?)\1", text[decorators[-1].end():at.start()], re.S)
+    if not value:
+        return []
+    if key == "name":
+        return [(value.group(2), re.compile(rf"\|\s*{re.escape(value.group(2))}(?![\w-])"))]
+    out = {}
+    for one in re.sub(r":not\([^)]*\)", "", value.group(2)).split(","):
+        attributes = re.findall(r"\[\s*([\w-]+)", one)
+        element = re.match(r"\s*([\w-]+)", one)
+        for word in attributes:
+            out[word] = re.compile(rf"(?<![\w-]){re.escape(word)}(?![\w-])")
+        if element and not attributes:  # with an attribute the element is a plain tag, such as input[appX]
+            out[element.group(1)] = re.compile(rf"<{re.escape(element.group(1))}(?![\w-])")
+    return list(out.items())
+
+
+def template_uses(top, file, cls):
+    """{file: [(line number, text)]}: the uses of a class through its selector, outside its own file and style sheets."""
+    out = {}
+    for word, use in selectors(top, file, cls):
+        for row in git("grep", "-I", "-n", "-F", "--untracked", "--full-name", "-e", word, cwd=top).splitlines():
+            m = re.match(r"(.*?):(\d+):(.*)$", row)
+            if m and m.group(1) != file and not m.group(1).endswith(STYLES) and use.search(m.group(3)):
+                out.setdefault(m.group(1), []).append((int(m.group(2)), m.group(3).strip()[:120]))
+    return out
+
+
+def template_rows(top, file, cls):
+    uses = template_uses(top, file, cls)
+    if not uses:
+        return []
+    rows = [f"- {f}:{','.join(str(n) for n, _ in at[:8])}  {at[0][1]}" for f, at in sorted(uses.items())[:MAX_CHECK]]
+    if len(uses) > MAX_CHECK:
+        rows.append(f"- … {len(uses) - MAX_CHECK} more files")
+    return ["", f"template (uses {cls} through {', '.join(w for w, _ in selectors(top, file, cls))}): {len(uses)}", *rows]
+
+
 GROUPS = {"confirmed": "confirmed (a call in the graph)", "likely": "likely (the file also names its class or imports its file)",
           "check": "check (the same name as text: another class, a template, a test, a string, or a use the graph cannot see)"}
 
@@ -269,7 +320,9 @@ def users(top, target):
             out.append(f"- … {len(files) - limit} more files: git grep -nw {name}")
         return out
     if not (top / OUT / "graph.json").is_file():
-        return [f"no code graph: text matches only, {len(hits)} files name {name}", *rows(hits, MAX_CHECK)]
+        owner = cls or name
+        home = file or next((f for f in git("grep", "-l", "-w", "--untracked", "--full-name", "-e", f"class {owner}", cwd=top).splitlines()), None)
+        return [f"no code graph: text matches only, {len(hits)} files name {name}", *rows(hits, MAX_CHECK), *template_rows(top, home, owner)]
     graph = Graph(top)
     defs = [d for d in graph.definitions(name) if (not file or d[0] == file) and (not cls or d[2] == cls)]
     if len(defs) > 1 or (not defs and not cls and not file):
@@ -290,7 +343,7 @@ def users(top, target):
         files = [f for f, g in sure.items() if g == group]
         if files:
             out += ["", f"{title}: {len(files)}", *rows(files, MAX_CHECK)]
-    return out
+    return out + template_rows(top, file, cls or name)
 
 
 def review(top, base):
@@ -328,6 +381,12 @@ def review(top, base):
             more = [f"{len(outside) - MAX_USERS} more outside: graph.py users {cls + '.' if cls else ''}{name}"] if len(outside) > MAX_USERS else []
             more += [f"{len(near) - len(outside)} more in the diff"] if len(near) > len(outside) else []
             used.append((len(outside), "; ".join([f"{file}:{line} {cls + '.' if cls else ''}{name}: {shown}", *more])))
+    templates = []
+    for file, cls in sorted({(f[0], f[2]) for f in functions if f[2]}):
+        outside = {f: at for f, at in template_uses(top, file, cls).items() if f not in in_diff and not TEST_FILE.search(f)}
+        if outside:
+            shown = ", ".join(f"{f}:{at[0][0]}" for f, at in sorted(outside.items())[:MAX_USERS])
+            templates.append(f"{file} {cls}: {shown}" + (f"; {len(outside) - MAX_USERS} more: graph.py users {cls}" if len(outside) > MAX_USERS else ""))
     gaps = sum(map(len, untested.values()))
     out = [f"graph review: {len(functions)} changed functions in {len(total)} files, {gaps} not named by any test"]
 
@@ -341,6 +400,7 @@ def review(top, base):
            [f"{f} ({len(names)} of {total[f]}): {' '.join(names)}" for f, names in sorted(untested.items(), key=lambda x: -len(x[1]))])
     listed("Users the diff does not show: files outside it that use a changed function. Open each one and decide whether the new behaviour is right for it:",
            [row for _, row in sorted(used, key=lambda x: -x[0])])
+    listed("Templates outside the diff that use a changed class through its selector. Open each one too:", templates)
     if functions:
         out.append("Not listed: readers of a field, constant or return value whose content the diff changes. For each one, run: "
                    f"python3 {pathlib.Path(__file__).resolve()} users <Class.field>")
