@@ -1,6 +1,6 @@
 # dev-kit changelog
 
-## Unreleased
+## 1.21.1 (2026-12-28)
 
 - **The graph refreshes after code was removed (rule G1):** Graphify refuses to write a graph with fewer nodes than the old one, even one fewer, so `graph.py ready` and `review` failed from then on ("writing would shrink the graph") and the reviewers got no list of files outside the diff. Seen in a real session in which the agent rewrote its fix twice. `graph.py` now allows the smaller graph; an incomplete one is still refused. A graph that is stuck is repaired by the next `ready`.
 
