@@ -37,13 +37,14 @@
 3. *提问：* **命令和基础分支**（确认或更正）。基础分支不仅看 `origin/HEAD`，还会与最近的 pull request 合并到的分支对照；两者不一致时，附上日期和提交数作为选项来问。然后创建 `.dev-kit/`（带一个内容为 `*` 的 `.gitignore`）并写入 `config.yml`。
 4. *提问：* **graph 索引**（默认是；预计大小约为每个被索引的源文件 0.16 MB 和 0.6 MB）。仍出现在 `git status` 中的索引目录会加入仓库的 exclude 文件（`git rev-parse --git-path info/exclude`，所有 worktree 共用）；`.dev-kit/` 从不加入其中。
 5. **Baseline：** 测试文件达到 500 个或以上时，先询问是现在运行测试（Recommended）还是**稍后测量**（baseline 为 `not-measured`；方便时运行 `dk:init baseline`）。否则运行一次测试和构建，输出保存到 `.dev-kit/baseline-test.log` 和 `.dev-kit/baseline-build.log`。*仅当为红色时提问：* **接受为已知 baseline**（Recommended）还是**停止**（先修复），写入 `.dev-kit/baseline.md`；此后只有该列表**之外**的测试失败才算失败（规则 B1）。如果测试**无法运行**（包还原、认证、缺少某个服务），它会先用仓库指定的运行时版本重试一次，然后询问是**现在修复**（Recommended：它会说明你需要做什么，之后重新运行 baseline）、以 `not-measured` 标记的 baseline 继续，还是停止。测试无法运行时，`dk:story-runner` 就无法测试先行。无人回答时它会继续；环境正常后重新运行 `dk:init baseline`。
-6. **Standards：** 探查、起草、一次清单形式的读回（见下）。规格：[`skills/init/references/standards.md`](../../skills/init/references/standards.md)。
+6. **Standards：** 探查、起草、一个关于你自己的规则的问题、一次清单形式的读回（见下）。规格：[`skills/init/references/standards.md`](../../skills/init/references/standards.md)。
 7. *可选问题：* **看板。** 这个仓库是否使用看板？否或稍后：不写入任何内容。是：选择 Azure DevOps 或 Jira Cloud，再确定是哪个看板（从 git remote 读出 org 和 project 由你确认，或任意一个 ticket 的链接），写入 `config.yml` 的 `ticket:`；然后检查登录状态，如未登录，则指导你现在或稍后在自己的终端里登录。已连接的仓库不再询问。步骤与 `dk:ticket` 相同：[`connect.md`](../../skills/ticket/references/connect.md)。
 8. **报告** `.dev-kit/init-report.md`，并检查 `git status` 没有变化。
 
-**Standards**（设计：[09](../en/09-init-and-standards.md)，英文）。规则只为 agent 在处理卡片时无法从代码中学到、或已被观察到会出错的内容而写；从不涉及命名、风格、文件放置位置或工具已经强制执行的内容。从 1.12.0 起，这是只有一个问题的一轮流程。
+**Standards**（设计：[09](../en/09-init-and-standards.md)，英文）。规则只为 agent 在处理卡片时无法从代码中学到、或已被观察到会出错的内容而写；从不涉及命名、风格、文件放置位置或工具已经强制执行的内容。这是有两个问题的一轮流程：先问你自己的规则，再给出清单。
 - **探查，不提问**（有索引时优先用 graph）：in-house 库（内部包、使用它们的文件数与使用框架控件的文件数对比、最近的文件用什么、组件列表）；新代码必须经过的路径（后端调用的封装、权限 key 表、配置读取入口），且 agent 有可能绕过它们；一起变化的改动，来自 `scripts/history_scan.py`（一起变化的文件、每当某个目录新增文件就会变化的文件）；linter、编译器和 CI 已经强制执行的内容；以及 `applies_to` 匹配的 kit 文件，并用命令查找每个条目的触发条件（命令表明不存在触发条件的条目不提供，放入 `standards.disable`）。
-- **一次读回：** 一份清单，推荐条目已勾选（☑），其余未勾选（☐），每行有 ID、几个字的说明、证据，仓库条目还有 severity 和文件；按“代码中发现的”“来自 kit 的”“Do not flag”分组。`A` 按勾选写入；`B` 停止；Other 接受 `+ID`/`-ID`（ID 重复时用 `file#ID`）、用文字写的 Do-not-flag 行，或用你自己的话描述的约定：agent 将其起草为条目，与代码对照（有多少处遵循、工具或相邻代码是否已覆盖、reviewer 能否检查），并作为新的一行显示。headless 运行采用 `A`。
+- **你自己的规则，一个开放问题：** 你希望这个仓库遵守的任何规则，不限于代码（提交的 author 和消息格式、分支、PR、语言、不能动的文件夹），一次回答可以写任意多条。agent 将每条起草为条目，与仓库对照（有多少处遵循、工具或相邻代码是否已覆盖、reviewer 如何检查），并在读回中以已勾选的行显示。“暂时没有”也是有效答案。
+- **一次读回：** 一份清单，推荐条目已勾选（☑），其余未勾选（☐），每行有 ID、几个字的说明、证据，仓库条目还有 severity 和文件；按“你自己的规则”“代码中发现的”“来自 kit 的”“Do not flag”分组。`A` 按勾选写入；`B` 停止；Other 接受 `+ID`/`-ID`（ID 重复时用 `file#ID`）、用文字写的 Do-not-flag 行，或用你自己的话再加一条规则。headless 运行采用 `A`。
 - **Severity 和 Do not flag 由 agent 起草，不单独提问：** 数据被写错或契约被破坏时为 blocker，用户看到错误行为时为 major，其余为 minor；Do-not-flag 列表来自工具已强制执行的内容和保留的 kit 文件。
 - **写入并检查：** 每个条目写入其所涉内容的主题文件，带 ID（主题字母加数字：`A` architecture、`C` coding、`U` ui、`O` ops…；仅用于 review 的检查用 `V`）；`scripts/check_standards.py` 检查这些文件，agent 修复直到输出 OK。
 - **之后追加：** `dk:init standards <用文字写的规则>` 以同样方式新增一个条目，例如在 review 发现 agent 反复犯的错误之后。

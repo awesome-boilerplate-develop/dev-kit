@@ -138,7 +138,7 @@ for s in ~/dev-kit/skills/*; do ln -sfn "$s" ~/.config/opencode/skills/; done
 
 ## 快速开始
 
-1. 用 agent 打开你的仓库，让它 **使用 `dk:init`**。它会先探查仓库，然后一次问一个问题（命令、graph 索引、按 topic 的 standards 清单，以及它根据你的代码建议的 rule），创建 `.dev-kit/` 并记录当前的测试 baseline。
+1. 用 agent 打开你的仓库，让它 **使用 `dk:init`**。它会先探查仓库，然后一次问一个问题（命令、graph 索引、你自己的规则、按 topic 的 standards 清单，以及它根据你的代码建议的 rule），创建 `.dev-kit/` 并记录当前的测试 baseline。
 2. 按名称把卡片交给它：
 
    ```text

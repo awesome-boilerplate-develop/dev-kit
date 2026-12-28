@@ -67,7 +67,7 @@ Other: type your own answer
 - **No baseline** (measure later, or continue without one): `baseline: not-measured` in `config.yml`, and the report says why and to run `dk:init baseline`. Controllers then treat every failure as new until it succeeds.
 
 ### 6. Standards
-Read `${CLAUDE_PLUGIN_ROOT}/skills/init/references/standards.md` in full and follow it: probe, draft, one checklist read-back, write, check.
+Read `${CLAUDE_PLUGIN_ROOT}/skills/init/references/standards.md` in full and follow it: probe, draft, one question for the user's own rules, one checklist read-back, write, check.
 
 ### 7. Kanban board (question, optional)
 - **Already connected** (`ticket:` in `config.yml` has `provider` with `site`, or `org` and `project`): in a full run ask nothing and name the board in the report. In `dk:init ticket`, show the board and ask whether to keep it (`A`) or change it.

@@ -1,6 +1,6 @@
 # Step 6: standards
 
-Read at step 6 and for `dk:init standards`. One pass: probe, draft, one read-back, write, check.
+Read at step 6 and for `dk:init standards`. One pass: probe, draft, one question for the user's own rules, one read-back, write, check.
 
 ## Principle 0
 
@@ -25,18 +25,23 @@ With a code graph (`graph.graphify` true), use it to find your way (rule G1, `${
 - **An in-house library is always a recommended rule** (`U`: new code uses its components, with the component list; Do not flag: existing uses of what it replaces). It is the one kind of rule measured to change what the agent writes; a README or doc saying the same is no reason to leave it out, since the agent does not read them while it works a card. When an older version or framework controls (`mat-*`) are still used, the rule names which one new code uses, following the files added most recently, with the counts.
 - Recommend any other item only with evidence for it in this repo. Where two ways coexist and recent files do not clearly pick one, it is an unticked line with both counts; the user ticks it with the way they want.
 
+## The user's own rules (one question)
+
+Its own message, before the read-back, in a run of the whole step (not when `dk:init standards <a rule in words>` already gave the rule). Ask whether the user has rules of their own for this repo, on any subject, not only code: how to commit (author, message form, AI lines), branches and PRs, language, folders not to touch, tests. Give 2 or 3 examples that fit this repo, from what the probe saw; on a re-run, name the own rules already in `.dev-kit/standards/`.
+- `A` none now (they can be added later with `dk:init standards <a rule in words>`); Other: the rules in the user's own words, as many as they like in one answer. Ask once, no loop. Headless: `A`.
+- **Each rule in the user's words:** draft it as an item (trigger, what it asks, where, severity) and check it against the code: how many places follow it and how many do not; whether a tool, a kept rule or neighbouring code already covers it; how a reviewer can check it (a commit rule is read from `git log`, not from the diff). A rule on who commits covers author and committer: the item gives `git -c user.name=… -c user.email=… commit`, since `--author` alone leaves the committer as in the git config. Show it in the read-back as a ticked line with that evidence, in a group of its own. The user asked for it, so principle 0 does not drop it: say in the line when something already covers it, and let the user decide.
+
 ## The read-back (one question)
 
-Its own message, a checklist grouped as found in the code, from the kit, Do not flag:
+Its own message, a checklist grouped as your own rules, found in the code, from the kit, Do not flag:
 - `☑` will be written, `☐` will not (not recommended, or not offered with its command and count), each with ID, a few words, the evidence and, for repo items, severity and file. Print the file where an ID repeats across files.
 - `review/finding-quality` is always on; say so in one line.
-- Choices: `A` write as ticked (Recommended); `B` stop without writing; Other: `+ID` / `-ID` (`file#ID` when an ID repeats), a Do-not-flag line named in words, or a convention of the team in your own words.
-- **A convention in the user's words:** draft it as an item (trigger, what it asks, where, severity), check it against the code (how many places follow it and how many do not; whether a tool, a kept rule or neighbouring code already covers it, which principle 0 says not to write; whether a reviewer can check it from the diff at all), and show it as a new checklist line with that evidence.
+- Choices: `A` write as ticked (Recommended); `B` stop without writing; Other: `+ID` / `-ID` (`file#ID` when an ID repeats), a Do-not-flag line named in words, or one more rule in your own words (drafted and checked as above, shown as a new line).
 - After any change, show only the changed lines, then ask `A` / `B` / Other again. Write only after `A`; no reply is not a yes. Headless: take `A` and list the ticks as assumptions in the report.
 
 ## Write
 
 - Files follow `${CLAUDE_PLUGIN_ROOT}/templates/standard.md`. Repo items → `.dev-kit/standards/<topic>/<name>.md`, `id: <topic>/<name>` matching the path, `scope: project`, `status: experimental`. Kit files kept → `standards.kit` in `config.yml`; unticked kit items → `standards.disable`. Re-runs only add.
-- **IDs:** the topic's letter and a number, unique in the file, exactly as shown in the read-back: `A` architecture, `C` coding (date handling included), `T` testing, `S` security, `U` ui (in-house component libraries, translation files), `P` api, `D` data (stored data, schemas, migrations), `O` ops (environment, pipeline, dependency files), `R` process. A review-only check is one `## Review` line starting with its ID: `- V1 When the diff touches X, check Y → major`. Do-not-flag lines have no ID.
+- **IDs:** the topic's letter and a number, unique in the file, exactly as shown in the read-back: `A` architecture, `C` coding (date handling included), `T` testing, `S` security, `U` ui (in-house component libraries, translation files), `P` api, `D` data (stored data, schemas, migrations), `O` ops (environment, pipeline, dependency files), `R` process (commits, branches, PRs). A review-only check is one `## Review` line starting with its ID: `- V1 When the diff touches X, check Y → major`. Do-not-flag lines have no ID.
 - A rule goes under `## Implement` (or `## Design`) of the topic it is about, with its `## Review` line at its severity.
 - From the repo root run `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/check_standards.py` (run it, do not read it). On FAIL lines fix the files and run again, at most 3 times; put its last output in `init-report.md`.
