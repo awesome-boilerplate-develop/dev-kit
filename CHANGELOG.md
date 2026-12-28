@@ -1,6 +1,6 @@
 # dev-kit changelog
 
-## Unreleased
+## 1.23.0 (2026-12-28)
 
 - **The ways an external cause may behave are written down and checked (`dk:bug-fixer`):** in a real session with 1.22.1 the reply said "not confirmed", but the agent had again modelled one behaviour only, and its fix broke another that worked before, with verdict GO. The list was asked for in words and nothing looked at it. The report now has a **Reproduction** section: reproduced in the real thing, or with a model and one row per behaviour with its test and the result before and after the fix. `check_report.py` rejects a bug report without it, a model with a single behaviour and no reason, and GO when a behaviour fails after the fix. When the ticket does not say which steps show the bug, the skill asks before it changes code.
 - **Checked on the bug card that showed it** (Opus 5.6, private repo, same symptom given, own typing scenarios the sessions did not see): with 1.22.1 the only session tested one behaviour and its fix failed 5 of 8 scenarios. With this version 2 of 2 sessions listed 7 and 8 behaviours, and both fixes kept the right amount in every scenario of the reported symptom; one said GO, one NO-GO for a finding it could not settle alone. They took 16 minutes each (1.22.1: 17 in two turns). A plain bug on a small repo needs one line more.
