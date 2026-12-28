@@ -70,8 +70,8 @@ Khi không có `CONSTRAINTS.md`, `dk:pre-pr-check` vẫn đánh dấu các skip,
 **Dùng khi:** một ticket bug, kể cả bug hiệu năng (thứ gì đó chậm đi sau một thay đổi).
 
 **Các bước:**
-1. **Tái hiện và tìm nguyên nhân gốc.** Với bug khó hoặc bug hiệu năng, đọc part `systematic-debugging` hoặc `diagnosing-bugs` và làm theo.
-2. **Viết regression test** fail đúng lý do → sửa tại nguyên nhân gốc → test chuyển xanh.
+1. **Tái hiện và tìm nguyên nhân gốc.** Với bug khó hoặc bug hiệu năng, đọc part `systematic-debugging` hoặc `diagnosing-bugs` và làm theo. Sau đó `scripts/history.py <file>` cho biết những thẻ nào từng sửa file, kèm thẻ, spec và báo cáo, để biết quyết định cũ hoặc bản sửa dở dang trước khi sửa tiếp.
+2. **Liệt kê nơi đang dùng code** sắp sửa (`scripts/graph.py users`, gồm cả template), rồi **viết regression test** fail đúng lý do → sửa tại nguyên nhân gốc → test chuyển xanh.
 3. **Chạy các lệnh kiểm tra.** Commit trên feature branch (đang ở base branch thì tạo branch trước); message nêu nguyên nhân gốc.
 4. **Chạy `dk:pre-pr-check`.**
 
@@ -98,7 +98,7 @@ flowchart LR
 **Các bước:**
 1. **Làm rõ.** Nếu ticket mơ hồ, đọc part `grilling` và hỏi bạn theo lượt: mọi câu hỏi có thể hỏi ngay, đánh số, mỗi câu kèm câu trả lời đề xuất. Nếu có thuật ngữ nghiệp vụ mới, đọc thêm part `domain-modeling`. Chỉ khi không ai trả lời được (chạy headless) thì nó mới tự chọn một phương án hợp lý và đánh dấu là giả định.
 2. **Viết spec** `.dev-kit/specs/<feature>.md` theo `templates/spec.md`: mục tiêu, quy tắc, interface, tiêu chí chấp nhận, ngoài phạm vi, và một mục **Decisions** (câu hỏi, câu trả lời, ai quyết định hoặc "assumption").
-3. **Làm test trước** (part `test-driven-development`), lần lượt từng hành vi trong tiêu chí chấp nhận: viết test, chạy và thấy assertion trượt, viết code vừa đủ, thấy xanh, commit. Mỗi hành vi có một dòng trong bảng **Test first** của báo cáo (test, trích nguyên lỗi đỏ, commit), do `test_first.py` ghi ngay sau commit đó; `check_report.py` không cho qua báo cáo thiếu bảng này. Type, migration, bản dịch, cấu hình và layout thuần không cần test riêng. Cách chia việc theo rule C1:
+3. **Làm test trước** (part `test-driven-development`), lần lượt từng hành vi trong tiêu chí chấp nhận: viết test, chạy và thấy assertion trượt, viết code vừa đủ, thấy xanh, commit. Mỗi hành vi có một dòng trong bảng **Test first** của báo cáo (test, trích nguyên lỗi đỏ, commit), do `test_first.py` ghi ngay sau commit đó; `check_report.py` không cho qua báo cáo thiếu bảng này. Type, migration, bản dịch, cấu hình và layout thuần không cần test riêng. Cách chia việc theo rule C1: Trước khi sửa code có sẵn, nó tra các thẻ từng sửa file đó (`scripts/history.py`) và mọi nơi đang dùng nó (`scripts/graph.py users`).
    - **Việc nhỏ:** chạy các vòng đó ngay trong session, trên feature branch: đang ở base branch thì tạo branch trước commit đầu tiên, vì `<base>...HEAD` rỗng thì pre-pr-check không có gì để review.
    - **Việc lớn** (hơn 3 task hoặc nhiều module): dùng các part theo thứ tự: `writing-plans` → `using-git-worktrees` → `subagent-driven-development`, dừng trước bước finishing của SDD. Bước 5 chạy `dk:pre-pr-check` trong worktree, trên feature branch, trước khi merge; chỉ khi GO thì `finishing-a-development-branch` mới đưa ra các lựa chọn (merge, PR, giữ branch) để bạn chọn; khi không có ai trả lời thì giữ nguyên branch.
 4. **Dùng thử màn hình**, khi diff có đổi giao diện: mở lên, làm từng thao tác trong tiêu chí nghiệm thu bằng con trỏ và bàn phím thật, xem ảnh chụp, và sửa chỗ sai theo cách viết test trước (`rules/ui-check.md`). Báo cáo có dòng **UI check**; `check_report.py` không nhận "no screen changed" khi diff có file giao diện. Không mở được thì dòng đó ghi lý do và bạn được nhờ thử.

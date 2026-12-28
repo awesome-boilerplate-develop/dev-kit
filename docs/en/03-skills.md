@@ -67,8 +67,8 @@ Without `CONSTRAINTS.md`, `dk:pre-pr-check` still flags new skips, suppressions,
 **Use when:** a bug ticket, including performance bugs (something got slower after a change).
 
 **Steps:**
-1. **Reproduce and find the root cause.** For a hard bug or a performance bug, read the `systematic-debugging` or `diagnosing-bugs` part and follow it.
-2. **Write a regression test** that fails for the right reason → fix at the root cause → test goes green.
+1. **Reproduce and find the root cause.** For a hard bug or a performance bug, read the `systematic-debugging` or `diagnosing-bugs` part and follow it. `scripts/history.py <file>` then shows which tickets changed the file before, with their ticket, spec and report, so an earlier decision or a half-finished fix is known before the new one.
+2. **List who uses the code** it will change (`scripts/graph.py users`, templates included), then **write a regression test** that fails for the right reason → fix at the root cause → test goes green.
 3. **Run the check commands.** Commit on a feature branch (on the base branch it creates one first); the message states the root cause.
 4. **Run `dk:pre-pr-check`.**
 
@@ -95,7 +95,7 @@ flowchart LR
 **Steps:**
 1. **Clarify.** If the ticket is ambiguous, read the `grilling` part and ask you in rounds: every question it can ask now, numbered, each with a recommended answer. If there are new business terms, also read the `domain-modeling` part. Only when nobody can answer (headless run) does it pick a reasonable option itself and mark it as an assumption.
 2. **Write the spec** `.dev-kit/specs/<feature>.md` per `templates/spec.md`: goal, rules, interface, acceptance criteria, out of scope, and a **Decisions** section (question, answer, who decided or "assumption").
-3. **Implement test first** (part `test-driven-development`), one behavior of the acceptance criteria at a time: write its test, run it and see the assertion fail, write just enough code, see it green, commit. Each behavior gets a row in the report's **Test first** table (test, the failure quoted, commit), written by `test_first.py` right after its commit, and `check_report.py` rejects a report without it. Types, migrations, translations, configuration and pure layout need no test of their own. The split follows rule C1:
+3. **Implement test first** (part `test-driven-development`), one behavior of the acceptance criteria at a time: write its test, run it and see the assertion fail, write just enough code, see it green, commit. Each behavior gets a row in the report's **Test first** table (test, the failure quoted, commit), written by `test_first.py` right after its commit, and `check_report.py` rejects a report without it. Types, migrations, translations, configuration and pure layout need no test of their own. The split follows rule C1: Before it changes existing code it looks up the tickets that changed the file (`scripts/history.py`) and everything that uses it (`scripts/graph.py users`).
    - **Small work:** the cycles run right in the session, on a feature branch: on the base branch it creates one before the first commit, since an empty `<base>...HEAD` leaves pre-pr-check nothing to review.
    - **Large work** (more than 3 tasks or several modules): use the parts in order: `writing-plans` → `using-git-worktrees` → `subagent-driven-development`, stopping before SDD's own finishing step.
 4. **Use the screen**, when the diff changes one: open it, do each action of the acceptance criteria with a real pointer and keyboard, look at screenshots, and fix what is wrong with a test first (`rules/ui-check.md`). The report has a **UI check** line; `check_report.py` does not accept "no screen changed" when the diff has screen files. If it cannot be opened, the line says why and you are asked to try it.

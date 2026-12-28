@@ -70,8 +70,8 @@
 **使用场景：** bug 工单，包括性能 bug（某次改动之后变慢了）。
 
 **步骤：**
-1. **复现并找到根因。** 对于难的 bug 或性能 bug，读取 `systematic-debugging` 或 `diagnosing-bugs` part 并照做。
-2. **写一个回归测试**，使其因正确的原因而失败 → 在根因处修复 → 测试变绿。
+1. **复现并找到根因。** 对于难的 bug 或性能 bug，读取 `systematic-debugging` 或 `diagnosing-bugs` part 并照做。随后 `scripts/history.py <file>` 会列出以前改过该文件的工单及其 spec 和报告，以便在修复前了解之前的决定或未完成的修复。
+2. **列出使用该代码的地方**（`scripts/graph.py users`，包括模板），然后**写一个回归测试**，使其因正确的原因而失败 → 在根因处修复 → 测试变绿。
 3. **运行检查命令。** 在 feature 分支上提交（若在基础分支上，先创建一个）；commit message 要写明根因。
 4. **运行 `dk:pre-pr-check`。**
 
@@ -98,7 +98,7 @@ flowchart LR
 **步骤：**
 1. **澄清。** 如果工单含糊不清，读取 `grilling` part，按轮次提问：当前能问的所有问题，编号，每个都附推荐答案。如果有新的业务术语，也读取 `domain-modeling` part。只有在没有人能回答时（headless 运行），它才自己选一个合理的方案，并标记为 assumption。
 2. **写 spec** `.dev-kit/specs/<feature>.md`，按 `templates/spec.md`：目标、rule、接口、验收标准、范围之外，以及一个 **Decisions** 部分（问题、答案、谁决定，或 “assumption”）。
-3. **测试先行地实现**（`test-driven-development` part），按验收标准中的行为逐个进行：写测试，运行并看到断言失败，写刚好够用的代码，看到通过，然后 commit。每个行为在报告的 **Test first** 表中占一行（测试、引用的失败信息、commit），由 `test_first.py` 在该 commit 之后立即写入，`check_report.py` 不接受缺少该表的报告。类型、迁移、翻译、配置和纯布局不需要单独的测试。工作拆分遵循 rule C1：
+3. **测试先行地实现**（`test-driven-development` part），按验收标准中的行为逐个进行：写测试，运行并看到断言失败，写刚好够用的代码，看到通过，然后 commit。每个行为在报告的 **Test first** 表中占一行（测试、引用的失败信息、commit），由 `test_first.py` 在该 commit 之后立即写入，`check_report.py` 不接受缺少该表的报告。类型、迁移、翻译、配置和纯布局不需要单独的测试。工作拆分遵循 rule C1：修改已有代码之前，它会查找改过该文件的工单（`scripts/history.py`）和所有使用它的地方（`scripts/graph.py users`）。
    - **小型工作：** 直接在 session 中执行这些循环，提交在 feature 分支上：若在基础分支上，第一次提交前先创建分支，因为 `<base>...HEAD` 为空时 pre-pr-check 没有可审查的内容。
    - **大型工作**（超过 3 个任务或涉及多个模块）：按顺序使用这些 part：`writing-plans` → `using-git-worktrees` → `subagent-driven-development`，在 SDD 自己的 finishing 步骤之前停下。第 4 步的 `dk:pre-pr-check` 在 worktree 中的 feature 分支上、合并之前运行；只有 GO 时 `finishing-a-development-branch` 才给出选项（合并、PR、保留分支）由你选择；无人回答时保留分支。
 4. **实际使用界面**（当 diff 改动了界面时）：打开界面，用真实的指针和键盘完成验收标准中的每个操作，查看截图，并以测试先行的方式修复问题（`rules/ui-check.md`）。报告中有一行 **UI check**；diff 含界面文件时，`check_report.py` 不接受 "no screen changed"。无法打开时写明原因，并请你试用。
