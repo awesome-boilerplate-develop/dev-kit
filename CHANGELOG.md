@@ -1,5 +1,10 @@
 # dev-kit changelog
 
+## Unreleased
+
+- **`dk:init` asks for your own rules:** the standards step has one open question for rules of any kind (commit author and message form, branches, PRs, language, tests), before the checklist. Until now they could only be typed under "Other" in the checklist, which nothing pointed out. One answer may hold several rules; each is drafted, checked against the repo and shown ticked for confirmation. `dk:init standards <a rule in words>` still adds one later. A rule on who commits covers author and committer, since `--author` alone leaves the committer as in the git config.
+- **Checked** (Opus 5.6, one run on a small repo): asked once with examples from the repo; one answer with four wishes became six rules in the checklist and in the standards file. In a real session on another repo, a commit rule given with `dk:init standards <a rule in words>` was followed in 2 of 2 commits.
+
 ## 1.21.1 (2026-12-28)
 
 - **The graph refreshes after code was removed (rule G1):** Graphify refuses to write a graph with fewer nodes than the old one, even one fewer, so `graph.py ready` and `review` failed from then on ("writing would shrink the graph") and the reviewers got no list of files outside the diff. Seen in a real session in which the agent rewrote its fix twice. `graph.py` now allows the smaller graph; an incomplete one is still refused. A graph that is stuck is repaired by the next `ready`.

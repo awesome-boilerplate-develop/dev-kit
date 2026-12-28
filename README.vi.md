@@ -138,7 +138,7 @@ Chi tiết theo từng CLI (nơi cài đặt, công cụ subagent, các lưu ý 
 
 ## Bắt đầu nhanh
 
-1. Mở repo của bạn bằng agent và nhờ nó **dùng `dk:init`**. Nó probe repo, rồi hỏi vài câu từng câu một (lệnh, index graph, một checklist tiêu chuẩn theo topic kèm các rule nó đề xuất từ code của bạn), tạo `.dev-kit/` và ghi lại test baseline hiện tại.
+1. Mở repo của bạn bằng agent và nhờ nó **dùng `dk:init`**. Nó probe repo, rồi hỏi vài câu từng câu một (lệnh, index graph, luật riêng của bạn, một checklist tiêu chuẩn theo topic kèm các rule nó đề xuất từ code của bạn), tạo `.dev-kit/` và ghi lại test baseline hiện tại.
 2. Giao thẻ cho nó theo tên:
 
    ```text
