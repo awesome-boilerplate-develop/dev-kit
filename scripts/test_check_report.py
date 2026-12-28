@@ -60,6 +60,23 @@ def story(*rows, without="none", controller="dk:story-runner", ui="- UI check: n
 ROW = "| staff cancel records staff | cancel.spec.ts › records staff | Expected \"staff\", received undefined | a1b2c3d |"
 
 
+
+def bug(how, *ways, only="no"):
+    """The Reproduction section of a bug-fixer report."""
+    table = "\n".join(ways)
+    return f"""### Reproduction (dk:bug-fixer)
+- Reproduced: {how}
+| How it may behave | Source | Test | Before the fix | After the fix |
+|---|---|---|---|---|
+{table}
+- Only one way: {only}
+
+"""
+
+
+WAY = "| sends the message again after it was handled | broker docs | a.test.js › resend | fails: 4 left, expected 7 | works |"
+
+
 class CheckReport(unittest.TestCase):
     def run_check(self, text, cwd, *args):
         path = pathlib.Path(cwd) / "report.md"
@@ -120,8 +137,33 @@ class CheckReport(unittest.TestCase):
         self.assertIn("says nothing about how the test failed", r.stdout)
 
     def test_other_controllers_need_no_test_first_table(self):
-        for c in ("dk:bug-fixer", "dk:pre-pr-check"):
-            r = self.check(f"> Controller: {c}\n\n" + report())
+        for c, extra in (("dk:bug-fixer", bug("in the real thing")), ("dk:pre-pr-check", "")):
+            r = self.check(f"> Controller: {c}\n\n{extra}" + report())
+            self.assertEqual(r.returncode, 0, r.stdout)
+
+    def test_bug_report_says_how_it_was_reproduced(self):
+        self.assertIn("no 'Reproduction' section", self.check("> Controller: dk:bug-fixer\n\n" + report()).stdout)
+        for how in ("", "in the real thing | with a model of <what cannot run here>", "with a model of <what cannot run here>", "yes"):
+            self.assertIn("Reproduction:", self.check(bug(how) + report()).stdout, how)
+
+    def test_a_model_needs_every_way_tested(self):
+        two = (WAY, "| sends the message again while the first is handled | broker docs | a.test.js › overlap | works | works |")
+        self.assertEqual(self.check(bug("with a model of the broker", *two) + report()).returncode, 0)
+        r = self.check(bug("with a model of the broker", WAY) + report())
+        self.assertIn("fewer than 2 ways", r.stdout)
+        r = self.check(bug("with a model of the broker", WAY, only="the protocol allows one resend after the acknowledgement") + report())
+        self.assertEqual(r.returncode, 0, r.stdout)
+        for row, said in (("| overlap | docs | - | works | works |", "names no test"), ("| overlap | docs | a.test.js | not run | works |", "Before the fix"),
+                          ("| overlap | docs | a.test.js | works | probably |", "After the fix"), ("| overlap | docs | a.test.js | works |", "has 4 cells")):
+            self.assertIn(said, self.check(bug("with a model of the broker", WAY, row) + report()).stdout, row)
+        r = self.check(bug("with a model of the broker", WAY, "| loses the message | guess | - | - | not covered: the broker keeps it on disk |") + report())
+        self.assertEqual(r.returncode, 0, r.stdout)
+
+    def test_a_way_the_fix_gets_wrong_is_no_go(self):
+        for before, after in (("works", "fails: 4 left, expected 7"), ("fails: 4", "fails: 4"), ("works", "not covered: rare")):
+            text = bug("with a model of the broker", WAY, f"| overlap | docs | a.test.js | {before} | {after} |")
+            self.assertIn("the fix is wrong for a way", self.check(text + report()).stdout, after)
+            r = self.check(text + report(verdict="NO-GO"))
             self.assertEqual(r.returncode, 0, r.stdout)
 
     def test_story_commit_must_be_on_the_branch(self):

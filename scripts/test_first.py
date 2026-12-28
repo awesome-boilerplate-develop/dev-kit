@@ -46,6 +46,7 @@ if report.is_file():
     text = report.read_text(encoding="utf-8")
 else:
     text = (pathlib.Path(__file__).resolve().parent.parent / "templates" / "report.md").read_text(encoding="utf-8")
+    text = re.sub(r"^### Reproduction.*?(?=^##? )", "", text, flags=re.S | re.M)  # that section is for dk:bug-fixer only
 lines = text.splitlines()
 start = next((i for i, ln in enumerate(lines) if re.match(r"###? Test first", ln)), None)
 if start is None:

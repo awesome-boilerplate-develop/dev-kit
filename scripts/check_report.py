@@ -34,6 +34,10 @@ compile error alone, which shows no behaviour. The commit is a SHA, with --base 
 the "Without a test first" line. The table shows what the agent wrote down, not the order it worked in.
 It also needs the "UI check:" line under Tests: what was done on the screen, "not run: <reason>" or "no screen changed"; with --base the
 last one FAILs when the diff changes files that draw a screen.
+A dk:bug-fixer report (its Controller line, or any report with a "Reproduction" section) says "Reproduced: in the real thing" or "with a model of
+<what cannot run here>". A model needs the table How it may behave | Source | Test | Before the fix | After the fix with at least 2 rows, or a
+reason on the "Only one way" line; Before is works / fails, After is works / fails / not covered: <reason>. A way that fails after the fix needs
+Verdict NO-GO.
 A test under "## Also failing on the base branch" in .dev-kit/baseline.md needs proof (rule B1): "accepted by the user" on its line, or
 "base <short SHA>" with that test failing in .dev-kit/base-test-<short SHA>.log, the output of the one run on the base branch.
 With --base, "Depth: self" FAILs when the diff is larger than rule C2 allows (2 files, under 50 changed lines), unless the line says the user
@@ -332,6 +336,44 @@ elif test_first is not None:
                          for s in shas if not any(full.startswith(s) for full in on_branch)]
 
 
+WORKS, FAILS = re.compile(r"[\W_]*(works?|ok|pass(es|ed)?|đúng|chạy đúng|đạt)\b", re.I), re.compile(r"[\W_]*(fail(s|ed)?|wrong|breaks?|broken|sai|lỗi|hỏng)\b", re.I)
+broken_after = []  # ways the real thing may behave that the fix gets wrong
+reproduction = section("Reproduction")
+if reproduction is None and controller and re.search(r"dk:bug-fixer", controller.group(1)):
+    problems.append("a dk:bug-fixer report has no 'Reproduction' section: say whether the bug was reproduced in the real thing or with a model of it "
+                    "(templates/report.md)")
+elif reproduction is not None:
+    how = re.search(r"^\s*[-*]\s*\**Reproduced:?\**:?[ \t]*(.*)$", reproduction, re.M | re.I)
+    how = how.group(1).strip() if how else ""
+    ways = rows(reproduction)
+    if not re.search(r"\w", how) or "|" in how or re.search(r"model of\W*(<|$)", how):
+        problems.append("Reproduction: the 'Reproduced:' line says neither 'in the real thing' nor 'with a model of <what cannot run here>' "
+                        "(not a dk:bug-fixer report: delete the section)")
+    elif re.search(r"\bmodel of\b", how, re.I):
+        only = re.search(r"Only one way:[ \t]*([^\n]*)", reproduction, re.I)
+        if len(ways) < 2 and (not only or re.match(r"[\W_]*(no|none|n/a|không)?[\W_]*$|.*<\w+", only.group(1), re.I)):
+            problems.append("Reproduction: a model with fewer than 2 ways the real thing may behave: find the others that give the reported symptom or "
+                            "are in use today, test each on the old and the new code, or say on the 'Only one way' line why there is no other")
+    elif not re.search(r"\bin the real thing\b", how, re.I):
+        problems.append(f"Reproduction: write 'in the real thing' or 'with a model of <what cannot run here>', not '{how[:60]}'")
+    for c in ways:
+        if len(c) != 5:
+            problems.append(f"Reproduction row has {len(c)} cells, the template has 5 (no | inside a cell): {c}")
+            continue
+        way, _, test, before, after = c
+        left_out = re.match(r"[\W_]*not covered\W+\w", after, re.I)
+        if not left_out and (not re.search(r"\w", test) or re.match(r"[\W_]*(none|n/a|no|không)[\W_]*$", test, re.I)):
+            problems.append(f"Reproduction row names no test: {way}")
+        if not left_out and not (WORKS.match(before) or FAILS.match(before)):
+            problems.append(f"Reproduction row: 'Before the fix' is not works / fails: run this test on the old code: {way}")
+        if not (left_out or WORKS.match(after) or FAILS.match(after)):
+            problems.append(f"Reproduction row: 'After the fix' is not works / fails / 'not covered: <reason>': {way}")
+        if FAILS.match(after):
+            broken_after.append(way)
+        elif left_out and WORKS.match(before):
+            broken_after.append(way)
+
+
 def fixed(status):
     m = re.match(r"fixed\b(.*)", status, re.I)
     return bool(m) and not re.search(r"\b(will|later|todo|pending|next|not yet|sau|sẽ|chưa)\b", m.group(1), re.I)
@@ -403,7 +445,9 @@ elif failed and verdict.group(1) != "NO-GO":
 elif dirty and verdict.group(1) != "NO-GO":
     problems.append(f"uncommitted changes outside .dev-kit/ ({', '.join(dirty[:5])}): the checks did not run on HEAD, so the verdict "
                     "is NO-GO until they are committed and the checks run again")
-elif not blockers and not failed and not dirty and verdict.group(1) == "NO-GO":
+elif broken_after and verdict.group(1) != "NO-GO":
+    problems.append(f"Reproduction: the fix is wrong for a way the real thing may behave, but the verdict is GO: {'; '.join(broken_after)}")
+elif not blockers and not failed and not dirty and not broken_after and verdict.group(1) == "NO-GO":
     problems.append("verdict NO-GO without an open certain blocker, a failing check or uncommitted changes")
 if base and verdict and verdict.group(1) == "GO":
     problems += unread_fixes()
