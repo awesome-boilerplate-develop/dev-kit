@@ -11,7 +11,8 @@ python3 scripts/test_check_parts.py     # tests of check_parts, check_standards,
 python3 scripts/test_check_standards.py
 python3 scripts/test_check_i18n.py
 python3 scripts/test_history_scan.py
-python3 scripts/test_graph_ready.py
+python3 scripts/test_history.py
+python3 scripts/test_graph.py
 python3 scripts/test_ticket.py          # dk:ticket script, no network
 ```
 

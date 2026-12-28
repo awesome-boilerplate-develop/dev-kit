@@ -20,7 +20,7 @@ dev-kit/
 ├── harness/                # per-CLI tool notes (Codex, Copilot, agy, OpenCode, omp)
 ├── rules/RULES.md          # the rule set: status + evidence
 ├── templates/              # spec.md, report.md, config.yml, baseline.md, standard.md, dogfood-log.md
-├── scripts/                # check_*.py, bump_version.py, ticket.py, test_*.py, graph.py
+├── scripts/                # check_*.py, bump_version.py, ticket.py, test_*.py, graph.py, history.py
 ├── UPSTREAM.md  LICENSES/  CHANGELOG.md  README.md  docs/
 ```
 
@@ -126,15 +126,16 @@ Source template: `templates/config.yml`. If the file exists, controllers use `co
 | Command (`scripts/graph.py …`) | What it does | Where controllers use it |
 |---|---|---|
 | `build` (via `dk:init`), `ready` | Builds or refreshes the Graphify graph in `.dev-kit/graph/`; in a git worktree, builds it when the main checkout has one | Every controller, once per session |
-| `users <Class.method>` | Every line that uses a function, class or field: `git grep` finds them, the graph sorts them into confirmed, likely and check | Before existing code is changed |
+| `users <Class.method>` | Every line that uses a function, class or field: `git grep` finds them, the graph sorts them into confirmed, likely and check; for an Angular directive, component or pipe also the templates that use its selector | Before existing code is changed |
 | `map` | The areas of the repo with their main parts and what they depend on, the central parts, the entry points | `brainstorm` and `story-runner`, before they ask or plan |
 | `def`, `callees`, `importers`, `outline`, `chain`, … | Questions to the graph | Finding code. bug-fixer traces from symptom to code; code-refactor records the blast radius in the report |
-| `review --base <base>` | Changed functions no test names, and the files outside the diff that use a changed function, with line numbers | `pre-pr-check`: once, handed to every reviewer |
+| `review --base <base>` | Changed functions no test names, and the files and templates outside the diff that use a changed function or its class, with line numbers | `pre-pr-check`: once, handed to every reviewer |
 
 - **One script in front of [Graphify](https://github.com/Graphify-Labs/graphify):** it installs a pinned version of its own in `~/.dev-kit/tools/`, passes no API keys on (Graphify would send documents to an LLM), stops Graphify from updating skills in your home folder, and keeps its files out of the repo.
 - **CLI only:** no MCP server, no hooks, no instruction files written, so no added baseline context.
 - **Playbook:** the commands are detailed in [`rules/graph-playbook.md`](../../rules/graph-playbook.md): §1 update, §2 find code, §3 blast radius, §4 existing tests, §5 refactor, §6 module map, §7 review. The 4 controllers and 8 parts each have one line pointing to the right section.
-- **Repo without a graph:** controllers skip this step.
+- **Repo without a graph:** controllers skip this step; `users` still lists text matches.
+- **From code to documents:** the graph holds code only. `scripts/history.py <file>` lists the tickets that changed a file, from the commit messages, with their ticket, spec and report in `.dev-kit/`. It needs no graph and no LLM, and is as good as the commit messages: a commit without a ticket number leads nowhere.
 - **Measured result:** see [06](06-evidence.md), "Graphify instead of codegraph and code-review-graph". The graph alone misses most callers, so `users` lets grep find and the graph only sorts.
 
 ## 2.7 Exchange formats between steps

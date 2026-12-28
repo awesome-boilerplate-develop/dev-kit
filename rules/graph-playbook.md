@@ -13,9 +13,10 @@ Never call `graphify` directly, and never run its `install`, `hook` or `extract`
 grep finds, the graph sorts. `graph users <name>` lists every line `git grep` finds, tracked or new, and sorts the files by what the graph knows. Measured on 80 functions of a TypeScript repo (real uses by the type checker): no file missed, and of the files listed as
 - **confirmed** (a call in the graph) 58 of 58 use the function;
 - **likely** (the file also names its class or a relative of it, or imports its file) 6 in 10;
-- **check** (the same name as text) 3 in 100: other classes, but also templates, dependency injection and strings, which no graph sees.
+- **check** (the same name as text) 3 in 100: other classes, but also templates, dependency injection and strings, which no graph sees;
+- **template**: for an Angular directive, component or pipe, the files that use it through its selector or pipe name. They never name the class.
 
-So open the confirmed and likely files; for `check`, read the printed line. **Before you rename or delete, no group may be skipped.**
+So open the confirmed, likely and template files; for `check`, read the printed line. **Before you rename or delete, no group may be skipped.**
 
 ## §2 Locate code
 - A repo or area you do not know yet: `graph map` (areas with their main parts and what they depend on, central parts, entry points).
@@ -40,7 +41,7 @@ Run the tests found here first, then the full check command.
 - Where new code belongs: `graph map`, then `graph outline <file>` and `graph importers <file>` for the files the plan touches, and `graph users` for each existing function it changes.
 
 ## §7 Review (pre-pr-check, code-review, task reviewers)
-- Once, in the main session: `graph review --base <base>` (it refreshes the graph itself). It lists the changed functions no test names, and the files **outside the diff** that use a changed function. Give the whole output to every reviewer; its first line goes into the report.
+- Once, in the main session: `graph review --base <base>` (it refreshes the graph itself). It lists the changed functions no test names, and the files and templates **outside the diff** that use a changed function or its class. Give the whole output to every reviewer; its first line goes into the report.
 - Every reviewer: the diff does not show those outside files, so open each one at the line given and decide whether the new behaviour is right for it. For a field or constant that now holds something else, which the list leaves out, run `graph users <Class.field>` and check its readers.
 - Spec axis / test engineer: each function listed as not named by any test is a question, not a finding: look for a test that reaches it through a caller or the screen. Without one, it must be covered or explained.
 - Standards axis: `git grep -nw <name>` on new functions, for code nothing calls (Speculative Generality).

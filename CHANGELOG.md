@@ -1,5 +1,12 @@
 # dev-kit changelog
 
+## Unreleased
+
+- **From a file to its tickets:** new `scripts/history.py <file>` lists the tickets that changed a file, from the commit messages (Jira keys, `#123`, Azure DevOps numbers), each with its ticket, spec, plan and report in `.dev-kit/`. `dk:bug-fixer` runs it before it decides on a fix, `dk:story-runner` before it changes an existing file. It is local, uses no LLM and needs no graph. On a private Angular repo 150 of 203 source files lead to a ticket this way; linking the same documents through the graph found code for 0 of 11 tickets, because tickets are written in the user's words and name no function.
+- **`graph.py users` finds templates (rule G1):** an Angular directive, component or pipe is used in HTML through its selector, so neither the class name nor the graph led there. `users` lists those files in a new group *template*, and `graph.py review` names the ones outside the diff.
+- **`graph.py users` stands in the step that edits code:** in two sessions on a real repo no agent called it, because `dk:bug-fixer` and `dk:story-runner` only pointed to the playbook. Both now give the command itself; without a graph it lists text matches.
+- **Checked on a small repo** (Opus 5.6, 3 runs of one bug card each, whose obvious fix would undo an earlier ticket): the new version ran both commands before the fix in 3 of 3, and in 2 of 2 story runs. No measured gain: 1.20.2 also kept the earlier decision in 3 of 3, at the same cost (0.93 and 0.94 USD per run); with a handful of source files and one ticket it found the ticket by itself.
+
 ## 1.20.2 (2026-12-27)
 
 - **One run on the base branch, from the first check on (rule B1):** a `dk:bug-fixer` session ran the full suite 15 times, 13 of them to find out whether one failing test was unstable. The one-run rule stood only in `dk:pre-pr-check`, and the failure came in the check before it. `dk:bug-fixer`, `dk:story-runner` and `dk:code-refactor` now state it where they name the check command, and point to the steps in `dk:pre-pr-check`. Measured on a small repo with one unstable test (Opus 5.6, 3 runs each): the new text ran the base branch exactly once in 3 of 3, with 3–4 runs of the suite in total; 1.20.1 ran the suite 83 times in one run and never checked the base branch in the other two, which still said GO.
