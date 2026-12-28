@@ -100,7 +100,7 @@ class Script(unittest.TestCase):
         self.assertEqual(self.run_(self.main, "build").stdout, "graph: ready (built)\n")
         self.assertEqual(self.run_(self.tree / "src", "ready").stdout, "graph: ready (built)\n")
         self.assertEqual(self.run_(self.tree, "ready").stdout, "graph: ready (refreshed)\n")
-        self.assertEqual(self.log.read_text().splitlines()[1:], [f"{self.tree} extract . --code-only --max-workers 4"] * 2)
+        self.assertEqual(self.log.read_text().splitlines()[1:], [f"{self.tree} extract . --code-only --allow-dedup-shrink --max-workers 4"] * 2)
         self.assertEqual(self.git(self.tree, "status", "--porcelain"), "")
 
     def test_an_index_of_the_earlier_tools_means_yes(self):
@@ -122,6 +122,13 @@ class Script(unittest.TestCase):
         self.assertEqual(self.run_(self.main, "review", "--base", "nope").stdout, "graph review failed: unknown base 'nope'\n")
         self.bin.unlink()
         self.assertIn("not installed", self.run_(self.main, "ready").stdout)
+
+    def test_a_graph_that_gets_smaller_is_still_refreshed(self):
+        # like Graphify: after code was removed it refuses to write the smaller graph, unless told that this is fine
+        self.bin.write_text(self.bin.read_text().replace('if [ "$1" = extract ]; then', """if [ "$1" = extract ]; then
+case "$*" in *--allow-dedup-shrink*) ;; *) if [ -f "$GRAPHIFY_OUT/graph.json" ]; then echo "writing would shrink the graph" >&2; exit 1; fi;; esac;"""))
+        self.run_(self.main, "build")
+        self.assertEqual(self.run_(self.main, "ready").stdout, "graph: ready (refreshed)\n")
 
     def test_review(self):
         self.run_(self.main, "build")

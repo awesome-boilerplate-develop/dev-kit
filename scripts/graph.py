@@ -86,7 +86,9 @@ def build(top):
     kit.mkdir(exist_ok=True)
     if not (kit / ".gitignore").exists():
         (kit / ".gitignore").write_text("*\n", encoding="utf-8")
-    r = graphify(top, "extract", ".", "--code-only", "--max-workers", WORKERS)
+    # Without the shrink flag Graphify refuses to write a graph with fewer nodes, so it stays stale after code was removed.
+    # An incomplete extraction is still refused.
+    r = graphify(top, "extract", ".", "--code-only", "--allow-dedup-shrink", "--max-workers", WORKERS)
     if r.returncode or not (top / OUT / "graph.json").is_file():
         said = [x for x in (r.stdout + "\n" + r.stderr).splitlines() if x.strip() and not x.lstrip().startswith("warning: skill at")]
         return (said or [f"exit {r.returncode}"])[-1][:200]

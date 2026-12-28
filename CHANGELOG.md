@@ -1,5 +1,9 @@
 # dev-kit changelog
 
+## Unreleased
+
+- **The graph refreshes after code was removed (rule G1):** Graphify refuses to write a graph with fewer nodes than the old one, even one fewer, so `graph.py ready` and `review` failed from then on ("writing would shrink the graph") and the reviewers got no list of files outside the diff. Seen in a real session in which the agent rewrote its fix twice. `graph.py` now allows the smaller graph; an incomplete one is still refused. A graph that is stuck is repaired by the next `ready`.
+
 ## 1.21.0 (2026-12-28)
 
 - **From a file to its tickets:** new `scripts/history.py <file>` lists the tickets that changed a file, from the commit messages (Jira keys, `#123`, Azure DevOps numbers), each with its ticket, spec, plan and report in `.dev-kit/`. `dk:bug-fixer` runs it before it decides on a fix, `dk:story-runner` before it changes an existing file. It is local, uses no LLM and needs no graph. On a private Angular repo 150 of 203 source files lead to a ticket this way; linking the same documents through the graph found code for 0 of 11 tickets, because tickets are written in the user's words and name no function.
