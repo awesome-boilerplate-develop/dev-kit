@@ -1,6 +1,6 @@
 # dev-kit changelog
 
-## Unreleased
+## 1.21.0 (2026-12-28)
 
 - **From a file to its tickets:** new `scripts/history.py <file>` lists the tickets that changed a file, from the commit messages (Jira keys, `#123`, Azure DevOps numbers), each with its ticket, spec, plan and report in `.dev-kit/`. `dk:bug-fixer` runs it before it decides on a fix, `dk:story-runner` before it changes an existing file. It is local, uses no LLM and needs no graph. On a private Angular repo 150 of 203 source files lead to a ticket this way; linking the same documents through the graph found code for 0 of 11 tickets, because tickets are written in the user's words and name no function.
 - **`graph.py users` finds templates (rule G1):** an Angular directive, component or pipe is used in HTML through its selector, so neither the class name nor the graph led there. `users` lists those files in a new group *template*, and `graph.py review` names the ones outside the diff.
