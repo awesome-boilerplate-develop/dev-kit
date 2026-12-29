@@ -38,7 +38,7 @@ Verdict: {verdict}
 """
 
 
-def story(*rows, without="none", controller="dk:story-runner", ui="- UI check: no screen changed"):
+def story(*rows, without="none", controller="dk:story-runner", ui="- UI check: no screen changed", shared="- Shared code: nothing of that kind was needed"):
     """A story-runner report with these rows in its Test first table."""
     table = "\n".join(rows)
     return f"""# Report: card
@@ -47,6 +47,7 @@ def story(*rows, without="none", controller="dk:story-runner", ui="- UI check: n
 
 ## Tests
 {ui}
+{shared}
 
 ### Test first (dk:story-runner)
 | Behaviour | Test | Red: what failed before the code | Commit |
@@ -304,6 +305,14 @@ class CheckReport(unittest.TestCase):
             r = self.check(story(ROW, ui=ui))
             self.assertEqual(r.returncode, 0, ui + r.stdout)
         self.assertNotIn("UI check", self.check(report()).stdout)  # other controllers' reports
+
+    def test_shared_code_line(self):
+        for line in ("", "- Shared code (dk:story-runner): ", "- Shared code (dk:story-runner): <reused: names; own: …>"):
+            self.assertIn("Shared code", self.check(story(ROW, shared=line)).stdout, line)
+        for line in ("- Shared code (dk:story-runner): reused: NumberInput", "- **Shared code:** own: digits.ts — searched 'numeric', none"):
+            r = self.check(story(ROW, shared=line))
+            self.assertEqual(r.returncode, 0, line + r.stdout)
+        self.assertNotIn("Shared code", self.check(report()).stdout)  # other controllers' reports
 
     def test_no_screen_changed_is_compared_with_the_diff(self):
         with tempfile.TemporaryDirectory() as d:
