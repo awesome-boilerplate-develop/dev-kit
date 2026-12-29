@@ -1,6 +1,6 @@
 # dev-kit changelog
 
-## Unreleased
+## 1.24.0 (2026-12-29)
 
 - **`dk:init` finds three more kinds of rules, for you to confirm:** where the repo keeps shared code (the rule names the places to search, not a list that goes out of date); tools that report only after the PR is open, such as a scanner or a review bot, with the rules of theirs that keep coming back in merged PRs; and how PRs are written here. Until now everything CI checks went to "Do not flag". In a real session that hid a scanner whose three open comments then blocked the merge. No tool, limit or host is hard-coded: a limit is written only with a source to cite. Reading old PRs needs a command-line tool that is already signed in; without one, init says what it could not read.
 - **Fact or habit:** what the repo proves is ticked in the checklist. What is only a habit of past PRs (short descriptions in 9 of 12) is marked `habit`, is not ticked, and is not written when nobody can answer.
