@@ -156,6 +156,29 @@ Sign in once per site or organisation, in your own terminal (the agent never see
 
 Two accounts on the same site: `--profile <name>` at login and `ticket.profile: <name>` in the repo's `.dev-kit/config.yml`. `ticket.py check` tells which account a repo uses. It also checks that the project exists.
 
+### Several repos from one home
+
+Work on several repos from one session: open the agent in a **home**, a folder with a `home.yml`, and name the card. A repo on its own needs none of this.
+
+| In the home | What it holds |
+|---|---|
+| `home.yml` | The repos, what each owns, what runs together (`templates/home.yml`) |
+| `AGENTS.md` | Short: "the repos are in home.yml; work with the dk skills" |
+| `standards/` | Rules shared by all repos, in the format of `templates/standard.md` |
+| `docs/` | How to run repos together, decisions for the whole system |
+| `work/` | Specs that cover several repos |
+
+1. Copy `templates/home.yml` into the folder and fill in the repos. They may lie inside the home (then list them in its `.gitignore`) or anywhere else.
+2. Set each repo up once with `dk:init` ("use dk:init for the repo charts"), and check that `home:` in its `.dev-kit/config.yml` names the home. Commands, base branch, baseline and the rules of that repo alone stay there.
+3. `python3 <dev-kit>/scripts/home.py check` lists what is missing; `home.py show` lists the repos and their state.
+4. In the home: `Use dk:story-runner for <card>, repo charts`. Without a repo name the agent proposes one and asks.
+
+What happens then:
+- **Where the code goes:** a small card gets a branch in the repo's checkout when that is free. A large card, or a checkout with your unfinished work, gets a git worktree in that repo. `worktree: always` in the repo's config asks for a worktree every time.
+- **Screens that need several repos** (a shell and its micro-frontends): `run:` names a file that says how to start them, `run_with:` the repos. The UI check opens the screen in the shell and shows that it runs the code of this card.
+- **`before_pr:`** commands (a scan, a full build) must pass, or the verdict is NO-GO.
+- **A card that touches several repos** is done one repo at a time; the reply names the parts left.
+
 ## 5.9 Keeping a trial log
 
 For each card, write one line in a copy of [`templates/dogfood-log.md`](../../templates/dogfood-log.md):

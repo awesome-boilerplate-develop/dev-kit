@@ -2,6 +2,7 @@
 kit_version: ""   # dev-kit version that wrote this file; dk:init sets it on every run
 base_branch: main
 home: ""         # folder with the home.yml of several repos (absolute or ~), or "" for a repo on its own
+worktree: auto   # auto: small work on a branch in this checkout, large work in a git worktree | always: a worktree for each card
 commands:
   check: ""   # one command that runs everything below that exists, e.g. "make check"
   test: ""

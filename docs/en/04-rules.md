@@ -93,6 +93,14 @@ Merging their results was confusing. Since 0.6.0, the reviewer prompts and agent
 
 In 1.1.0 the kit became strictly personal: `dk:init` used to add the index folders to `.gitignore` and ask what to commit, `using-git-worktrees` committed a `.gitignore` change, and `domain-modeling` / `constraint-driven-development` created files at the repo root. All of these would reach the team's repository.
 
+With a home of several repos (H1) there is one exception: files in the home (`home.yml`, `standards/`, `docs/`, `work/`) are meant to be committed, by you.
+
+### H1: Home of several repos
+
+> When `scripts/home.py` finds a home, follow `rules/home.md`: the session stays in the home, one target repo per card, work and commits only there, shared screens run with the repos they need, and the `before_pr` commands of `home.yml` are part of the verdict. Without a home the rule does nothing.
+
+**Why:** an agent started in one repo sees only that repo, and rules or run instructions shared by several repos end up copied into each. The pattern is described in [The Home Repo Pattern](https://aihero.dev/the-home-repo-pattern). How to set one up: [05](05-setup-and-usage.md).
+
 ### B1: Known-failure baseline
 
 > If tests were already red at `dk:init` and you accepted them, `.dev-kit/baseline.md` lists them. A check passes when nothing fails outside the list. A failure outside it is run once on the base branch: it fails there too → recorded as known; else it is a blocker. Never add to the list to make a change pass.

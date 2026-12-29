@@ -2,6 +2,8 @@
 
 For a branch that changes something a user sees. Tests that call component methods, and `element.click()` in JavaScript, pass on a control the user cannot reach: one hidden under another layer, cut off, or that only opens on hover.
 
+**In a home of several repos** (rule H1), when `home.py repo` prints `run:` or `run_with:`, follow `rules/home.md` §5 for steps 1 and 2: a screen that needs a host app is opened in it, so a missing host is no reason for `not run`.
+
 1. **Set the app up as its README says** before you start it. A fresh clone or git worktree has no ignored files: a missing `.env` (copy the main checkout's, else the example file; never overwrite one, never commit it) often shows as a blank page or a crash after sign-in. Sign in through the form, with the demo account when there is one, not by writing tokens into storage.
 2. **Open it** in the running app, or in the demo page or Storybook the repo already has. Use the browser tool this session has, else the Playwright or Cypress of the repo, else headless Chrome driven by a script outside the repo. Add no dependency, route or demo page for this unless the user agrees. Stop the server and the browser you started.
 3. **Do each action of the acceptance criteria** the way a user does: move the pointer to coordinates, then press (Playwright `mouse`, DevTools `Input.dispatchMouseEvent`), type with the keyboard, Tab and Escape where a popup or form is involved. Also one refused action (a missing permission, an invalid value).

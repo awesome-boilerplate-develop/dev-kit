@@ -424,3 +424,20 @@ Per-round reports are kept in the dev-kit lab (private), which is not published:
 - v0.3;
 - rule check on new tasks;
 - v0.4.
+
+## 6.7 Working from a home of several repos (H1)
+
+Sonnet 5.6, headless, 2026-12-29. A home with two small repos without dependencies: a page (`shell`) and the charts it loads (`charts`), one shared rule, one `before_pr` command. Most runs used the same small card.
+
+| Case | Result |
+|---|---|
+| Small card, repo named, checkout free | 3 of 3: branch in that checkout, shared rule applied, screen opened in the page, `before_pr` run, GO |
+| The checkout holds unfinished work | 3 of 3: git worktree in the repo, the unfinished work untouched |
+| `worktree: always` | 1 of 1: worktree |
+| Card does not name a repo, no one to answer | First wording of the rule: 0 of 1, it picked the right repo and did the work without asking. After `home.py` prints the rule at that point: 3 of 3 stop, change nothing and ask |
+| Card for both repos | 3 of 3 ask which goes first; after the answer, 3 of 3 change one repo and give the prompt for the other |
+| `before_pr` command fails | 3 of 3 finished runs say NO-GO |
+| Large card with subagents | 1 of 1: one worktree of the repo, all 7 subagents got its path, none of the home |
+| One repo without a home, against 1.25.0 | 4 of 4 finished runs pass the hidden test, 1.25.0 3 of 3; 0.29 and 0.31 USD per run; `rules/home.md` never read |
+
+In every run the home and the other repo were left without commits or changes. Two further runs (one without a home, one with the failing command) stopped early because the CLI refused edits in the lab's folder; they were repeated in another folder and are not counted. The repos are tiny, the card has no hidden trap and an interactive session was not tried, so this shows that the rules are followed, not that the code gets better.

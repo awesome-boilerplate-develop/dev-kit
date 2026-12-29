@@ -26,7 +26,7 @@ for f in pack.rglob("*.md"):
     for link in re.findall(r"\]\((?![a-z][a-z0-9+.-]*:|/)([^)#\s]+)", text):  # every relative link, with or without ./
         if not (f.parent / link).exists():
             bad.append(f"{f.relative_to(pack)}: broken link {link}")
-shared = ("**Commands.**", "**Graph (rule G1).**", "**Standards (rule T1).**", "**Outputs** (rule O1).")
+shared = ("**Home (rule H1).**", "**Commands.**", "**Graph (rule G1).**", "**Standards (rule T1).**", "**Outputs** (rule O1).")
 controllers = [f for f in sorted((pack / "skills").glob("*/SKILL.md")) if f.parent.name not in ("init", "brainstorm", "ticket")]
 skills = sorted((pack / "skills").glob("*/SKILL.md"))
 for start, files in [(s, controllers) for s in shared] + [(s, skills) for s in ("**Harness.**", "**Parts.**", "**Branch.**")]:
