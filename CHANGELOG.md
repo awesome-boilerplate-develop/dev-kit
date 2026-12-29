@@ -1,5 +1,10 @@
 # dev-kit changelog
 
+## Unreleased
+
+- **What tools report on PRs is remembered:** a scanner may delete its comment once it is fixed, so `dk:init` found nothing to learn from in 20 merged PRs of a real repo. New `scripts/pr_findings.py`: before the agent fixes a tool's comment on a PR it notes the PR, tool, rule and what it asks in `.dev-kit/pr-findings.md` (in the main checkout, also from a worktree). A rule seen on 2 or more PRs is suggested in the reply, with the `/dk:init standards …` command for it, and `dk:init` reads the same list. Nothing becomes a rule without the user's yes; a rule the user declines is not suggested again, nor is one a standard already covers. It works for any tool; people's comments are not noted.
+- **Checked** (Opus 5.6, small repo with made-up PRs): 2 of 2 sessions that opened a PR noted the finding and suggested the rule on its second PR without writing it. One session each: "no" was recorded, the suggested command led to a draft rule and a question, and `dk:init` with all comments gone from the host still offered the rule that came back on 3 PRs and left out the one seen once.
+
 ## 1.24.0 (2026-12-29)
 
 - **`dk:init` finds three more kinds of rules, for you to confirm:** where the repo keeps shared code (the rule names the places to search, not a list that goes out of date); tools that report only after the PR is open, such as a scanner or a review bot, with the rules of theirs that keep coming back in merged PRs; and how PRs are written here. Until now everything CI checks went to "Do not flag". In a real session that hid a scanner whose three open comments then blocked the merge. No tool, limit or host is hard-coded: a limit is written only with a source to cite. Reading old PRs needs a command-line tool that is already signed in; without one, init says what it could not read.

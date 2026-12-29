@@ -51,3 +51,4 @@ jobs:
           python scripts/test_check_i18n.py
           python scripts/test_history_scan.py
           python scripts/test_history.py
+          python scripts/test_pr_findings.py
