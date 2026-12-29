@@ -441,3 +441,14 @@ Sonnet 5.6, headless, 2026-12-29. A home with two small repos without dependenci
 | One repo without a home, against 1.25.0 | 4 of 4 finished runs pass the hidden test, 1.25.0 3 of 3; 0.29 and 0.31 USD per run; `rules/home.md` never read |
 
 In every run the home and the other repo were left without commits or changes. Two further runs (one without a home, one with the failing command) stopped early because the CLI refused edits in the lab's folder; they were repeated in another folder and are not counted. The repos are tiny, the card has no hidden trap and an interactive session was not tried, so this shows that the rules are followed, not that the code gets better.
+
+**`dk:init home`** (same day, model and repos, without the home files; the READMEs say how the two run together and that one needs a scan before a PR):
+
+| Case | Result |
+|---|---|
+| Interactive, every answer the recommended one | 4 of 4: five questions, all files written, `home.py check` OK, no change in either repo's `git status`; 0.15 USD |
+| What runs together | First wording: 1 of 2 left out that the charts are only seen through the page, so their UI check would have run alone. Reworded: 4 of 4 name both ways, in one run document |
+| No one to answer | 2 of 2 took the recommended answers and listed them. One also required the scan in the repo whose README does not ask for it |
+| An `AGENTS.md` and a file in `docs/` already there | 3 of 3 left unchanged, with the text to add in the reply |
+| Second run on a finished home | 1 of 1: no question, no file changed |
+| `dk:init` for one repo, started from the home | 1 of 1: set up in that repo and linked to the home |

@@ -168,7 +168,7 @@ Work on several repos from one session: open the agent in a **home**, a folder w
 | `docs/` | How to run repos together, decisions for the whole system |
 | `work/` | Specs that cover several repos |
 
-1. Copy `templates/home.yml` into the folder and fill in the repos. They may lie inside the home (then list them in its `.gitignore`) or anywhere else.
+1. In the folder that holds your repos, run `/dk:init home`. It finds the repos directly below, asks one question at a time and writes the files above; it overwrites nothing and commits nothing. Repos elsewhere: give their paths. Repos inside a home that is a git repo belong in its `.gitignore`; it prints the lines. You can also copy `templates/home.yml` and fill it in by hand.
 2. Set each repo up once with `dk:init` ("use dk:init for the repo charts"), and check that `home:` in its `.dev-kit/config.yml` names the home. Commands, base branch, baseline and the rules of that repo alone stay there.
 3. `python3 <dev-kit>/scripts/home.py check` lists what is missing; `home.py show` lists the repos and their state.
 4. In the home: `Use dk:story-runner for <card>, repo charts`. Without a repo name the agent proposes one and asks.

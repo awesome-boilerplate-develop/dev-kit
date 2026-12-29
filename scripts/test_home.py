@@ -295,5 +295,39 @@ class OtherScripts(Base):
         self.assertEqual(ticket.board_config(), {})
 
 
+class Scan(Base):
+    def test_a_folder_before_it_has_a_home(self):
+        (self.home / "home.yml").unlink()
+        self.write(self.home / ".gitignore", "/shell/\n")
+        (self.home / "notes").mkdir()
+        git(self.home / "shell", "remote", "add", "origin", "https://me:secret@example.com/o/shell.git")
+        git(self.charts, "remote", "add", "origin", "git@example.com:o/charts.git")
+        git(self.charts, "worktree", "add", "-q", str(self.home / "wt"), "-b", "f")
+        out = self.run_script(self.home, "scan")
+        self.assertIn("git: this folder is a repo\nhome.yml: none\n", out)
+        self.assertIn("repo: shell  not in home.yml  not set up  home not linked  git ignores it  clone: https://example.com/o/shell.git\n", out)
+        self.assertIn("repo: my charts  not in home.yml  dev-kit 1.25.0", out)
+        self.assertIn("not ignored: /my charts/  clone: git@example.com:o/charts.git\n", out)
+        self.assertIn(f"skipped: wt  worktree of {self.charts}\n", out)
+        self.assertNotIn("notes", out)
+        self.assertNotIn("secret", out)
+
+    def test_a_token_alone_in_the_address(self):
+        git(self.home / "shell", "remote", "add", "origin", "https://tok123@example.com/o/shell.git")
+        self.assertIn("clone: https://example.com/o/shell.git", self.run_script(self.home, "scan"))
+
+    def test_with_a_home(self):
+        out = self.run_script(self.home, "scan")
+        self.assertIn("home.yml: 2 repo(s)", out)
+        self.assertIn("repo: my charts  in home.yml as charts  dev-kit 1.25.0  home ok", out)
+        self.write(self.home / "home.yml", "version: 1\nrepos:\n  a: x\n")
+        self.assertIn("home.yml line 3", self.run_script(self.home, "scan", code=1))
+
+    def test_no_repos_and_another_tool(self):
+        self.write(self.tmp / "plain/home.yml", "- hosts: all\n")
+        self.assertEqual(self.run_script(self.tmp / "plain", "scan"),
+                         f"folder: {self.tmp / 'plain'}\ngit: none\nhome.yml: belongs to another tool\nno git repos directly below\n")
+
+
 if __name__ == "__main__":
     unittest.main()

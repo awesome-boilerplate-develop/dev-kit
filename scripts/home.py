@@ -1,8 +1,9 @@
 """The home of several repos: one folder with a home.yml that names the repos and what they share (standards, how they run together).
-Usage: python3 home.py show | repo [<name>] | check
+Usage: python3 home.py show | repo [<name>] | check | scan
   show          the home and one line per repo, with the state of its own .dev-kit/ (read now, never copied into home.yml)
   repo [<name>] one repo with absolute paths; without a name, the repo of the current directory, also from a git worktree
   check         problems in home.yml and in the links between the home and its repos
+  scan          the git repos directly below this folder, also before it has a home.yml (for dk:init home)
 The home is the nearest folder with a home.yml, from here up to the first git root; else the one `home:` in .dev-kit/config.yml
 names (in a worktree, also that of the main checkout). A home.yml without top-level `version:` and `repos:` belongs to another tool.
 Without a home every command prints "no home" and exits 0. Exits 1 on a home.yml that cannot be read or problems found, 2 on
@@ -377,11 +378,56 @@ def cmd_check(home, data):
     return 1 if problems else 0
 
 
+def cmd_scan(here):
+    """What dk:init home needs to know about this folder. A clone address is printed without the sign-in it may hold."""
+    top, _ = checkouts(here)
+    print(f"folder: {here}")
+    print("git: " + ("none" if not top else "this folder is a repo" if top == here else f"inside the repo {top}"))
+    known, file = {}, here / "home.yml"
+    if is_home(file):
+        known = {place(here, r["path"]): n for n, r in load(here)["repos"].items() if r.get("path")}
+        print(f"home.yml: {len(known)} repo(s)")
+    else:
+        print("home.yml: " + ("belongs to another tool" if file.exists() else "none"))
+    found = 0
+    for d in sorted(here.iterdir()):
+        if not d.is_dir() or not (d / ".git").exists():
+            continue
+        path, main_checkout = checkouts(d)
+        if path != d.resolve():
+            print(f"skipped: {d.name}  its .git cannot be read")
+            continue
+        if path != main_checkout:
+            print(f"skipped: {d.name}  worktree of {main_checkout}")
+            continue
+        found += 1
+        s = state(here, {"path": str(path)})
+        cells = [f"repo: {d.name}", f"in home.yml as {known[path]}" if path in known else "not in home.yml",
+                 f"dev-kit {s['kit'] or '(no version)'}" if s["ready"] else "not set up",
+                 {"none": "home not linked", "ok": "home ok"}.get(s["link"], f"home points to {s['link']}")]
+        if top:
+            tracked = git("ls-files", "-s", "--", d.name, cwd=here)
+            cells.append("submodule" if tracked.startswith("160000") else "git ignores it" if git("check-ignore", d.name, cwd=here)
+                         else f"not ignored: /{d.relative_to(top).as_posix()}/")
+        url = re.sub(r"^(\w+://)[^/@]*:[^/@]*@|^(https?://)[^/@]*@", lambda m: m.group(1) or m.group(2), git("remote", "get-url", "origin", cwd=path))
+        print("  ".join(cells + ([f"clone: {url}"] if url else [])))
+    if not found:
+        print("no git repos directly below")
+    return 0
+
+
 def main(argv):
     sys.stdout.reconfigure(encoding="utf-8")
-    if not argv or argv[0] not in ("show", "repo", "check") or len(argv) > (2 if argv[0] == "repo" else 1):
+    if not argv or argv[0] not in ("show", "repo", "check", "scan") or len(argv) > (2 if argv[0] == "repo" else 1):
         print(__doc__, file=sys.stderr)
         return 2
+    if argv[0] == "scan":
+        here = pathlib.Path.cwd().resolve()
+        try:
+            return cmd_scan(here)
+        except HomeError as e:
+            print(f"error: {here}: {e}")
+            return 1
     home, note = find()
     if not home:
         print("no home")
