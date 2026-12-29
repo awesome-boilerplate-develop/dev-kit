@@ -45,6 +45,8 @@ import urllib.parse
 import urllib.request
 import warnings
 
+import home as dk_home
+
 TIMEOUT = 30
 MAX_ATTACHMENT = 25 * 1048576
 # Fixed application id of Azure DevOps, the same in every tenant.
@@ -334,6 +336,12 @@ def request(url, auth, body=None, raw=False):
 
 
 # ---------- settings and credentials ----------
+
+def board_config():
+    """The ticket: section of .dev-kit/config.yml; in a home without one, that of its home.yml."""
+    cfg, shared = read_config(), pathlib.Path("home.yml")
+    return cfg or (read_config(shared) if dk_home.is_home(shared) else cfg)
+
 
 def read_config(path=None):
     """The flat `ticket:` section of .dev-kit/config.yml; `types: { Bug: bug-fixer }`, or the same as an indented block
@@ -1283,7 +1291,7 @@ def main(argv):
         print(__doc__, file=sys.stderr)
         return 2
     try:
-        code = commands[argv[0]](list(argv[1:]), read_config(), os.environ)
+        code = commands[argv[0]](list(argv[1:]), board_config(), os.environ)
     except Fail as e:
         print(f"error: {e}", file=sys.stderr)
         return 1
