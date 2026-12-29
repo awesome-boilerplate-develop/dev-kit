@@ -88,7 +88,7 @@ class Find(Base):
         self.assertEqual(home.find(self.tmp / "wt"), (self.home, None))
         out = self.run_script(self.tmp / "wt", "repo")
         self.assertIn("repo: charts", out)
-        self.assertIn(f"worktree: {self.tmp / 'wt'}", out)
+        self.assertIn(f"this worktree: {self.tmp / 'wt'}", out)
         self.assertIn(f"path: {self.charts}\n", out)
 
     def test_relative_and_tilde_links(self):
@@ -173,6 +173,42 @@ class Commands(Base):
         cfg.write_text(cfg.read_text(encoding="utf-8").replace("npm test", "make t"), encoding="utf-8")
         self.assertIn("test: make t\n", self.run_script(self.home, "repo", "charts"))
 
+    def checkout(self):
+        out = self.run_script(self.home, "repo", "charts")
+        return next(x for x in out.splitlines() if x.startswith("checkout: "))
+
+    def test_checkout_free_or_busy(self):
+        git(self.tmp, "clone", "-q", "--bare", str(self.charts), str(self.tmp / "origin.git"))
+        git(self.charts, "branch", "-m", "dev")
+        git(self.charts, "remote", "add", "origin", str(self.tmp / "origin.git"))
+        git(self.charts, "push", "-q", "origin", "dev")
+        self.assertEqual(self.checkout(), "checkout: free (on dev)")
+        git(self.charts, "switch", "-q", "-c", "feat")
+        self.assertEqual(self.checkout(), "checkout: free (on feat)")
+        self.write(self.charts / "a.txt", "x\n")
+        self.assertIn("free", self.checkout())  # an untracked file does not follow a new branch into a commit by itself
+        git(self.charts, "add", "a.txt")
+        self.assertIn("busy: 1 uncommitted", self.checkout())
+        git(self.charts, "commit", "-q", "-m", "a")
+        self.assertIn("busy: on feat, not merged into origin/dev", self.checkout())
+        git(self.charts, "push", "-q", "origin", "feat:dev")
+        self.assertIn("free", self.checkout())
+        self.write(self.charts / "a.txt", "y\n")
+        git(self.charts, "switch", "-q", "--detach")
+        git(self.charts, "commit", "-q", "-am", "b")
+        self.assertIn("busy: 1 commit(s)", self.checkout())
+
+    def test_worktrees_rule_and_own_skills(self):
+        git(self.charts, "worktree", "add", "-q", str(self.tmp / "wt"), "-b", "feat/x")
+        (self.charts / ".claude/skills/verify").mkdir(parents=True)
+        cfg = self.charts / ".dev-kit/config.yml"
+        cfg.write_text(cfg.read_text(encoding="utf-8") + "worktree: always   # x\n", encoding="utf-8")
+        out = self.run_script(self.home, "repo", "charts")
+        self.assertRegex(out, r"(?m)^worktree: .*wt  on feat/x$")
+        self.assertIn("worktree rule: always\n", out)
+        self.assertIn("its own skills: ", out)
+        self.assertEqual(len([x for x in out.splitlines() if x.startswith("worktree: ")]), 1)
+
     def test_repo_unknown_or_missing(self):
         self.assertIn("its repos: shell, charts", self.run_script(self.home, "repo", "x", code=1))
         self.assertIn("no repo of", self.run_script(self.home, "repo", code=1))
@@ -234,6 +270,20 @@ class OtherScripts(Base):
         self.assertTrue(any("coding/nope" in x for x in lines), lines)
         self.assertTrue(any("C9" in x for x in lines), lines)
         self.assertFalse(any("C1" in x and "coding/shared" in x for x in lines), lines)
+
+    def test_report_needs_the_commands_before_a_pr(self):
+        def problems(rows, cwd):
+            self.write(self.tmp / "r.md", f"# R\n\n## Commands run\n| Command | Result |\n|---|---|\n{rows}\n")
+            return self.run_script(cwd, str(self.tmp / "r.md"), script="check_report.py", code=1)
+        out = problems("| npm test | PASS |", self.charts)
+        self.assertIn("requires `npm run scan -- --a=1,2`", out)
+        self.assertIn("requires `echo #1`", out)
+        self.assertNotIn("before a PR", problems("| `npm run scan -- --a=1,2` | PASS |\n| echo #1 | NOT RUN: no login |", self.charts))
+        self.assertNotIn("before a PR", problems("| npm test | PASS |", self.home / "shell"))
+        git(self.charts, "worktree", "add", "-q", str(self.tmp / "wt"), "-b", "f")
+        self.assertIn("requires `echo #1`", problems("| npm test | PASS |", self.tmp / "wt"))
+        self.write(self.home / "home.yml", "version: 1\nrepos:\n  a: x\n")
+        self.assertIn("home.yml line 3", problems("| npm test | PASS |", self.charts))
 
     def test_board_of_the_home(self):
         self.addCleanup(os.chdir, os.getcwd())

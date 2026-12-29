@@ -16,6 +16,8 @@ Prepare, never run controller logic. Re-running only checks and fills gaps; neve
 
 **Parts of a run.** `dk:init` runs steps 1–8. `dk:init index` runs step 4 (for example in a new worktree), `dk:init baseline` step 5 (the known-failure list may only shrink), `dk:init standards` step 6; `dk:init standards <a rule in words>` adds that one item (drafted and confirmed as in step 6). `dk:init ticket` runs step 7, to connect or change the board. `dk:init constraints` writes `.dev-kit/CONSTRAINTS.md` with part `constraint-driven-development` (`${CLAUDE_PLUGIN_ROOT}/parts/`), keeping its interview; skip it when the project has its own `CONSTRAINTS.md`.
 
+**One repo of a home.** Run `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/home.py show` (run it, do not read it). `no home` → skip. In a home, set up the repo the user names (none named: ask which of its `not set up` repos), run every command in that repo's folder, and write the home's path to `home:` in its `config.yml` (absolute, or with `~`). Rules `list_standards.py` lists as `team` come from the home: name them in step 6 and do not ask for them again.
+
 ## How to ask
 
 Find out from the code, the graph and the files first; never ask what they answer. Ask only the questions the steps name, **one per message**, and wait for the answer. Never ask permission to run a step. Each question is a reply the user can read (not only reasoning or a tool log):

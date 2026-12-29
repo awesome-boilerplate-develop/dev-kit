@@ -391,6 +391,10 @@ blockers = [c for c in certain if c[0].strip("*` ").lower() == "blocker" and not
 commands = rows(section("Commands run"))
 
 
+def plain(s):
+    return re.sub(r"[\W_]+", " ", re.sub(r"\x1b\[[0-9;]*[A-Za-z]", "", s)).strip().lower()
+
+
 def git_ok(*a):
     return subprocess.run(["git", *a], capture_output=True).returncode == 0
 
@@ -417,6 +421,13 @@ def unread_fixes():
                 out.append(f"fix {s} of a {c[0]} came after the last review ({last}): have a reviewer read {last}..HEAD before GO, "
                            f"then update the Last review line: {c[2]}")
     return out
+try:
+    for c in dk_home.before_pr(root):
+        if not any(plain(c) in plain(" ".join(row)) for row in commands):
+            problems.append(f"home.yml requires `{c}` before a PR, but Commands run has no row for it: run it on HEAD and add the row, "
+                            "or write 'NOT RUN: <reason>' as its result (rule H1)")
+except dk_home.HomeError as e:
+    problems.append(f"{e}: fix it, or the commands it requires before a PR stay unknown (rule H1)")
 if section("Commands run") is not None and not commands:
     problems.append("Commands run lists no check: run the check command and record its result")
 
@@ -460,10 +471,6 @@ elif not blockers and not failed and not dirty and not broken_after and verdict.
 if base and verdict and verdict.group(1) == "GO":
     problems += unread_fixes()
 
-
-
-def plain(s):
-    return re.sub(r"[\W_]+", " ", re.sub(r"\x1b\[[0-9;]*[A-Za-z]", "", s)).strip().lower()
 
 
 def unproven(entry):

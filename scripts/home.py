@@ -234,6 +234,36 @@ def standards(cwd="."):
     return (folder, None) if folder.is_dir() else (None, f"standards: {named} in {home / 'home.yml'} is no folder")
 
 
+def named_here(home, data, cwd="."):
+    """The name in home.yml of the repo here (a worktree counts as its repo), or None."""
+    here = checkouts(cwd)
+    return next((n for n, r in data["repos"].items() if r.get("path") and place(home, r["path"]) in here), None)
+
+
+def before_pr(cwd="."):
+    """The commands home.yml requires before a PR of the repo here."""
+    home, _ = find(cwd)
+    if not home:
+        return []
+    data = load(home)
+    return data["repos"].get(named_here(home, data, cwd), {}).get("before_pr", [])
+
+
+def busy(path, base):
+    """Why a new branch should not start in this checkout, or "" when it is free. In doubt it is busy."""
+    changed = git("status", "--porcelain", "--untracked-files=no", cwd=path).splitlines()
+    if changed:
+        return f"{len(changed)} uncommitted file(s)"
+    branch = git("branch", "--show-current", cwd=path)
+    if not base:
+        return "" if not branch else f"on {branch}, and the base branch is not known"
+    if branch in ("", base):
+        ahead = git("rev-list", "--count", f"origin/{base}..HEAD", cwd=path)
+        return f"{ahead} commit(s) not in origin/{base}" if ahead not in ("", "0") else ""
+    merged = subprocess.run(["git", "merge-base", "--is-ancestor", "HEAD", f"origin/{base}"], cwd=path, capture_output=True).returncode == 0
+    return "" if merged else f"on {branch}, not merged into origin/{base}"
+
+
 # ---------- commands ----------
 
 def state(home, repo):
@@ -269,9 +299,11 @@ def cmd_show(home, data):
 def cmd_repo(home, data, name):
     top, main = checkouts()
     if name is None:
-        name = next((n for n, r in data["repos"].items() if r.get("path") and place(home, r["path"]) in (top, main)), None)
+        name = named_here(home, data)
         if name is None:
             print(f"this folder is no repo of {home / 'home.yml'}; its repos: {', '.join(data['repos']) or 'none'}")
+            print("The user or the card names one of them: home.py repo <name>. Neither does, even if one looks obvious: ask the user "
+                  "before any branch or edit; with no one to answer, stop there, change nothing and say which one you would take.")
             return 1
     if name not in data["repos"]:
         print(f"no repo {name} in {home / 'home.yml'}; its repos: {', '.join(data['repos']) or 'none'}")
@@ -280,7 +312,7 @@ def cmd_repo(home, data, name):
     s = state(home, repo)
     out = [("repo", name), ("home", home), ("path", s["path"] or "(no path in home.yml)"), ("owns", repo.get("owns"))]
     if s["path"] and s["path"] == main and top != main:
-        out.append(("worktree", top))
+        out.append(("this worktree", top))
     if not s["there"]:
         out += [("state", "not on this machine"), ("clone", repo.get("clone"))]
     else:
@@ -288,6 +320,12 @@ def cmd_repo(home, data, name):
         kit = s["path"] / ".dev-kit"
         out += [(key, setting(s["text"], key, "commands")) for key in ("check", "test", "lint", "build")]
         out += [("base_branch", s["base"]), ("baseline", s["baseline"])]
+        why = busy(s["path"], s["base"])
+        out += [("checkout", f"busy: {why}" if why else f"free (on {git('branch', '--show-current', cwd=s['path']) or 'no branch'})"),
+                ("worktree rule", "always" if setting(s["text"], "worktree") == "always" else "auto")]
+        trees = re.findall(r"^worktree (.+)\n(?:HEAD .*\n)?(?:branch refs/heads/(.+))?", git("worktree", "list", "--porcelain", cwd=s["path"]), re.M)
+        out += [("worktree", f"{p}  on {b or 'no branch'}") for p, b in trees if pathlib.Path(p).resolve() != s["path"]]
+        out += [("its own skills", s["path"] / d) for d in (".claude/skills", ".agents/skills") if (s["path"] / d).is_dir()]
         out += [(label, kit / rel) for label, rel in (("config", "config.yml"), ("known failures", "baseline.md"), ("standards", "standards"),
                                                       ("specs", "specs"), ("reports", "reports")) if (kit / rel).exists()]
     for other in repo.get("run_with", []):
