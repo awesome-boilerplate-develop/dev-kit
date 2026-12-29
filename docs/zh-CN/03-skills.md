@@ -45,6 +45,7 @@
 - **探查，不提问**（有索引时优先用 graph）：in-house 库（内部包、使用它们的文件数与使用框架控件的文件数对比、最近的文件用什么、组件列表）；新代码必须经过的路径（后端调用的封装、权限 key 表、配置读取入口），且 agent 有可能绕过它们；一起变化的改动，来自 `scripts/history_scan.py`（一起变化的文件、每当某个目录新增文件就会变化的文件）；linter、编译器和 CI 已经强制执行的内容；以及 `applies_to` 匹配的 kit 文件，并用命令查找每个条目的触发条件（命令表明不存在触发条件的条目不提供，放入 `standards.disable`）。
 - **你自己的规则，一个开放问题：** 你希望这个仓库遵守的任何规则，不限于代码（提交的 author 和消息格式、分支、PR、语言、不能动的文件夹），一次回答可以写任意多条。agent 将每条起草为条目，与仓库对照（有多少处遵循、工具或相邻代码是否已覆盖、reviewer 如何检查），并在读回中以已勾选的行显示。“暂时没有”也是有效答案。
 - **一次读回：** 一份清单，推荐条目已勾选（☑），其余未勾选（☐），每行有 ID、几个字的说明、证据，仓库条目还有 severity 和文件；按“你自己的规则”“代码中发现的”“来自 kit 的”“Do not flag”分组。`A` 按勾选写入；`B` 停止；Other 接受 `+ID`/`-ID`（ID 重复时用 `file#ID`）、用文字写的 Do-not-flag 行，或用你自己的话再加一条规则。headless 运行采用 `A`。
+- **由你确认的建议：** 探查还会查找存放共享代码的文件夹（规则只写明去哪里找）、只在 PR 打开之后才给出结果的工具（扫描器、review 机器人），以及这个仓库的 PR 写法（模板；若有已登录的命令行工具可读取，则包括最近合并的 PR）。仓库能证明的条目默认勾选；仅仅是过往 PR 习惯的条目标记为 `habit`，不勾选。
 - **Severity 和 Do not flag 由 agent 起草，不单独提问：** 数据被写错或契约被破坏时为 blocker，用户看到错误行为时为 major，其余为 minor；Do-not-flag 列表来自工具已强制执行的内容和保留的 kit 文件。
 - **写入并检查：** 每个条目写入其所涉内容的主题文件，带 ID（主题字母加数字：`A` architecture、`C` coding、`U` ui、`O` ops…；仅用于 review 的检查用 `V`）；`scripts/check_standards.py` 检查这些文件，agent 修复直到输出 OK。
 - **之后追加：** `dk:init standards <用文字写的规则>` 以同样方式新增一个条目，例如在 review 发现 agent 反复犯的错误之后。
@@ -99,7 +100,7 @@ flowchart LR
 **步骤：**
 1. **澄清。** 如果工单含糊不清，读取 `grilling` part，按轮次提问：当前能问的所有问题，编号，每个都附推荐答案。如果有新的业务术语，也读取 `domain-modeling` part。只有在没有人能回答时（headless 运行），它才自己选一个合理的方案，并标记为 assumption。
 2. **写 spec** `.dev-kit/specs/<feature>.md`，按 `templates/spec.md`：目标、rule、接口、验收标准、范围之外，以及一个 **Decisions** 部分（问题、答案、谁决定，或 “assumption”）。
-3. **测试先行地实现**（`test-driven-development` part），按验收标准中的行为逐个进行：写测试，运行并看到断言失败，写刚好够用的代码，看到通过，然后 commit。每个行为在报告的 **Test first** 表中占一行（测试、引用的失败信息、commit），由 `test_first.py` 在该 commit 之后立即写入，`check_report.py` 不接受缺少该表的报告。类型、迁移、翻译、配置和纯布局不需要单独的测试。工作拆分遵循 rule C1：修改已有代码之前，它会查找改过该文件的工单（`scripts/history.py`）和所有使用它的地方（`scripts/graph.py users`）。
+3. **测试先行地实现**（`test-driven-development` part），按验收标准中的行为逐个进行：写测试，运行并看到断言失败，写刚好够用的代码，看到通过，然后 commit。每个行为在报告的 **Test first** 表中占一行（测试、引用的失败信息、commit），由 `test_first.py` 在该 commit 之后立即写入，`check_report.py` 不接受缺少该表的报告。类型、迁移、翻译、配置和纯布局不需要单独的测试。工作拆分遵循 rule C1：修改已有代码之前，它会查找改过该文件的工单（`scripts/history.py`）和所有使用它的地方（`scripts/graph.py users`）。在编写新的组件、指令或辅助函数之前，它会先在仓库中（包括其他功能）查找是否已有同样作用的代码，并在报告的 **Shared code** 行写明复用了什么，或为什么需要自己写。
    - **小型工作：** 直接在 session 中执行这些循环，提交在 feature 分支上：若在基础分支上，第一次提交前先创建分支，因为 `<base>...HEAD` 为空时 pre-pr-check 没有可审查的内容。
    - **大型工作**（超过 3 个任务或涉及多个模块）：按顺序使用这些 part：`writing-plans` → `using-git-worktrees` → `subagent-driven-development`，在 SDD 自己的 finishing 步骤之前停下。第 4 步的 `dk:pre-pr-check` 在 worktree 中的 feature 分支上、合并之前运行；只有 GO 时 `finishing-a-development-branch` 才给出选项（合并、PR、保留分支）由你选择；无人回答时保留分支。
 4. **实际使用界面**（当 diff 改动了界面时）：打开界面，用真实的指针和键盘完成验收标准中的每个操作，查看截图，并以测试先行的方式修复问题（`rules/ui-check.md`）。报告中有一行 **UI check**；diff 含界面文件时，`check_report.py` 不接受 "no screen changed"。无法打开时写明原因，并请你试用。

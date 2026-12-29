@@ -33,7 +33,8 @@ Test | Red: what failed before the code | Commit. The red cell quotes the failur
 compile error alone, which shows no behaviour. The commit is a SHA, with --base one of the branch. No row at all needs a reason on
 the "Without a test first" line. The table shows what the agent wrote down, not the order it worked in.
 It also needs the "UI check:" line under Tests: what was done on the screen, "not run: <reason>" or "no screen changed"; with --base the
-last one FAILs when the diff changes files that draw a screen.
+last one FAILs when the diff changes files that draw a screen. And it needs the "Shared code:" line: what was reused, what is its own and why, or
+"nothing of that kind was needed".
 A dk:bug-fixer report (its Controller line, or any report with a "Reproduction" section) says "Reproduced: in the real thing" or "with a model of
 <what cannot run here>". A model needs the table How it may behave | Source | Test | Before the fix | After the fix with at least 2 rows, or a
 reason on the "Only one way" line; Before is works / fails, After is works / fails / not covered: <reason>. A way that fails after the fix needs
@@ -299,6 +300,10 @@ if section("Test first") is not None or (controller and re.search(r"dk:story-run
         if screens:
             problems.append(f"UI check says 'no screen changed' but the diff has {', '.join(screens[:3])}: use the screen, or add why "
                             "nothing visible changed")
+    shared = re.search(r"^\s*[-*]\s*\**Shared code(?:\**[ \t]*\(dk:[\w-]+\))?\**:\**[ \t]*(.*)$", text, re.M | re.I)
+    if not shared or not shared.group(1).strip() or shared.group(1).strip().startswith("<reused"):
+        problems.append("the 'Shared code:' line under Tests is missing or empty: search for an existing component, directive or helper before "
+                        "keeping a new one, then name what was reused or why yours is needed, or write 'nothing of that kind was needed'")
 test_first = section("Test first")
 if test_first is None and controller and re.search(r"dk:story-runner", controller.group(1)):
     problems.append("a dk:story-runner report has no 'Test first' table: one row per behaviour, with the failure seen before its code")

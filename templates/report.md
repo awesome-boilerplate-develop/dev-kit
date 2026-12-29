@@ -9,6 +9,7 @@
 - Added: <test names>
 - Red before the fix / green after (bug fixes): <yes/no + how checked; the red run on the old code goes here, not under Commands run>
 - UI check: <how it was opened; each action done with the mouse or keyboard and what happened> | not run: <reason> | no screen changed
+- Shared code (dk:story-runner): <reused: names; own: name — what was searched for, what was found and why it does not fit> | nothing of that kind was needed
 
 ### Test first (dk:story-runner; other controllers delete this section)
 | Behaviour | Test | Red: what failed before the code | Commit |
