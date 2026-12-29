@@ -40,7 +40,7 @@
 
 ### Several repos for one developer (partly built)
 
-Built since 1.25: a home with `home.yml`, its `standards/` as the team layer, the controllers working from it, and `dk:init home`, which writes these files (rule H1, [05](05-setup-and-usage.md)). Not built: one run over all repos of a card. The text below is the earlier plan.
+Built in 1.26.0: a home with `home.yml`, its `standards/` as the team layer, the controllers working from it, and `dk:init home`, which writes these files (rule H1, [05](05-setup-and-usage.md)). Not built: one run over all repos of a card. The text below is the earlier plan.
 
 The current focus is one repo at a time: `dk:init` writes everything to that repo's `.dev-kit/standards/` (1.4.3). The next step, once single-repo use is solid, is to let one developer reuse rules across their own repos of the same product (for example several micro-frontends that share a control library and permission conventions).
 

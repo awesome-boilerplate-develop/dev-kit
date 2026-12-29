@@ -1,4 +1,4 @@
-<!-- i18n: source=docs/en/05-setup-and-usage.md source_commit=v1.25.0 review=machine -->
+<!-- i18n: source=docs/en/05-setup-and-usage.md source_commit=v1.26.0 review=machine -->
 [English](../en/05-setup-and-usage.md) | [Tiếng Việt](../vi/05-setup-and-usage.md) | 简体中文 | [日本語](../ja/05-setup-and-usage.md)
 
 > 本译文可能滞后于英文版；以英文版为准：[05-setup-and-usage.md](../en/05-setup-and-usage.md)。
@@ -158,6 +158,29 @@ Use skill dk:bug-fixer for this card:
 | Azure DevOps | `az login`（公司账号加 `--tenant <tenant>`）；Azure CLI 会自己刷新 token。 如果 az 已用无法访问该 organisation 的账号登录，请改用 PAT（见后）：重新运行 `az login` 会切换整台机器当前使用的账号。没有 Azure CLI 时：用在 `https://dev.azure.com/<org>/_usersSettings/tokens` 创建、权限为 Work Items (Read) 的 PAT 运行 `ticket.py login azure --org <org>`，或设置 `AZURE_DEVOPS_EXT_PAT` |
 
 同一站点上有两个账号：登录时用 `--profile <name>`，并在仓库的 `.dev-kit/config.yml` 中写 `ticket.profile: <name>`。`ticket.py check` 会告诉你仓库用的是哪个账号。 它也会检查项目是否存在。
+
+### 从一个 home 处理多个仓库
+
+在一个会话中处理多个仓库：在 **home**（含有 `home.yml` 的文件夹）中打开 agent，然后说明卡片。单独的仓库不需要这些。
+
+| home 中的内容 | 作用 |
+|---|---|
+| `home.yml` | 有哪些仓库、各自负责什么、哪些要一起运行（`templates/home.yml`） |
+| `AGENTS.md` | 简短说明：“仓库列在 home.yml 中；使用 dk skill 工作” |
+| `standards/` | 所有仓库共用的规则，格式见 `templates/standard.md` |
+| `docs/` | 如何一起运行这些仓库，以及针对整个系统的决定 |
+| `work/` | 涉及多个仓库的 spec |
+
+1. 在存放各仓库的文件夹中运行 `/dk:init home`。它会找出直接位于其下的仓库，一次问一个问题，然后写入上述文件；不会覆盖任何文件，也不会 commit。仓库在别处时，把路径告诉它。如果 home 本身是 git 仓库，其中的仓库应写入 home 的 `.gitignore`；它会打印要添加的行。你也可以复制 `templates/home.yml` 手动填写。
+2. 用 `dk:init` 对每个仓库设置一次（“use dk:init for the repo charts”），并检查其 `.dev-kit/config.yml` 中的 `home:` 是否指向该 home。命令、base branch、baseline 以及只属于该仓库的规则仍保存在那里。
+3. `python3 <dev-kit>/scripts/home.py check` 列出缺少的内容；`home.py show` 列出各仓库及其状态。
+4. 在 home 中：`Use dk:story-runner for <card>, repo charts`。如果没有写仓库名，agent 会提出一个并询问你。
+
+之后会发生什么：
+- **代码放在哪里：** 小卡片在仓库的 checkout 空闲时，直接在其中新建分支。大卡片，或 checkout 中有你未完成的工作时，会在该仓库中使用 git worktree。在仓库的配置中写 `worktree: always`，则每次都使用 worktree。
+- **需要多个仓库的界面**（一个 shell 及其微前端）：`run:` 指定说明如何启动的文件，`run_with:` 列出要一起运行的仓库。UI 检查会在 shell 中打开界面，并证明它运行的是这张卡片的代码。
+- **`before_pr:`** 中的命令（扫描、完整构建）必须通过，否则 verdict 为 NO-GO。
+- **涉及多个仓库的卡片** 每次只做一个仓库；回复中会列出剩余部分。
 
 ## 5.9 记录试用日志
 

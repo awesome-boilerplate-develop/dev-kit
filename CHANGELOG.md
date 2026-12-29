@@ -1,6 +1,6 @@
 # dev-kit changelog
 
-## Unreleased
+## 1.26.0 (2026-12-30)
 
 - **A home for several repos, the data part:** a folder with a `home.yml` names the repos, what each one owns, which run together and what must pass before a PR. Each repo keeps its own `.dev-kit/`, and the home reads it live instead of copying it. New `scripts/home.py` (`show`, `repo`, `check`) and `templates/home.yml`; `home:` in a repo's `.dev-kit/config.yml` links back. A linked repo with no `standards.team` of its own gets the `standards` folder of the home as its team layer, and `check_report.py` accepts those rule ids. `dk:ticket`'s script, run in the home, takes the board from `home.yml` when the home has none in `.dev-kit/config.yml`. Without a home nothing changes.
 - **`dk:init home` sets up the home:** run in the folder that holds the repos, it finds them (`home.py scan`), asks which belong to the home, what each owns, what runs together and what must pass before a PR, and writes `home.yml`, `AGENTS.md`, `CLAUDE.md`, `standards/`, `docs/` and `work/`. It never overwrites a file, commits nothing, and links the repos that are set up already after asking. `dk:init` in a repo below a home offers to link it.

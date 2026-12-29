@@ -1,4 +1,4 @@
-<!-- i18n: source=docs/en/05-setup-and-usage.md source_commit=v1.25.0 review=human -->
+<!-- i18n: source=docs/en/05-setup-and-usage.md source_commit=v1.26.0 review=human -->
 [English](../en/05-setup-and-usage.md) | Tiếng Việt | [简体中文](../zh-CN/05-setup-and-usage.md) | [日本語](../ja/05-setup-and-usage.md)
 
 > Bản dịch này có thể chậm hơn bản tiếng Anh; bản tiếng Anh ([docs/en/05-setup-and-usage.md](../en/05-setup-and-usage.md)) là bản chuẩn.
@@ -158,6 +158,29 @@ Use skill dk:bug-fixer for this card:
 | Azure DevOps | `az login` (thêm `--tenant <tenant>` với tài khoản công ty); Azure CLI tự làm mới token. Nếu az đang đăng nhập bằng một tài khoản không vào được organisation này, hãy dùng PAT (cách sau): chạy lại `az login` sẽ đổi tài khoản đang dùng của cả máy. Không có Azure CLI: `ticket.py login azure --org <org>` với PAT quyền Work Items (Read) tạo ở `https://dev.azure.com/<org>/_usersSettings/tokens`, hoặc `AZURE_DEVOPS_EXT_PAT` |
 
 Hai tài khoản trên cùng một site: `--profile <name>` khi đăng nhập và `ticket.profile: <name>` trong `.dev-kit/config.yml` của repo. `ticket.py check` cho biết repo đang dùng tài khoản nào. Lệnh này cũng kiểm tra project có tồn tại không.
+
+### Nhiều repo từ một home
+
+Làm việc với nhiều repo trong một phiên: mở agent trong một **home**, tức thư mục có `home.yml`, rồi nêu card. Repo đứng một mình không cần phần này.
+
+| Trong home | Chứa gì |
+|---|---|
+| `home.yml` | Các repo, mỗi repo phụ trách gì, repo nào chạy cùng nhau (`templates/home.yml`) |
+| `AGENTS.md` | Ngắn gọn: "các repo nằm trong home.yml; làm việc bằng các skill dk" |
+| `standards/` | Rule dùng chung cho mọi repo, theo định dạng của `templates/standard.md` |
+| `docs/` | Cách chạy các repo cùng nhau, các quyết định cho cả hệ thống |
+| `work/` | Spec trải trên nhiều repo |
+
+1. Trong thư mục chứa các repo của bạn, chạy `/dk:init home`. Nó tìm các repo nằm ngay bên dưới, hỏi từng câu một rồi ghi các file ở trên; không ghi đè gì và không commit gì. Repo nằm ở nơi khác: đưa đường dẫn cho nó. Nếu home là một git repo, các repo nằm bên trong cần có trong `.gitignore` của home; nó in sẵn các dòng cần thêm. Bạn cũng có thể chép `templates/home.yml` rồi tự điền.
+2. Thiết lập mỗi repo một lần bằng `dk:init` ("use dk:init for the repo charts"), rồi kiểm tra `home:` trong `.dev-kit/config.yml` của repo có trỏ về home không. Lệnh, base branch, baseline và các rule chỉ của repo đó vẫn nằm ở đó.
+3. `python3 <dev-kit>/scripts/home.py check` liệt kê những gì còn thiếu; `home.py show` liệt kê các repo và tình trạng của chúng.
+4. Trong home: `Use dk:story-runner for <card>, repo charts`. Nếu không nêu tên repo, agent đề xuất một repo và hỏi bạn.
+
+Sau đó:
+- **Code nằm ở đâu:** card nhỏ được tạo branch ngay trong checkout của repo khi checkout đang rảnh. Card lớn, hoặc checkout đang có việc dở của bạn, thì dùng git worktree trong repo đó. `worktree: always` trong config của repo yêu cầu luôn tạo worktree.
+- **Màn hình cần nhiều repo** (một shell và các micro-frontend): `run:` nêu file hướng dẫn cách khởi động, `run_with:` nêu các repo chạy cùng. Bước kiểm tra UI mở màn hình trong shell và chứng minh nó đang chạy code của card này.
+- **`before_pr:`** các lệnh ở đây (một lần scan, một lần build đầy đủ) phải đạt, nếu không verdict là NO-GO.
+- **Card chạm nhiều repo** được làm lần lượt từng repo; câu trả lời nêu các phần còn lại.
 
 ## 5.9 Ghi nhật ký dùng thử
 

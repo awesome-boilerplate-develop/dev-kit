@@ -1,4 +1,4 @@
-<!-- i18n: source=docs/en/05-setup-and-usage.md source_commit=v1.25.0 review=machine -->
+<!-- i18n: source=docs/en/05-setup-and-usage.md source_commit=v1.26.0 review=machine -->
 [English](../en/05-setup-and-usage.md) | [Tiếng Việt](../vi/05-setup-and-usage.md) | [简体中文](../zh-CN/05-setup-and-usage.md) | 日本語
 
 > この翻訳は英語版より遅れる場合があります。正式な内容は英語版です: [05-setup-and-usage.md](../en/05-setup-and-usage.md)
@@ -158,6 +158,29 @@ Use skill dk:bug-fixer for this card:
 | Azure DevOps | `az login`（会社アカウントは `--tenant <tenant>` を付ける）。トークンは Azure CLI が自分で更新します。 az がすでに、この organisation に入れないアカウントでサインインしている場合は、次の PAT を使います。`az login` をやり直すと、マシン全体で使うアカウントが切り替わります。Azure CLI がない場合: `https://dev.azure.com/<org>/_usersSettings/tokens` で作るスコープ Work Items (Read) の PAT で `ticket.py login azure --org <org>`、または `AZURE_DEVOPS_EXT_PAT` |
 
 同じサイトに 2 つのアカウントがある場合: ログイン時に `--profile <name>`、リポジトリの `.dev-kit/config.yml` に `ticket.profile: <name>`。`ticket.py check` でリポジトリがどのアカウントを使うか分かります。 プロジェクトが存在するかも確認します。
+
+### 1 つの home から複数のリポジトリを扱う
+
+1 つのセッションで複数のリポジトリを扱うには、**home**（`home.yml` のあるフォルダー）でエージェントを開き、カードを伝えます。単独のリポジトリには不要です。
+
+| home の中身 | 内容 |
+|---|---|
+| `home.yml` | リポジトリの一覧、それぞれの担当、一緒に動かすもの（`templates/home.yml`） |
+| `AGENTS.md` | 短い説明:「リポジトリは home.yml にある。dk の skill で作業する」 |
+| `standards/` | 全リポジトリ共通のルール。形式は `templates/standard.md` |
+| `docs/` | リポジトリを一緒に動かす方法、システム全体に関する決定 |
+| `work/` | 複数のリポジトリにまたがる spec |
+
+1. リポジトリを置いているフォルダーで `/dk:init home` を実行します。直下のリポジトリを見つけ、質問を 1 つずつ行い、上記のファイルを書きます。既存のファイルは上書きせず、コミットもしません。別の場所にあるリポジトリはパスを伝えてください。home が git リポジトリの場合、その中のリポジトリは home の `.gitignore` に入れます。追加する行は表示されます。`templates/home.yml` をコピーして手で書くこともできます。
+2. 各リポジトリを `dk:init` で一度設定し（「use dk:init for the repo charts」）、その `.dev-kit/config.yml` の `home:` が home を指しているか確認します。コマンド、base branch、baseline、そのリポジトリだけのルールはそこに残ります。
+3. `python3 <dev-kit>/scripts/home.py check` は足りないものを、`home.py show` はリポジトリとその状態を一覧にします。
+4. home で: `Use dk:story-runner for <card>, repo charts`。リポジトリ名がなければ、エージェントが 1 つ提案して尋ねます。
+
+その後の動き:
+- **コードの場所:** 小さなカードは、リポジトリの checkout が空いていればそこにブランチを作ります。大きなカードや、checkout に作業途中のものがある場合は、そのリポジトリの git worktree を使います。リポジトリの設定に `worktree: always` と書くと、毎回 worktree を使います。
+- **複数のリポジトリが必要な画面**（shell とそのマイクロフロントエンド）: `run:` は起動方法を書いたファイル、`run_with:` は一緒に動かすリポジトリを指定します。UI チェックは shell で画面を開き、このカードのコードが動いていることを示します。
+- **`before_pr:`** のコマンド（スキャン、フルビルド）は成功する必要があり、失敗すると verdict は NO-GO です。
+- **複数のリポジトリに関わるカード** は 1 リポジトリずつ進めます。残りの部分は返信に書かれます。
 
 ## 5.9 試用ログをつける
 

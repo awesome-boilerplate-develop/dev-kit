@@ -1,4 +1,4 @@
-<!-- i18n: source=docs/en/03-skills.md source_commit=v1.25.0 review=machine -->
+<!-- i18n: source=docs/en/03-skills.md source_commit=v1.26.0 review=machine -->
 [English](../en/03-skills.md) | [Tiếng Việt](../vi/03-skills.md) | 简体中文 | [日本語](../ja/03-skills.md)
 
 > 本译文可能滞后于英文版；以英文版为准：[03-skills.md](../en/03-skills.md)。
@@ -10,7 +10,7 @@
 | 块 | 含义 |
 |---|---|
 | **Parts** | 只有当某个步骤提到某个 part 时才去读它；part 不是 skill |
-| **Rules** | 应用 `rules/RULES.md` 中开启的 rule：F1、F2、C1、C2、B1、G1、T1、S1、O1，pre-pr-check 中还有 R1（[04](../en/04-rules.md)，英文） |
+| **Rules** | 应用 `rules/RULES.md` 中开启的 rule：F1、F2、C1、C2、B1、G1、T1、S1、O1、H1（仅在有多仓库 home 时），pre-pr-check 中还有 R1（[04](../en/04-rules.md)，英文） |
 | **Graph** | 如果仓库有代码图，按 rule G1 使用；没有则跳过 |
 | **Commands** | 如果存在 `.dev-kit/config.yml`，从中取检查命令和基础分支；否则使用仓库的默认分支（`origin/HEAD`，没有则 `main`）和测试命令，任一找不到时停下并提示运行 `/dk:init` |
 | **Outputs** | 一切都写入 `.dev-kit/`（rule O1）；最后按 `templates/report.md` 出一份报告；严重程度使用 blocker/major/minor 分级（rule S1） |

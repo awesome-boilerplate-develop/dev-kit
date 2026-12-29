@@ -1,4 +1,4 @@
-<!-- i18n: source=docs/en/06-evidence.md source_commit=v1.25.0 review=human -->
+<!-- i18n: source=docs/en/06-evidence.md source_commit=v1.26.0 review=human -->
 [English](../en/06-evidence.md) | Tiếng Việt
 
 > Bản dịch này có thể chậm hơn bản tiếng Anh; bản tiếng Anh là bản chính thức. Xem [bản tiếng Anh](../en/06-evidence.md).
@@ -426,3 +426,31 @@ Báo cáo từng vòng nằm trong lab của dev-kit (private), không được 
 - v0.3;
 - kiểm rule trên bài mới;
 - v0.4.
+
+## 6.7 Làm việc từ home của nhiều repo (H1)
+
+Sonnet 5.6, headless, 2026-12-29. Một home với hai repo nhỏ không có dependency: một trang (`shell`) và các biểu đồ nó tải (`charts`), một rule dùng chung, một lệnh `before_pr`. Phần lớn lần chạy dùng cùng một card nhỏ.
+
+| Trường hợp | Kết quả |
+|---|---|
+| Card nhỏ, có nêu repo, checkout rảnh | 3/3: branch trong checkout đó, áp dụng rule dùng chung, mở màn hình trong trang, đã chạy `before_pr`, GO |
+| Checkout đang có việc dở | 3/3: git worktree trong repo, việc dở được giữ nguyên |
+| `worktree: always` | 1/1: worktree |
+| Card không nêu repo, không có ai trả lời | Cách viết rule đầu tiên: 0/1, agent chọn đúng repo nhưng làm luôn mà không hỏi. Sau khi `home.py` in rule ngay tại điểm đó: 3/3 dừng, không đổi gì và hỏi |
+| Card cho cả hai repo | 3/3 hỏi làm repo nào trước; sau khi có câu trả lời, 3/3 chỉ sửa một repo và đưa prompt cho repo còn lại |
+| Lệnh `before_pr` thất bại | 3/3 lần chạy xong đều báo NO-GO |
+| Card lớn có subagent | 1/1: một worktree của repo, cả 7 subagent nhận đúng đường dẫn đó, không có worktree nào của home |
+| Một repo không có home, so với 1.25.0 | 4/4 lần chạy xong đạt test ẩn, 1.25.0 đạt 3/3; 0,29 và 0,31 USD mỗi lần; không lần nào đọc `rules/home.md` |
+
+Trong mọi lần chạy, home và repo còn lại không có commit hay thay đổi nào. Có thêm hai lần chạy (một không có home, một có lệnh thất bại) dừng sớm vì CLI từ chối sửa file trong thư mục của lab; chúng được chạy lại ở thư mục khác và không được tính. Các repo rất nhỏ, card không có bẫy ẩn và chưa thử phiên tương tác, nên kết quả này cho thấy rule được tuân theo, không cho thấy code tốt hơn.
+
+**`dk:init home`** (cùng ngày, cùng model và repo, bỏ các file của home; README nêu cách chạy hai repo cùng nhau và cho biết một repo cần scan trước PR):
+
+| Trường hợp | Kết quả |
+|---|---|
+| Có trả lời, câu nào cũng chọn phương án đề xuất | 4/4: năm câu hỏi, ghi đủ file, `home.py check` báo OK, `git status` của cả hai repo không đổi; 0,15 USD |
+| Repo nào chạy cùng nhau | Cách viết đầu tiên: 1/2 bỏ sót việc biểu đồ chỉ xem được qua trang, nên bước kiểm tra UI của chúng sẽ chạy một mình. Viết lại: 4/4 nêu đủ cả hai chiều, trong một tài liệu chạy chung |
+| Không có ai trả lời | 2/2 lấy các câu trả lời đề xuất và liệt kê chúng. Một lần còn bắt buộc scan ở repo mà README không yêu cầu |
+| Đã có sẵn `AGENTS.md` và một file trong `docs/` | 3/3 giữ nguyên, câu trả lời kèm đoạn cần thêm |
+| Chạy lần hai trên home đã xong | 1/1: không hỏi gì, không đổi file nào |
+| `dk:init` cho một repo, gọi từ home | 1/1: thiết lập trong repo đó và liên kết về home |

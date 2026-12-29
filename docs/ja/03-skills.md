@@ -1,4 +1,4 @@
-<!-- i18n: source=docs/en/03-skills.md source_commit=v1.25.0 review=machine -->
+<!-- i18n: source=docs/en/03-skills.md source_commit=v1.26.0 review=machine -->
 [English](../en/03-skills.md) | [Tiếng Việt](../vi/03-skills.md) | [简体中文](../zh-CN/03-skills.md) | 日本語
 
 > この翻訳は英語版より遅れる場合があります。正式な内容は英語版です: [03-skills.md](../en/03-skills.md)
@@ -10,7 +10,7 @@
 | ブロック | 意味 |
 |---|---|
 | **Parts** | ステップで言及されたときだけ part を読む。part は skill ではない |
-| **Rules** | `rules/RULES.md` で on になっている rule を適用する: F1、F2、C1、C2、B1、G1、T1、S1、O1、pre-pr-check では R1（[04](../en/04-rules.md)、英語） |
+| **Rules** | `rules/RULES.md` で on になっている rule を適用する: F1、F2、C1、C2、B1、G1、T1、S1、O1、H1（複数リポジトリの home があるときのみ）、pre-pr-check では R1（[04](../en/04-rules.md)、英語） |
 | **Graph** | リポジトリにコードグラフがあれば rule G1 に従って使い、なければ省略する |
 | **Commands** | `.dev-kit/config.yml` があればそこからチェックコマンドとベースブランチを取る。なければリポジトリの既定ブランチ（`origin/HEAD`、なければ `main`）とテストコマンドを使い、どちらかが見つからなければ「`/dk:init` を実行」と伝えて止まる |
 | **Outputs** | すべて `.dev-kit/` に書く（rule O1）。`templates/report.md` に沿ったレポートで終える。重大度は blocker/major/minor の尺度を使う（rule S1） |

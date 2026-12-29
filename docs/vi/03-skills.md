@@ -1,4 +1,4 @@
-<!-- i18n: source=docs/en/03-skills.md source_commit=v1.25.0 review=human -->
+<!-- i18n: source=docs/en/03-skills.md source_commit=v1.26.0 review=human -->
 [English](../en/03-skills.md) | Tiếng Việt | [简体中文](../zh-CN/03-skills.md) | [日本語](../ja/03-skills.md)
 
 > Bản dịch này có thể chậm hơn bản tiếng Anh; bản tiếng Anh ([docs/en/03-skills.md](../en/03-skills.md)) là bản chuẩn.
@@ -10,7 +10,7 @@ Bốn controller dùng chung các khối hành vi sau, đứng trước các bư
 | Khối | Ý nghĩa |
 |---|---|
 | **Parts** | Chỉ đọc một part khi một bước nhắc đến; part không phải là skill |
-| **Rules** | Áp dụng các rule đang bật trong `rules/RULES.md`: F1, F2, C1, C2, B1, G1, T1, S1, O1, và R1 trong pre-pr-check ([04](04-rules.md)) |
+| **Rules** | Áp dụng các rule đang bật trong `rules/RULES.md`: F1, F2, C1, C2, B1, G1, T1, S1, O1, H1 (chỉ khi có home của nhiều repo), và R1 trong pre-pr-check ([04](04-rules.md)) |
 | **Graph** | Nếu repo có code graph thì dùng theo rule G1; nếu không thì bỏ qua |
 | **Commands** | Lấy lệnh kiểm tra và base branch từ `.dev-kit/config.yml` nếu có; nếu không thì dùng nhánh mặc định của repo (`origin/HEAD`, không có thì `main`) và lệnh test của repo, và dừng lại với "chạy `/dk:init`" khi không tìm được một trong hai |
 | **Outputs** | Mọi thứ được ghi vào `.dev-kit/` (rule O1); kết thúc bằng một báo cáo theo `templates/report.md`; mức độ nghiêm trọng dùng thang blocker/major/minor (rule S1) |

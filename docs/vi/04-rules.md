@@ -1,4 +1,4 @@
-<!-- i18n: source=docs/en/04-rules.md source_commit=v1.25.0 review=human -->
+<!-- i18n: source=docs/en/04-rules.md source_commit=v1.26.0 review=human -->
 [English](../en/04-rules.md) | Tiếng Việt
 
 > Bản dịch này có thể chậm hơn bản tiếng Anh; bản tiếng Anh là bản chính thức. Xem [bản tiếng Anh](../en/04-rules.md).
@@ -95,6 +95,14 @@ Gộp kết quả của chúng rất lẫn lộn. Từ 0.6.0, các prompt review
 - `constraint-driven-development` tự sửa `CLAUDE.md`.
 
 Trong 1.1.0, kit trở nên hoàn toàn của riêng một người dùng: trước đó `dk:init` thêm các thư mục index vào `.gitignore` và hỏi nên commit gì, `using-git-worktrees` commit một thay đổi `.gitignore`, còn `domain-modeling` / `constraint-driven-development` tạo file ở gốc repo. Tất cả những thứ đó sẽ đi vào repository của team.
+
+Với home của nhiều repo (H1) có một ngoại lệ: các file trong home (`home.yml`, `AGENTS.md`, `CLAUDE.md`, `standards/`, `docs/`, `work/`) là để commit, và chính bạn commit.
+
+### H1: Home of several repos
+
+> When `scripts/home.py` finds a home, follow `rules/home.md`: the session stays in the home, one target repo per card, work and commits only there, shared screens run with the repos they need, and the `before_pr` commands of `home.yml` are part of the verdict. Without a home the rule does nothing.
+
+**Vì sao:** agent mở trong một repo chỉ thấy repo đó, còn các rule hay hướng dẫn chạy dùng chung cho nhiều repo thì bị chép vào từng repo. Mẫu này được mô tả trong [The Home Repo Pattern](https://aihero.dev/the-home-repo-pattern). Cách thiết lập: [05](05-setup-and-usage.md).
 
 ### B1: Known-failure baseline
 
