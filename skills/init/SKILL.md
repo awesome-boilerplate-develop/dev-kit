@@ -1,6 +1,6 @@
 ---
 name: init
-description: Set up dev-kit for this repo (commands, base branch, graph indexes, test baseline, standards, kanban board); add baseline, standards, index, ticket or constraints to redo one part.
+description: Set up dev-kit for this repo (commands, base branch, graph indexes, test baseline, standards, kanban board); add baseline, standards, index, ticket or constraints to redo one part, or home to set up a folder that holds several repos.
 disable-model-invocation: true
 ---
 
@@ -16,7 +16,9 @@ Prepare, never run controller logic. Re-running only checks and fills gaps; neve
 
 **Parts of a run.** `dk:init` runs steps 1–8. `dk:init index` runs step 4 (for example in a new worktree), `dk:init baseline` step 5 (the known-failure list may only shrink), `dk:init standards` step 6; `dk:init standards <a rule in words>` adds that one item (drafted and confirmed as in step 6). `dk:init ticket` runs step 7, to connect or change the board. `dk:init constraints` writes `.dev-kit/CONSTRAINTS.md` with part `constraint-driven-development` (`${CLAUDE_PLUGIN_ROOT}/parts/`), keeping its interview; skip it when the project has its own `CONSTRAINTS.md`.
 
-**One repo of a home.** Run `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/home.py show` (run it, do not read it). `no home` → skip. In a home, set up the repo the user names (none named: ask which of its `not set up` repos), run every command in that repo's folder, and write the home's path to `home:` in its `config.yml` (absolute, or with `~`). Rules `list_standards.py` lists as `team` come from the home: name them in step 6 and do not ask for them again.
+**A home for several repos.** `dk:init home` runs none of the steps below: read `${CLAUDE_PLUGIN_ROOT}/skills/init/references/home.md` in full and follow it. Started without `home` in a folder that is no git repo but has several directly below: say that `dk:init home` sets up such a folder, ask which one they mean, and with no one to answer stop there.
+
+**One repo of a home.** Run `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/home.py show` (run it, do not read it). `no home` → skip, unless the folder above the repo root has a `home.yml` with `version:` and `repos:`: then offer in the question of step 3 to link this repo to it. In a home, set up the repo the user names (none named: ask which of its `not set up` repos), run every command in that repo's folder, and write the home's path to `home:` in its `config.yml` (absolute, or with `~`). Rules `list_standards.py` lists as `team` come from the home: name them in step 6 and do not ask for them again.
 
 ## How to ask
 

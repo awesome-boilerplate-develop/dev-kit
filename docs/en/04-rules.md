@@ -93,7 +93,7 @@ Merging their results was confusing. Since 0.6.0, the reviewer prompts and agent
 
 In 1.1.0 the kit became strictly personal: `dk:init` used to add the index folders to `.gitignore` and ask what to commit, `using-git-worktrees` committed a `.gitignore` change, and `domain-modeling` / `constraint-driven-development` created files at the repo root. All of these would reach the team's repository.
 
-With a home of several repos (H1) there is one exception: files in the home (`home.yml`, `standards/`, `docs/`, `work/`) are meant to be committed, by you.
+With a home of several repos (H1) there is one exception: files in the home (`home.yml`, `AGENTS.md`, `CLAUDE.md`, `standards/`, `docs/`, `work/`) are meant to be committed, by you.
 
 ### H1: Home of several repos
 
