@@ -1,0 +1,249 @@
+"""Tests for home.py and for what the other scripts take from a home: standards, report ids and the board.
+Usage: python3 scripts/test_home.py"""
+import os
+import pathlib
+import subprocess
+import sys
+import tempfile
+import unittest
+from unittest import mock
+
+import home
+import ticket
+
+SCRIPTS = pathlib.Path(__file__).resolve().parent
+YML = """version: 1
+standards: standards/   # shared
+ticket:
+  provider: azure
+  org: o
+  project: p
+repos:
+  shell:
+    path: ./shell
+    owns: "login, menu # not a comment"
+  charts:
+    path: ./my charts
+    owns: don't guess
+    run_with: [shell]
+    run: docs/run.md
+    before_pr: ["npm run scan -- --a=1,2", 'echo #1']
+"""
+CONFIG = "kit_version: \"1.25.0\"\nbase_branch: dev   # b\nhome: \"{home}\"\ncommands:\n  check: \"\"\n  test: \"npm test\"\n" \
+         "baseline: green\nstandards:\n  kit: []\n  team: \"{team}\"\n  disable: []\n"
+
+
+def rule(id):
+    return f"---\nid: {id}\ntopic: {id.split('/')[0]}\nscope: project\nstatus: experimental\napplies_to: [\"**/*\"]\n---\n\n## Implement\n- C1 Do it.\n"
+
+
+def git(cwd, *args):
+    subprocess.run(["git", "-c", "user.email=t@t", "-c", "user.name=t", *args], cwd=cwd, check=True, capture_output=True)
+
+
+class Base(unittest.TestCase):
+    def setUp(self):
+        d = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
+        self.addCleanup(d.cleanup)
+        self.tmp = pathlib.Path(d.name).resolve()
+        self.home = self.tmp / "the home"
+        self.charts = self.home / "my charts"
+        for repo in (self.home, self.home / "shell", self.charts, self.tmp / "alone"):
+            repo.mkdir(parents=True)
+            git(repo, "init", "-q", "-b", "main")
+            git(repo, "commit", "-q", "--allow-empty", "-m", "init")
+        self.write(self.home / "home.yml", YML)
+        self.write(self.home / "docs/run.md", "x\n")
+        self.write(self.home / "standards/coding/shared.md", rule("coding/shared"))
+        self.link(self.charts)
+
+    def write(self, path, text):
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text, encoding="utf-8")
+
+    def link(self, repo, to=None, team=""):
+        self.write(repo / ".dev-kit/config.yml", CONFIG.format(home=(to or self.home).as_posix() if to != "" else "", team=team))
+
+    def run_script(self, cwd, *args, script="home.py", code=0, env=None):
+        r = subprocess.run([sys.executable, str(SCRIPTS / script), *args], cwd=cwd, capture_output=True, text=True, encoding="utf-8",
+                           env={**os.environ, **(env or {})})
+        self.assertEqual(r.returncode, code, r.stdout + r.stderr)
+        return r.stdout
+
+
+class Find(Base):
+    def test_from_the_home_and_its_folders(self):
+        self.assertEqual(home.find(self.home), (self.home, None))
+        self.assertEqual(home.find(self.home / "docs"), (self.home, None))
+
+    def test_from_a_repo_and_its_folders(self):
+        (self.charts / "src/a").mkdir(parents=True)
+        self.assertEqual(home.find(self.charts / "src/a"), (self.home, None))
+
+    def test_a_repo_inside_the_home_without_a_link_stays_on_its_own(self):
+        self.assertEqual(home.find(self.home / "shell"), (None, None))
+
+    def test_from_a_worktree_without_dev_kit_folder(self):
+        git(self.charts, "worktree", "add", "-q", str(self.tmp / "wt"), "-b", "f")
+        self.assertEqual(home.find(self.tmp / "wt"), (self.home, None))
+        out = self.run_script(self.tmp / "wt", "repo")
+        self.assertIn("repo: charts", out)
+        self.assertIn(f"worktree: {self.tmp / 'wt'}", out)
+        self.assertIn(f"path: {self.charts}\n", out)
+
+    def test_relative_and_tilde_links(self):
+        self.write(self.charts / ".dev-kit/config.yml", "home: ..\n")
+        self.assertEqual(home.find(self.charts)[0], self.home)
+        self.write(self.charts / ".dev-kit/config.yml", 'home: "~/the home"\n')
+        with mock.patch.dict(os.environ, {"HOME": str(self.tmp), "USERPROFILE": str(self.tmp)}):
+            self.assertEqual(home.find(self.charts)[0], self.home)
+
+    def test_no_home(self):
+        for cmd in ("show", "repo", "check"):
+            self.assertEqual(self.run_script(self.tmp / "alone", cmd), "no home\n")
+
+    def test_link_to_nothing(self):
+        self.link(self.charts, self.tmp / "gone")
+        out = self.run_script(self.charts, "show")
+        self.assertIn("no home\nnote: home:", out)
+
+    def test_a_home_yml_of_another_tool(self):
+        self.write(self.tmp / "alone/home.yml", "- hosts: all\n  tasks: []\n")
+        self.assertEqual(self.run_script(self.tmp / "alone", "check"), "no home\n")
+
+    def test_without_git(self):
+        self.write(self.tmp / "plain/home.yml", YML)
+        self.assertEqual(home.find(self.tmp / "plain")[0], self.tmp / "plain")
+
+
+class Read(Base):
+    def test_values(self):
+        data = home.load(self.home)
+        self.assertEqual((data["version"], data["standards"], data["notes"]), ("1", "standards/", []))
+        self.assertEqual(data["repos"]["shell"]["owns"], "login, menu # not a comment")
+        self.assertEqual(data["repos"]["charts"], {"path": "./my charts", "owns": "don't guess", "run_with": ["shell"], "run": "docs/run.md",
+                                                   "before_pr": ["npm run scan -- --a=1,2", "echo #1"]})
+
+    def test_block_list_and_single_value(self):
+        self.write(self.home / "home.yml", "version: 1\nrepos:\n  a:\n    path: a\n    run_with:\n      - b\n      - \"c d\"   # x\n"
+                                           "    before_pr: make scan\n  b:\n    path: 'it''s'\n")
+        repos = home.load(self.home)["repos"]
+        self.assertEqual(repos["a"], {"path": "a", "run_with": ["b", "c d"], "before_pr": ["make scan"]})
+        self.assertEqual(repos["b"], {"path": "it's"})
+
+    def test_errors_name_the_line(self):
+        for no, text in ((3, "version: 1\nrepos:\n  a: ./a\n"), (4, "version: 1\nrepos:\n  a:\n    path\n"),
+                         (4, "version: 1\nrepos:\n  a:\n    path: \"x\n"), (4, "version: 1\nrepos:\n  a:\n\tpath: x\n"),
+                         (5, "version: 1\nrepos:\n  a:\n    path: x\n      owns: y\n"), (4, "version: 1\nrepos:\n  a:\n    run_with: [b\n"),
+                         (5, "version: 1\nrepos:\n  a:\n    path: x\n  a:\n"), (4, "version: 1\nrepos:\n  a:\n    path: {x: y}\n"),
+                         (5, "version: 1\nrepos:\n  a:\n    path: x\n    - y\n"), (2, "version: 1\nrepos: [a]\n")):
+            with self.subTest(text=text):
+                self.write(self.home / "home.yml", text)
+                self.assertIn(f"home.yml line {no}:", self.run_script(self.home, "check", code=1))
+
+    def test_unknown_key_is_a_note(self):
+        self.write(self.home / "home.yml", YML + "    colour: red\nextra: 1\n")
+        out = self.run_script(self.home, "check")
+        self.assertIn("unknown key colour", out)
+        self.assertIn("unknown key extra", out)
+
+    def test_the_template_reads(self):
+        text = (SCRIPTS.parent / "templates/home.yml").read_text(encoding="utf-8")
+        self.write(self.home / "home.yml", text)
+        self.assertEqual(home.load(self.home)["repos"], {})
+        self.write(self.home / "home.yml", text.replace("\n  # ", "\n  ").replace("\n# ticket", "\nticket").replace("\n#   ", "\n  "))
+        data = home.load(self.home)
+        self.assertEqual((list(data["repos"]), data["notes"]), (["web", "charts"], []))
+        self.assertEqual(data["repos"]["charts"]["before_pr"], ["npm run scan"])
+
+
+class Commands(Base):
+    def test_show(self):
+        out = self.run_script(self.home, "show")
+        self.assertIn("branch main  dev-kit 1.25.0  base dev  baseline green  home ok", out)
+        self.assertRegex(out, r"shell .*not set up")
+
+    def test_repo_reads_the_config_live(self):
+        out = self.run_script(self.home, "repo", "charts")
+        for line in ("test: npm test", "base_branch: dev", f"run_with: shell  {self.home / 'shell'}", f"run: {self.home / 'docs/run.md'}",
+                     "before_pr: npm run scan -- --a=1,2", "before_pr: echo #1"):
+            self.assertIn(line + "\n", out)
+        self.assertNotIn("check:", out)
+        cfg = self.charts / ".dev-kit/config.yml"
+        cfg.write_text(cfg.read_text(encoding="utf-8").replace("npm test", "make t"), encoding="utf-8")
+        self.assertIn("test: make t\n", self.run_script(self.home, "repo", "charts"))
+
+    def test_repo_unknown_or_missing(self):
+        self.assertIn("its repos: shell, charts", self.run_script(self.home, "repo", "x", code=1))
+        self.assertIn("no repo of", self.run_script(self.home, "repo", code=1))
+        self.write(self.home / "home.yml", "version: 1\nrepos:\n  far:\n    path: ../far\n    clone: git@h:far.git\n")
+        out = self.run_script(self.home, "repo", "far")
+        self.assertIn("state: not on this machine\nclone: git@h:far.git", out)
+        self.assertFalse((self.tmp / "far").exists())
+
+    def test_check(self):
+        self.assertIn("OK:", self.run_script(self.home, "check"))
+        self.link(self.charts, self.tmp)
+        self.write(self.home / "home.yml", YML.replace("[shell]", "[shell, nope]").replace("docs/run.md", "docs/no.md")
+                   .replace("standards/ ", "gone/ ") + "  twin:\n    path: shell\n  bare:\n    owns: x\n")
+        out = self.run_script(self.home, "check", code=1)
+        for text in ("points to", "nope, which is no repo", "docs/no.md is no file", "gone/ is no folder", "twin: same path as shell", "bare: no path"):
+            self.assertIn(text, out)
+
+    def test_usage_and_nothing_written(self):
+        before = sorted(self.home.rglob("*"))
+        self.run_script(self.home, "nope", code=2)
+        self.run_script(self.home, "check")
+        self.assertEqual(before, sorted(self.home.rglob("*")))
+
+
+class OtherScripts(Base):
+    def listed(self, cwd):
+        return self.run_script(cwd, script="list_standards.py")
+
+    def test_standards_of_the_home(self):
+        shared = f"{(self.home / 'standards/coding/shared.md').as_posix()}\tcoding/shared\tcoding\tteam"
+        self.assertIn(shared, self.listed(self.charts))
+        self.assertIn(shared, self.listed(self.home))
+        self.assertNotIn("coding/shared", self.listed(self.home / "shell"))
+
+    def test_own_rule_hides_the_shared_one(self):
+        self.write(self.charts / ".dev-kit/standards/coding/shared.md", rule("coding/shared"))
+        out = self.listed(self.charts)
+        self.assertIn("coding/shared\tcoding\tproject", out)
+        self.assertNotIn("\tteam", out)
+        self.assertIn("note: coding/shared of the home is not used", out)
+
+    def test_own_team_folder_goes_first(self):
+        self.write(self.charts / "std/coding/team.md", rule("coding/team"))
+        self.link(self.charts, team="std")
+        out = self.listed(self.charts)
+        self.assertIn("coding/team", out)
+        self.assertNotIn("coding/shared", out)
+
+    def test_broken_home_is_a_note(self):
+        self.write(self.home / "home.yml", "version: 1\nrepos:\n  a: x\n")
+        self.assertIn("note: ", self.listed(self.charts))
+        self.link(self.charts, self.tmp / "gone")
+        self.assertIn("going on without a home", self.listed(self.charts))
+
+    def test_report_may_cite_a_shared_rule(self):
+        rows = "\n".join(f"| minor | x | src/a.ts:1 | 90 | {rule} | open |" for rule in ("coding/shared#C1", "coding/shared#C9", "coding/nope#C1"))
+        self.write(self.tmp / "r.md", f"# R\n\n### Certain findings\n| Severity | F | Where | Conf | Rule | Status |\n|---|---|---|---|---|---|\n{rows}\n")
+        lines = [x for x in self.run_script(self.charts, str(self.tmp / "r.md"), script="check_report.py", code=1).splitlines() if "rule" in x]
+        self.assertTrue(any("coding/nope" in x for x in lines), lines)
+        self.assertTrue(any("C9" in x for x in lines), lines)
+        self.assertFalse(any("C1" in x and "coding/shared" in x for x in lines), lines)
+
+    def test_board_of_the_home(self):
+        self.addCleanup(os.chdir, os.getcwd())
+        os.chdir(self.home)
+        self.assertEqual(ticket.board_config(), {"provider": "azure", "org": "o", "project": "p"})
+        self.write(self.home / ".dev-kit/config.yml", "ticket:\n  provider: jira\n  site: s\n")
+        self.assertEqual(ticket.board_config(), {"provider": "jira", "site": "s"})
+        os.chdir(self.charts)
+        self.assertEqual(ticket.board_config(), {})
+
+
+if __name__ == "__main__":
+    unittest.main()

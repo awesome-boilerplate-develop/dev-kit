@@ -1,6 +1,7 @@
 """List the standards files a skill must read (rule T1), so none is missed by a hand-made glob.
 Usage (from the repo root): python3 list_standards.py [<path> ...] [--diff <base>]
-Sources, in priority order: project (.dev-kit/standards/**/*.md), team (every *.md under standards.team in .dev-kit/config.yml),
+Sources, in priority order: project (.dev-kit/standards/**/*.md), team (every *.md under standards.team in .dev-kit/config.yml;
+when that is empty and the repo has a home, the standards folder of its home.yml, see home.py),
 kit (each id in standards.kit is <kit>/standards/<id>.md). With paths, or --diff <base> (files changed in <base>...HEAD plus
 uncommitted ones), a file is kept only when its applies_to matches one of them; without either, every file is listed (planning,
 before the files are known). Prints one line per file to read: path, id, topic, source; then the items to skip
@@ -12,6 +13,8 @@ import pathlib
 import re
 import subprocess
 import sys
+
+import home as dk_home
 
 sys.stdout.reconfigure(encoding="utf-8")
 KIT = pathlib.Path(__file__).resolve().parent.parent
@@ -130,6 +133,9 @@ def main(argv):
     sources += [(p, "project") for p in sorted(proj.rglob("*.md"))] if proj.is_dir() else []
     team = team if isinstance(team, str) else ""
     team_dir = root / os.path.expanduser(team) if team else None
+    home_note = None
+    if not team:
+        team_dir, home_note = dk_home.standards(root)
     if team_dir and team_dir.is_dir():
         sources += [(p, "team") for p in sorted(team_dir.rglob("*.md"))]
     missing = []
@@ -137,19 +143,21 @@ def main(argv):
         p = KIT / "standards" / f"{kid}.md"
         (sources.append((p, "kit")) if p.is_file() else missing.append(f"standards.kit: {kid}"))
 
-    seen, rows, skipped = set(), [], 0
+    seen, rows, skipped, hidden = {}, [], 0, []
     off_files = {d for d in disable if "#" not in d}
     for path, src in sources:
         sid, topic, globs = front(path)
         if not sid or sid in seen:
+            if src == "team" and not team and seen.get(sid) == "project":
+                hidden.append(sid)
             continue
-        seen.add(sid)
+        seen[sid] = src
         if sid in off_files:
             continue
         if filtered and not any(glob_re(g).match(f) for g in globs for f in rel):
             skipped += 1
             continue
-        shown = os.path.relpath(path, root) if src != "kit" else path.as_posix()
+        shown = path.as_posix() if src == "kit" or (src == "team" and not team) else os.path.relpath(path, root)
         rows.append(f"{shown}\t{sid}\t{topic}\t{src}")
     for d in disable:
         if d.split("#")[0] not in seen and not (KIT / "standards" / f"{d.split('#')[0]}.md").is_file():
@@ -157,7 +165,7 @@ def main(argv):
     if team and not (team_dir and team_dir.is_dir()):
         missing.append(f"standards.team: {team} (no such folder)")
 
-    if not cfg.is_file():
+    if not cfg.is_file() and not team_dir:
         print("# no .dev-kit/config.yml: project standards only")
     print("# read every file below in full; project > team > kit on conflict"
           + (f"; {skipped} more do not apply to the {len(rel)} file(s) given" if filtered else "; no files given, so all are listed"))
@@ -167,6 +175,10 @@ def main(argv):
             print(f"skip item: {d}")
     for m in missing:
         print(f"no file: {m} (name it in the report)")
+    for sid in hidden:
+        print(f"note: {sid} of the home is not used: this repo has its own {sid}.")
+    if home_note:
+        print(f"note: {home_note}")
     note = stale_config(text) if text else None
     if note:
         print(note)

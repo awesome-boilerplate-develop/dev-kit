@@ -1,0 +1,364 @@
+"""The home of several repos: one folder with a home.yml that names the repos and what they share (standards, how they run together).
+Usage: python3 home.py show | repo [<name>] | check
+  show          the home and one line per repo, with the state of its own .dev-kit/ (read now, never copied into home.yml)
+  repo [<name>] one repo with absolute paths; without a name, the repo of the current directory, also from a git worktree
+  check         problems in home.yml and in the links between the home and its repos
+The home is the nearest folder with a home.yml, from here up to the first git root; else the one `home:` in .dev-kit/config.yml
+names (in a worktree, also that of the main checkout). A home.yml without top-level `version:` and `repos:` belongs to another tool.
+Without a home every command prints "no home" and exits 0. Exits 1 on a home.yml that cannot be read or problems found, 2 on
+wrong usage. Reads only: writes nothing, no network. The file format is in templates/home.yml, a small subset of YAML."""
+import os
+import pathlib
+import re
+import subprocess
+import sys
+
+TEXT_KEYS, LIST_KEYS = ("path", "clone", "owns", "run"), ("run_with", "before_pr")
+
+
+class HomeError(Exception):
+    """home.yml cannot be read; the message names the line."""
+
+
+# ---------- home.yml ----------
+
+def tokens(text):
+    """(character, inside quotes) for each character; a quote opens only at the start of a value, so `don't` is plain text."""
+    quote, start, i = "", True, 0
+    while i < len(text):
+        c = text[i]
+        if quote:
+            if (quote == '"' and c == "\\" or quote == c == "'" and text[i + 1:i + 2] == "'") and i + 1 < len(text):
+                yield c, True
+                yield text[i + 1], True
+                i += 2
+                continue
+            yield c, True
+            quote = "" if c == quote else quote
+            start = False
+        else:
+            quote = c if start and c in "\"'" else ""
+            yield c, bool(quote)
+            start = c.isspace() or c in "[,"
+        i += 1
+    if quote:
+        raise ValueError("a quote is not closed")
+
+
+def without_comment(text):
+    seen = " "
+    for i, (c, quoted) in enumerate(tokens(text)):
+        if c == "#" and not quoted and seen.isspace():
+            return text[:i].rstrip()
+        seen = c
+    return text.rstrip()
+
+
+def scalar(text):
+    text = text.strip()
+    if text[:1] in ("'", '"'):
+        if len(text) < 2 or text[-1] != text[0]:
+            raise ValueError("text after a closing quote")
+        body = text[1:-1]
+        return body.replace("''", "'") if text[0] == "'" else re.sub(r'\\(["\\])', r"\1", body)
+    if text[:1] and text[0] in "{&*|>!%@`":
+        raise ValueError(f"a value that starts with {text[0]} is not supported: put it in quotes")
+    return text
+
+
+def value(text):
+    """A string, or a list for `[a, "b, c"]`."""
+    text = text.strip()
+    if not text.startswith("["):
+        return scalar(text)
+    if not text.endswith("]"):
+        raise ValueError("a list must close with ] on the same line")
+    items, item = [], ""
+    for c, quoted in tokens(text[1:-1]):
+        if c == "," and not quoted:
+            items.append(item)
+            item = ""
+        elif c in "[]" and not quoted:
+            raise ValueError("a list inside a list is not supported")
+        else:
+            item += c
+    return [scalar(x) for x in [*items, item] if x.strip()]
+
+
+def is_home(path):
+    """Whether this home.yml is dev-kit's: other tools use the name too."""
+    try:
+        text = path.read_text(encoding="utf-8-sig", errors="replace")
+    except OSError:
+        return False
+    return all(re.search(rf"^{key}:", text, re.M) for key in ("version", "repos"))
+
+
+def load(home):
+    """{version, standards, repos: {name: {...}}, notes} of <home>/home.yml."""
+    data, notes, section, repo, key, name_at, field_at = {"version": "", "standards": "", "repos": {}}, [], None, None, None, None, None
+    try:
+        lines = (home / "home.yml").read_text(encoding="utf-8-sig").splitlines()
+    except UnicodeDecodeError:
+        raise HomeError("home.yml is not UTF-8") from None
+    except OSError as e:
+        raise HomeError(f"home.yml cannot be read: {e.strerror}") from None
+    for no, raw in enumerate(lines, 1):
+        try:
+            if section == "ticket" and raw[:1].isspace():
+                continue  # ticket.py reads this section
+            line = without_comment(raw)
+            if not line.strip() or line == "---":
+                continue
+            indent = len(line) - len(line.lstrip())
+            if "\t" in line[:indent]:
+                raise ValueError("indent with spaces, not tabs")
+            text = line.strip()
+            if re.match(r"-(\s|$)", text):
+                if section == "repos" and repo is not None and key in LIST_KEYS and field_at is not None and indent >= field_at:
+                    repo.setdefault(key, []).append(scalar(text[1:]))
+                    continue
+                raise ValueError("a list item with no run_with: or before_pr: above it")
+            m = re.match(r"(\"[^\"]*\"|'[^']*'|[^\s\"'\[{:][^:]*?)\s*:(?:\s+(.*))?$", text)
+            if not m:
+                raise ValueError("expected `key: value`")
+            word, val = scalar(m.group(1)), value(m.group(2) or "")
+            if indent == 0:
+                section, repo, key = word, None, None
+                if word in ("version", "standards"):
+                    if isinstance(val, list):
+                        raise ValueError(f"{word} is one value, not a list")
+                    data[word] = val
+                elif word == "repos":
+                    if val:
+                        raise ValueError("repos: takes one repo per line below it")
+                elif word != "ticket":
+                    notes.append(f"line {no}: unknown key {word}")
+            elif section != "repos":
+                if section in ("version", "standards", None):
+                    raise ValueError("this line is indented under a key that has no parts")
+            elif name_at is None or indent == name_at:
+                if val:
+                    raise ValueError(f"{word}: put its keys (path, owns, …) on the lines below it")
+                if word in data["repos"]:
+                    raise ValueError(f"the repo {word} is there twice")
+                name_at, field_at, key = indent, None, None
+                repo = data["repos"][word] = {}
+            elif indent < name_at or (field_at is not None and indent != field_at):
+                raise ValueError("the indentation does not match the lines above")
+            else:
+                field_at, key = indent, word
+                if word not in TEXT_KEYS + LIST_KEYS:
+                    notes.append(f"line {no}: unknown key {word}")
+                elif word in repo:
+                    raise ValueError(f"{word} is there twice")
+                elif word in TEXT_KEYS and isinstance(val, list):
+                    raise ValueError(f"{word} is one value, not a list")
+                elif val:
+                    repo[word] = [val] if word in LIST_KEYS and isinstance(val, str) else val
+        except ValueError as e:
+            raise HomeError(f"home.yml line {no}: {e}") from None
+    return {**data, "notes": notes}
+
+
+# ---------- places ----------
+
+def git(*args, cwd):
+    r = subprocess.run(["git", *args], cwd=cwd, capture_output=True, text=True, encoding="utf-8", errors="replace")
+    return r.stdout.strip() if r.returncode == 0 else ""
+
+
+def checkouts(cwd="."):
+    """(this checkout, the main one) of the git repo here; the same folder twice outside a worktree, None twice outside git."""
+    top = git("rev-parse", "--show-toplevel", cwd=cwd)
+    if not top:
+        return None, None
+    common = git("rev-parse", "--path-format=absolute", "--git-common-dir", cwd=cwd)
+    main = pathlib.Path(common).parent if pathlib.Path(common).name == ".git" else pathlib.Path(top)
+    return pathlib.Path(top).resolve(), main.resolve()
+
+
+def place(base, text):
+    """A path from a file: ~ and absolute paths as they are, others from <base>."""
+    return pathlib.Path(os.path.abspath(base / os.path.expanduser(text))).resolve()
+
+
+def setting(text, key, under=None):
+    """One plain value of .dev-kit/config.yml: a top-level key, or a key below <under>."""
+    if under:
+        m = re.search(rf"^{under}:[ \t]*(?:#.*)?\n((?:[ \t]+.*\n|[ \t]*\n|#.*\n)*)", text + "\n", re.M)
+        text = m.group(1) if m else ""
+    m = re.search(rf"^{'[ ]+' if under else ''}{key}:[ \t]*(.*)$", text, re.M)
+    try:
+        return scalar(without_comment(m.group(1))) if m else ""
+    except ValueError:
+        return ""
+
+
+def config(root):
+    path = root / ".dev-kit" / "config.yml"
+    return path.read_text(encoding="utf-8-sig", errors="replace") if path.is_file() else ""
+
+
+def find(cwd="."):
+    """(home folder or None, a note when `home:` names a folder that is none)."""
+    here = pathlib.Path(cwd).resolve()
+    top, main = checkouts(here)
+    for folder in (here, *here.parents):
+        if is_home(folder / "home.yml"):
+            return folder, None
+        if folder == top:
+            break
+    for root in dict.fromkeys(r for r in (top, main) if r):
+        named = setting(config(root), "home")
+        if named:
+            folder = place(root, named)
+            if is_home(folder / "home.yml"):
+                return folder, None
+            return None, f"home: {named} in .dev-kit/config.yml has no dev-kit home.yml; going on without a home"
+    return None, None
+
+
+def standards(cwd="."):
+    """(shared standards folder of the home or None, a note): the team layer of a repo that sets no standards.team."""
+    home, note = find(cwd)
+    if not home:
+        return None, note
+    try:
+        named = load(home)["standards"]
+    except HomeError as e:
+        return None, f"{home}: {e}; its standards are not loaded"
+    if not named:
+        return None, None
+    folder = place(home, named)
+    return (folder, None) if folder.is_dir() else (None, f"standards: {named} in {home / 'home.yml'} is no folder")
+
+
+# ---------- commands ----------
+
+def state(home, repo):
+    """What a repo's own .dev-kit/ says now."""
+    path = place(home, repo["path"]) if repo.get("path") else None
+    if not path or not path.is_dir():
+        return {"path": path, "there": False}
+    text = config(path)
+    linked = setting(text, "home")
+    ready = bool(re.search(r"^(base_branch|commands|standards):", text, re.M))  # dk:ticket alone writes only ticket:
+    return {"path": path, "there": True, "ready": ready, "kit": setting(text, "kit_version"), "text": text,
+            "base": setting(text, "base_branch"), "baseline": setting(text, "baseline"),
+            "link": "none" if not linked else "ok" if place(path, linked) == home else linked}
+
+
+def cmd_show(home, data):
+    print(f"home: {home}")
+    for name, repo in data["repos"].items():
+        s = state(home, repo)
+        if not s["there"]:
+            cells = ["not on this machine" + (f" (git clone {repo['clone']} \"{s['path']}\")" if repo.get("clone") and s["path"] else "")]
+        else:
+            cells = [f"branch {git('branch', '--show-current', cwd=s['path']) or '(detached or no git)'}"]
+            cells += [f"dev-kit {s['kit'] or '(no version)'}", f"base {s['base'] or '?'}", f"baseline {s['baseline'] or '?'}"] if s["ready"] \
+                else ["not set up: run dk:init there"]
+            cells.append({"none": "home not linked", "ok": "home ok"}.get(s["link"], f"home points to {s['link']}"))
+        print("  ".join([name, str(s["path"] or "(no path)"), *cells]) + (f"  owns: {repo['owns']}" if repo.get("owns") else ""))
+    if not data["repos"]:
+        print("no repos in home.yml")
+    return 0
+
+
+def cmd_repo(home, data, name):
+    top, main = checkouts()
+    if name is None:
+        name = next((n for n, r in data["repos"].items() if r.get("path") and place(home, r["path"]) in (top, main)), None)
+        if name is None:
+            print(f"this folder is no repo of {home / 'home.yml'}; its repos: {', '.join(data['repos']) or 'none'}")
+            return 1
+    if name not in data["repos"]:
+        print(f"no repo {name} in {home / 'home.yml'}; its repos: {', '.join(data['repos']) or 'none'}")
+        return 1
+    repo = data["repos"][name]
+    s = state(home, repo)
+    out = [("repo", name), ("home", home), ("path", s["path"] or "(no path in home.yml)"), ("owns", repo.get("owns"))]
+    if s["path"] and s["path"] == main and top != main:
+        out.append(("worktree", top))
+    if not s["there"]:
+        out += [("state", "not on this machine"), ("clone", repo.get("clone"))]
+    else:
+        out.append(("state", f"dev-kit {s['kit'] or '(no version)'}" if s["ready"] else "not set up: run dk:init there"))
+        kit = s["path"] / ".dev-kit"
+        out += [(key, setting(s["text"], key, "commands")) for key in ("check", "test", "lint", "build")]
+        out += [("base_branch", s["base"]), ("baseline", s["baseline"])]
+        out += [(label, kit / rel) for label, rel in (("config", "config.yml"), ("known failures", "baseline.md"), ("standards", "standards"),
+                                                      ("specs", "specs"), ("reports", "reports")) if (kit / rel).exists()]
+    for other in repo.get("run_with", []):
+        path = data["repos"].get(other, {}).get("path")
+        out.append(("run_with", f"{other}  {place(home, path) if path else '(not in home.yml)'}"))
+    out.append(("run", place(home, repo["run"]) if repo.get("run") else None))
+    out += [("before_pr", c) for c in repo.get("before_pr", [])]
+    print("\n".join(f"{k}: {v}" for k, v in out if v))
+    return 0
+
+
+def cmd_check(home, data):
+    problems, notes, paths = [], list(data["notes"]), {}
+    if data["version"] != "1":
+        problems.append(f"version: {data['version'] or '(empty)'}: this dev-kit reads version 1")
+    if data["standards"] and not place(home, data["standards"]).is_dir():
+        problems.append(f"standards: {data['standards']} is no folder")
+    if not data["repos"]:
+        problems.append("repos: names no repo")
+    for name, repo in data["repos"].items():
+        s = state(home, repo)
+        if not s["path"]:
+            problems.append(f"{name}: no path")
+        elif s["path"] in paths:
+            problems.append(f"{name}: same path as {paths[s['path']]}")
+        else:
+            paths[s["path"]] = name
+        for other in repo.get("run_with", []):
+            if other == name or other not in data["repos"]:
+                problems.append(f"{name}: run_with names {'itself' if other == name else other + ', which is no repo of this file'}")
+        if repo.get("run") and not place(home, repo["run"]).is_file():
+            problems.append(f"{name}: run: {repo['run']} is no file")
+        if not repo.get("owns"):
+            notes.append(f"{name}: no owns, so nothing says which work belongs there")
+        if s["path"] and not s["there"]:
+            notes.append(f"{name}: not on this machine: {s['path']}")
+        elif s["there"]:
+            if not s["ready"]:
+                notes.append(f"{name}: not set up: run dk:init there")
+            if s["link"] not in ("ok", "none"):
+                problems.append(f"{name}: home: in its .dev-kit/config.yml points to {s['link']}, not to {home}")
+            elif s["link"] == "none" and s["ready"]:
+                notes.append(f"{name}: no home: in its .dev-kit/config.yml, so work started there does not see this home")
+    for p in problems:
+        print(f"problem: {p}")
+    for n in notes:
+        print(f"note: {n}")
+    print(f"{'FAIL' if problems else 'OK'}: {home / 'home.yml'}, {len(data['repos'])} repo(s)")
+    return 1 if problems else 0
+
+
+def main(argv):
+    sys.stdout.reconfigure(encoding="utf-8")
+    if not argv or argv[0] not in ("show", "repo", "check") or len(argv) > (2 if argv[0] == "repo" else 1):
+        print(__doc__, file=sys.stderr)
+        return 2
+    home, note = find()
+    if not home:
+        print("no home")
+        if note:
+            print(f"note: {note}")
+        return 0
+    try:
+        data = load(home)
+    except HomeError as e:
+        print(f"error: {home}: {e}")
+        return 1
+    if argv[0] == "repo":
+        return cmd_repo(home, data, argv[1] if len(argv) > 1 else None)
+    return (cmd_show if argv[0] == "show" else cmd_check)(home, data)
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

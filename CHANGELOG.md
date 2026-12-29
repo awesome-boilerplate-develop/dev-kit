@@ -1,5 +1,9 @@
 # dev-kit changelog
 
+## Unreleased
+
+- **A home for several repos, the data part:** a folder with a `home.yml` names the repos, what each one owns, which run together and what must pass before a PR. Each repo keeps its own `.dev-kit/`, and the home reads it live instead of copying it. New `scripts/home.py` (`show`, `repo`, `check`) and `templates/home.yml`; `home:` in a repo's `.dev-kit/config.yml` links back. A linked repo with no `standards.team` of its own gets the `standards` folder of the home as its team layer, and `check_report.py` accepts those rule ids. `dk:ticket`'s script, run in the home, takes the board from `home.yml` when the home has none in `.dev-kit/config.yml`. The skills do not use the home yet: for now `home.yml` and `home:` are written by hand. Without a home nothing changes.
+
 ## 1.25.0 (2026-12-29)
 
 - **What tools report on PRs is remembered:** a scanner may delete its comment once it is fixed, so `dk:init` found nothing to learn from in 20 merged PRs of a real repo. New `scripts/pr_findings.py`: before the agent fixes a tool's comment on a PR it notes the PR, tool, rule and what it asks in `.dev-kit/pr-findings.md` (in the main checkout, also from a worktree). A rule seen on 2 or more PRs is suggested in the reply, with the `/dk:init standards …` command for it, and `dk:init` reads the same list. Nothing becomes a rule without the user's yes; a rule the user declines is not suggested again, nor is one a standard already covers. It works for any tool; people's comments are not noted.
