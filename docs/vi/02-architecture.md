@@ -23,7 +23,7 @@ dev-kit/
 ├── harness/                # per-CLI tool notes (Codex, Copilot, agy, OpenCode, omp)
 ├── rules/RULES.md          # the rule set: status + evidence
 ├── templates/              # spec.md, report.md, config.yml, baseline.md, standard.md, dogfood-log.md
-├── scripts/                # check_*.py, bump_version.py, ticket.py, test_*.py, graph.py, history.py
+├── scripts/                # check_*.py, bump_version.py, ticket.py, test_*.py, graph.py, history.py, pr_findings.py
 ├── UPSTREAM.md  LICENSES/  CHANGELOG.md  README.md  docs/
 ```
 

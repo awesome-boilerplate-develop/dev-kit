@@ -140,6 +140,7 @@ Use skill dk:bug-fixer for this card:
 **Output cần xem:**
 - `.dev-kit/reports/<name>.md`: đã làm gì, vì sao, các lệnh đã chạy và kết quả;
 - `.dev-kit/reports/<name>.pr-body.md`: nội dung PR đã soạn (chỉ khi GO);
+- `.dev-kit/pr-findings.md`: những gì công cụ quét và bot review báo trên các PR của bạn, ghi lại trước mỗi lần sửa; luật nào gặp ở từ 2 PR thì được gợi ý thành standard, và chỉ ghi khi bạn đồng ý;
 - `.dev-kit/specs/` (story): đặc biệt là mục **Decisions**, để xem agent đã chốt những gì;
 - các commit trên branch hiện tại. dev-kit không push và không mở PR.
 

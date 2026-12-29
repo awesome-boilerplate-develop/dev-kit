@@ -140,6 +140,7 @@ Use skill dk:bug-fixer for this card:
 **要查看的输出：**
 - `.dev-kit/reports/<name>.md`：做了什么、为什么、运行了哪些命令以及结果；
 - `.dev-kit/reports/<name>.pr-body.md`：起草好的 PR 正文（仅在 GO 时）；
+- `.dev-kit/pr-findings.md`：扫描器和 review 机器人在你的 PR 上报告的内容，每次修复前记录；在 2 个以上 PR 中出现的规则会作为 standard 建议给你，未经你同意不会写入；
 - `.dev-kit/specs/`（story）：尤其是 **Decisions** 部分，看看 agent 敲定了什么；
 - 当前分支上的 commit。dev-kit 不会 push，也不会开 PR。
 
