@@ -1,6 +1,6 @@
 # Connect the repo's kanban board
 
-Read by `dk:init` (step 7, `dk:init ticket`) and by `dk:ticket` when the repo has no board yet. It writes the `ticket:` section of `.dev-kit/config.yml` and checks the sign-in. One question per message; skip what is already known.
+Read by `dk:init` (step 7, `dk:init ticket`) and by `dk:ticket` when the repo has no board yet. It writes the `ticket:` section of `.dev-kit/config.yml` (for a repo of a home, that of the home: the board is shared) and checks the sign-in. One question per message; skip what is already known.
 
 **Connected** means `ticket:` has `provider` with `site` (jira) or `org` and `project` (azure). `ticket.profile` alone is not connected: keep it and fill in the rest.
 

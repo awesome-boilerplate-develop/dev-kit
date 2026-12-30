@@ -162,6 +162,29 @@ class Commands(Base):
         out = self.run_script(self.home, "show")
         self.assertIn("branch main  dev-kit 1.25.0  base dev  baseline green  home ok", out)
         self.assertRegex(out, r"shell .*not set up")
+        self.assertIn("board: azure o / p\n", out)
+
+    def test_board_of_the_home_and_of_a_repo(self):
+        def board(folder):
+            cwd = os.getcwd()
+            os.chdir(folder)
+            try:
+                return ticket.board_config()
+            finally:
+                os.chdir(cwd)
+        self.assertEqual(board(self.charts)["project"], "p")  # from home.yml
+        self.write(self.home / ".dev-kit/config.yml", "ticket:\n  provider: jira\n  site: s.atlassian.net\n  project: H\n")
+        self.assertEqual(board(self.charts)["site"], "s.atlassian.net")  # the home's config.yml wins over home.yml
+        self.assertIn("board: jira s.atlassian.net / H\n", self.run_script(self.home, "show"))
+        cfg = self.charts / ".dev-kit/config.yml"
+        text = cfg.read_text(encoding="utf-8")
+        self.write(cfg, text + "ticket:\n  profile: work\n")
+        self.assertEqual((board(self.charts)["project"], board(self.charts)["profile"]), ("H", "work"))
+        self.write(cfg, text + "ticket:\n  provider: azure\n  org: own\n  project: q\n")
+        self.assertEqual(board(self.charts), {"provider": "azure", "org": "own", "project": "q"})
+        self.assertIn("own board: azure own / q", self.run_script(self.home, "show"))
+        self.assertIn("board: azure own / q", self.run_script(self.home, "scan"))
+        self.assertEqual(board(self.tmp / "alone"), {})
 
     def test_repo_reads_the_config_live(self):
         out = self.run_script(self.home, "repo", "charts")
@@ -291,8 +314,8 @@ class OtherScripts(Base):
         self.assertEqual(ticket.board_config(), {"provider": "azure", "org": "o", "project": "p"})
         self.write(self.home / ".dev-kit/config.yml", "ticket:\n  provider: jira\n  site: s\n")
         self.assertEqual(ticket.board_config(), {"provider": "jira", "site": "s"})
-        os.chdir(self.charts)
-        self.assertEqual(ticket.board_config(), {})
+        os.chdir(self.charts)  # a repo without a board of its own uses the home's
+        self.assertEqual(ticket.board_config(), {"provider": "jira", "site": "s"})
 
 
 class Scan(Base):

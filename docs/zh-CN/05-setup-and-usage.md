@@ -167,7 +167,7 @@ Use skill dk:bug-fixer for this card:
 |---|---|
 | `home.yml` | 有哪些仓库、各自负责什么、哪些要一起运行（`templates/home.yml`） |
 | `AGENTS.md` | 简短说明：“仓库列在 home.yml 中；使用 dk skill 工作” |
-| `.dev-kit/config.yml` | dev-kit 版本和看板 |
+| `.dev-kit/config.yml` | dev-kit 版本和所有仓库共用的看板。工单拉取到这里，实现卡片时才选择仓库。使用其他看板的仓库在自己的配置中写明 |
 | `.dev-kit/init-report.md` | `dk:init home` 发现和询问的内容，以及之后设置的仓库 |
 | `.dev-kit/standards/` | 所有仓库共用的规则，格式见 `templates/standard.md` |
 | `.dev-kit/docs/` | 如何一起运行这些仓库，针对整个系统的决定，容易放错仓库的工作（`which-repo.md`） |

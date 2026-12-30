@@ -25,7 +25,8 @@ Say in one line before the first edit: the target, the folder, and why that fold
 - Read the target's `AGENTS.md` / `CLAUDE.md` before the first edit. Its own skills are not loaded in this session: list `.claude/skills/` and `.agents/skills/` of the target and read the `SKILL.md` that fits the step.
 - Hooks in the target's `.claude/settings.json` do not run from here. When it has some, tell the user before the first commit what they check, and run that check yourself when it is a plain command. Git hooks do run.
 
-## 4. Specs and decisions
+## 4. Tickets, specs and decisions
+- The board and the fetched tickets belong to the home (`.dev-kit/config.yml` and `.dev-kit/tickets/` there). A ticket gets its repo when it is implemented (§1); a repo's own `ticket:` section wins only for work started in that repo.
 - `dk:brainstorm` in the home writes `.dev-kit/specs/<feature>.md` of the home, with a section `## Repos`: a table `Repo | Its part`, one row per repo the work changes.
 - A controller given such a spec writes the target's part to `.dev-kit/specs/<feature>.md` of the target, with the path of the shared spec on the `Card:` line, and works from that.
 - A decision for the whole system belongs in the home's `.dev-kit/docs/`; propose it to the user, do not write it on your own.

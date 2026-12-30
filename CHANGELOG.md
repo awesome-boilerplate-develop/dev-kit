@@ -1,5 +1,11 @@
 # dev-kit changelog
 
+## Unreleased
+
+- **The kanban board belongs to the home:** `dk:init home` asks for it, or takes the one a repo already has and removes the copy there. `dk:init` for a repo of a home no longer asks. Tickets are fetched in the home, and a repo is chosen only when a card is implemented. `ticket.py`, run in a repo without a board of its own, uses the home's; a repo that names another board keeps it. `home.py show` prints the board.
+- **`/dk:init ticket` in a home** connects the board for all its repos.
+- **Checked** (Sonnet 5.6, headless, small repos, no real board): a board found in a repo moved to the home and left the repo's tickets in place, 2 of 2; setting up a repo asked nothing about a board, 4 of 4 with the final wording; `/dk:init ticket` wrote to the home, 2 of 2.
+
 ## 1.29.0 (2026-12-30)
 
 - **A home has a `.dev-kit/` like every repo:** `dk:init home` now writes the shared standards, specs for several repos, run documents, `which-repo.md`, the board settings and `init-report.md` into `.dev-kit/` of the home. Only `home.yml`, `AGENTS.md`, `CLAUDE.md` and the ignore files stay at the top. Before, `standards/`, `docs/` and `work/` lay beside the repos. `dk:brainstorm` in a home writes `.dev-kit/specs/<feature>.md` there. Older homes keep working as they are.

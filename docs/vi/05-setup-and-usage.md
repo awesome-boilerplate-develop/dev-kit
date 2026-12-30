@@ -167,7 +167,7 @@ Làm việc với nhiều repo trong một phiên: mở agent trong một **home
 |---|---|
 | `home.yml` | Các repo, mỗi repo phụ trách gì, repo nào chạy cùng nhau (`templates/home.yml`) |
 | `AGENTS.md` | Ngắn gọn: "các repo nằm trong home.yml; làm việc bằng các skill dk" |
-| `.dev-kit/config.yml` | Phiên bản dev-kit và board |
+| `.dev-kit/config.yml` | Phiên bản dev-kit và board dùng chung cho mọi repo. Ticket được kéo về đây, còn repo chỉ được chọn khi làm card. Repo dùng board khác thì khai báo trong config của chính nó |
 | `.dev-kit/init-report.md` | Những gì `dk:init home` đã tìm thấy và đã hỏi, và các repo đã thiết lập sau đó |
 | `.dev-kit/standards/` | Rule dùng chung cho mọi repo, theo định dạng của `templates/standard.md` |
 | `.dev-kit/docs/` | Cách chạy các repo cùng nhau, các quyết định cho cả hệ thống, những việc dễ nhầm repo (`which-repo.md`) |

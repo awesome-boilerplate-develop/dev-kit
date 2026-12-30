@@ -338,9 +338,13 @@ def request(url, auth, body=None, raw=False):
 # ---------- settings and credentials ----------
 
 def board_config():
-    """The ticket: section of .dev-kit/config.yml; in a home without one, that of its home.yml."""
-    cfg, shared = read_config(), pathlib.Path("home.yml")
-    return cfg or (read_config(shared) if dk_home.is_home(shared) else cfg)
+    """The ticket: section of .dev-kit/config.yml. Without a provider there, the board of the home (its .dev-kit/config.yml,
+    else its home.yml); the other keys here, such as profile, still count."""
+    cfg = read_config()
+    home = None if cfg.get("provider") else dk_home.find()[0]
+    if not home:
+        return cfg
+    return {**(read_config(home / ".dev-kit" / "config.yml") or read_config(home / "home.yml")), **cfg}
 
 
 def read_config(path=None):
