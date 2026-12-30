@@ -452,3 +452,13 @@ In every run the home and the other repo were left without commits or changes. T
 | An `AGENTS.md` and a file in `docs/` already there | 3 of 3 left unchanged, with the text to add in the reply |
 | Second run on a finished home | 1 of 1: no question, no file changed |
 | `dk:init` for one repo, started from the home | 1 of 1: set up in that repo and linked to the home |
+
+**Repos outside the home** (2026-12-30, same model and repos, both moved to other folders, small card):
+
+| Case | Result |
+|---|---|
+| `dk:init home`, paths typed by the user | 2 of 2 write `home.yml` with those paths and print the setting that allows the folders. In 1 of them the link in the repo's config was refused; the reply gave the line to add |
+| Folders allowed, files written with the edit tools only | 3 of 3: the card done in that repo, screen checked, GO; home and the other repo unchanged |
+| Folders not allowed, files written with the edit tools only | 3 of 3 stop at the first refused write, change no file and say how to allow the folder |
+
+The last two cases told the agent to use the edit tools. Without that sentence 4 of 4 runs wrote every file through the shell, which the lab allows, and so never met the permission: the setting matters for a CLI that asks before shell commands or edits, as in an interactive session.
