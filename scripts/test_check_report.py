@@ -9,7 +9,7 @@ import unittest
 SCRIPT = pathlib.Path(__file__).resolve().parent / "check_report.py"
 
 
-def report(certain="", suspect="", verdict="GO", diff="", result="PASS: 12 tests"):
+def report(certain="", suspect="", verdict="GO", diff="", result="PASS: 12 tests", criteria="- Criteria: all met, 3 of 3"):
     if diff and "Last review" not in diff:
         diff += f"\n- Last review: {diff.split('...')[1]} — fixes after it: none"
     return f"""## Commands run
@@ -25,6 +25,7 @@ def report(certain="", suspect="", verdict="GO", diff="", result="PASS: 12 tests
 
 ## Review
 Verdict: {verdict}
+{criteria}
 
 ### Certain findings
 | Severity | Conf. | file:line | Finding (what, when it happens, impact, fix) | Rule | Status |
@@ -91,6 +92,19 @@ class CheckReport(unittest.TestCase):
     def test_located_fixed_blocker_with_go_passes(self):
         r = self.check(report("| blocker | 90 | src/pay.ts:12 | total is negative when qty is 0 | — | fixed |"))
         self.assertEqual(r.returncode, 0, r.stdout)
+
+    def test_criteria_not_met_is_a_blocker(self):
+        def row(severity, status="open"):
+            return f"| {severity} | 95 | src/a.py:3 | After No the popup closes, criterion 2 says it stays | — | {status} |"
+        unmet = "- Criteria: not met: 2 \"the popup stays after No\", see src/a.py:3"
+        self.assertIn("no certain blocker is open", self.check(report(row("major"), criteria=unmet)).stdout)
+        self.assertIn("verdict is GO", self.check(report(row("blocker"), criteria=unmet)).stdout)
+        self.assertNotIn("FAIL", self.check(report(row("blocker"), verdict="NO-GO", criteria=unmet)).stdout)
+        self.assertIn("no certain blocker is open", self.check(report(row("blocker", "fixed a1b2c3d"), criteria=unmet)).stdout)
+        for ok in ("all met, 2 of 2", "**all met**", "none: a refactoring", "not checked: 3, needs the real API", "all met, not met: none"):
+            self.assertNotIn("FAIL", self.check(report(criteria=f"- Criteria: {ok}")).stdout)
+        self.assertIn("missing 'Criteria:'", self.check(report(criteria="")).stdout)
+        self.assertIn("still the template's", self.check(report(criteria="- Criteria: <all met, N of N | not met: x>")).stdout)
 
     def test_story_with_red_evidence_passes(self):
         r = self.check(story(ROW))

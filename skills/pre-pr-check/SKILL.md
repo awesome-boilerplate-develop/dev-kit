@@ -63,6 +63,7 @@ Every reviewer (and you, in self-review) gets: the diff range, the spec (`.dev-k
 - Deduplicate by location and defect.
 - Drop findings that fail any condition of `finding-quality` (R1–R7) or have confidence < 50.
 - Split the rest into **certain** (≥ 80) and **suspect** (50–79). Map other severity labels with rule S1.
+- **Acceptance criteria:** go through those of the card or spec, with what the reviewers and the UI check saw, and write the Criteria line of the report. A certain finding that leaves one unmet, in a case a user can reach in normal use, is a `blocker` (S1), whatever label it came with. A criterion nobody could check is `not checked: <which, why>` and an open question, not a finding.
 - Any open certain `blocker`, a check that is `FAIL` / `NOT RUN` in step 1, or uncommitted changes on the Tree line → `Verdict: NO-GO`; otherwise `Verdict: GO`.
 
 ### 5. Fix, then review the fixes

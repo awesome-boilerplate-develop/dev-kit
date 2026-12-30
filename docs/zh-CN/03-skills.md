@@ -156,7 +156,7 @@ flowchart TD
    | 4 个 reviewer | 你要求，或 diff 涉及 auth/权限、secret、个人数据、migration、config/env | 并行：2 个 `code-review` reviewer（各负责一个轴）、`dk:security-auditor`、`dk:test-engineer` |
 
    每个 reviewer 都会收到 diff 范围、spec/issue 文本；有代码 graph 时，还会收到 diff 之外使用了被修改函数的文件列表（diff 不会显示它们，reviewer 会逐个打开）。返回 `file:line | blocker/major/minor | reason`。对超出此范围的 diff 做 self-review 会被 `check_report.py` 拒绝，除非是你要求的。
-3. **把结果合并**成一张按 blocker/major/minor 分级的表。只要还有任何 blocker 未解决，或有 check 失败，就是 `Verdict: NO-GO`；否则是 `GO`。
+3. **把结果合并**成一张按 blocker/major/minor 分级的表。只要还有任何 blocker 未解决，或有 check 失败，就是 `Verdict: NO-GO`；否则是 `GO`。确定会导致某条验收标准未满足的问题就是 blocker，报告中会写明各项验收标准是否都已满足。
 4. **如果有 blocker：** 读取 `receiving-code-review` part，用证据修复（或附理由反驳），每个修复单独提交，然后回到第 1 步。对 blocker、major 或失败 check 的修复，会再由一个 reviewer 阅读（范围：上次 review 的提交到 HEAD）。最多 2 轮；最后一次 review 发现的问题在报告中保持未解决，而不是在无人阅读的情况下修复。如果这类修复比 `Last review` 行的提交更新，`check_report.py` 会拒绝 GO。
 5. **附带 findings 表出报告。** 在 GO 且不是 report-only 模式时，按 `pr` part 写入 `.dev-kit/reports/<name>.pr-body.md`（Summary / Evidence / Merge Danger），其中 Evidence 是第 1 步的输出。
 

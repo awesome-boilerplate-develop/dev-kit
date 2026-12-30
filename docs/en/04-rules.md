@@ -72,7 +72,7 @@ Source file: [`rules/RULES.md`](../../rules/RULES.md). This document explains wh
 
 ### S1: One severity scale
 
-> `blocker` (must fix before merge), `major` (should fix before merge), `minor` (optional). Map other labels: Critical/High → blocker; Important/Medium → major; Minor/Low/Info/Nit → minor. Any open blocker → NO-GO.
+> `blocker` (must fix before merge), `major` (should fix before merge), `minor` (optional). Map other labels: Critical/High → blocker; Important/Medium → major; Minor/Low/Info/Nit → minor. A certain finding that leaves an acceptance criterion of the card or spec unmet, in a case a user can reach in normal use, is a `blocker` whatever else it would be. Any open blocker → NO-GO.
 
 **Why:** the parts copied from upstream used four different scales:
 - the Superpowers reviewer: Critical/Important/Minor;

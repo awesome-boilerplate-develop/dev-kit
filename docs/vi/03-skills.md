@@ -156,7 +156,7 @@ flowchart TD
    | 4 reviewer | Bạn yêu cầu, hoặc diff đụng tới auth/quyền, secret, dữ liệu cá nhân, migration, config/env | Song song: 2 reviewer `code-review` (mỗi người một trục), `dk:security-auditor`, `dk:test-engineer` |
 
    Mỗi reviewer nhận phạm vi diff, nội dung spec/issue và, khi có code graph, các file ngoài diff đang dùng hàm đã đổi (diff không cho thấy chúng; reviewer mở từng file). Kết quả trả về là `file:line | blocker/major/minor | lý do`. `check_report.py` từ chối self-review với diff lớn hơn mức này, trừ khi bạn yêu cầu.
-3. **Gộp kết quả** vào một bảng theo thang blocker/major/minor. Nếu còn blocker nào mở, hoặc có check fail, thì `Verdict: NO-GO`; ngược lại là `GO`.
+3. **Gộp kết quả** vào một bảng theo thang blocker/major/minor. Nếu còn blocker nào mở, hoặc có check fail, thì `Verdict: NO-GO`; ngược lại là `GO`. Lỗi chắc chắn làm một tiêu chí nghiệm thu không đạt là blocker, và báo cáo ghi rõ các tiêu chí đã đạt hết chưa.
 4. **Nếu có blocker:** đọc part `receiving-code-review`, sửa kèm bằng chứng (hoặc phản biện kèm lý do), commit từng bản sửa, rồi quay lại bước 1. Bản sửa cho blocker, major hoặc check fail được thêm một reviewer đọc lại (từ commit đã review gần nhất tới HEAD). Tối đa 2 vòng; lỗi mà lượt review cuối tìm ra được để mở trong report, không sửa thêm khi không còn ai đọc. `check_report.py` từ chối GO nếu bản sửa như vậy mới hơn commit ở dòng `Last review`.
 5. **Báo cáo kèm bảng finding.** Khi GO và không ở chế độ report-only, ghi `.dev-kit/reports/<name>.pr-body.md` theo part `pr` (Summary / Evidence / Merge Danger), trong đó Evidence là output của bước 1.
 
