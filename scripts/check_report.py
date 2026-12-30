@@ -95,12 +95,13 @@ root = pathlib.Path(subprocess.run(["git", "rev-parse", "--show-toplevel"], capt
 def standard_ids():
     """Ids in the frontmatter of kit standards (dev-kit/standards), project standards (.dev-kit/standards) and team standards (standards.team,
     else those of the home), each with the item IDs its lines define ("- C1 When …")."""
-    dirs = [pathlib.Path(__file__).resolve().parent.parent / "standards", root / ".dev-kit" / "standards"]
-    cfg = root / ".dev-kit" / "config.yml"
+    own = dk_home.settings_root(root) or root  # the same files as list_standards.py
+    dirs = [pathlib.Path(__file__).resolve().parent.parent / "standards", own / ".dev-kit" / "standards"]
+    cfg = own / ".dev-kit" / "config.yml"
     if cfg.is_file():
         m = re.search(r"^\s+team:\s*[\"']?([^\"'#\n]*?)[\"']?\s*(#.*)?$", cfg.read_text(encoding="utf-8"), re.M)
         if m and m.group(1).strip():
-            dirs.append(root / os.path.expanduser(m.group(1).strip()))
+            dirs.append(own / os.path.expanduser(m.group(1).strip()))
     if len(dirs) == 2:
         dirs += [d for d in dk_home.standards(root)[:1] if d]
     ids = {}

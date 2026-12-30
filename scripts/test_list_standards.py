@@ -47,6 +47,41 @@ class ListStandards(unittest.TestCase):
         root = self.repo({".dev-kit/.gitignore": "*\n", ".dev-kit/standards/ui/table.md": standard("ui/table")})
         self.assertEqual(self.ids(self.run_list(root)), ["ui/table"])
 
+    def worktree(self, files, copy=None):
+        root = self.repo(files)
+        def git(*a):
+            subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@example.com", *a], cwd=root, check=True, capture_output=True)
+        git("add", "-A")
+        git("commit", "-q", "--allow-empty", "-m", "x")
+        git("worktree", "add", "-q", ".worktrees/w", "-b", "w")
+        for rel, text in (copy or {}).items():
+            p = root / ".worktrees" / "w" / rel
+            p.parent.mkdir(parents=True, exist_ok=True)
+            p.write_text(text, encoding="utf-8")
+        return root, root / ".worktrees" / "w"
+
+    def test_a_worktree_uses_the_main_checkouts_config_and_standards(self):
+        new = "standards:\n  kit: [testing/basics]\n"
+        files = {".dev-kit/.gitignore": "*\n", ".dev-kit/config.yml": new, ".dev-kit/standards/ui/new.md": standard("ui/new")}
+        root, tree = self.worktree(files, {".dev-kit/.gitignore": "*\n", ".dev-kit/config.yml": "standards:\n  kit: [review/finding-quality]\n",
+                                           ".dev-kit/standards/ui/old.md": standard("ui/old")})
+        out = self.run_list(tree)
+        self.assertEqual(self.ids(out), ["ui/new", "testing/basics"])
+        path = pathlib.Path(out.splitlines()[1].split("\t")[0])
+        self.assertTrue(path.is_absolute() and path.is_file(), out)
+        self.assertIn("of this worktree is an old copy: use ", out)
+        (tree / ".dev-kit" / "config.yml").write_text(new, encoding="utf-8")
+        self.assertNotIn("old copy", self.run_list(tree))
+
+    def test_a_worktree_without_dev_kit_folder(self):
+        _, tree = self.worktree({".dev-kit/.gitignore": "*\n", ".dev-kit/config.yml": "standards:\n  kit: [testing/basics]\n"})
+        self.assertEqual(self.ids(self.run_list(tree)), ["testing/basics"])
+
+    def test_a_worktree_keeps_its_own_when_git_tracks_the_config(self):
+        root, tree = self.worktree({".dev-kit/config.yml": "standards:\n  kit: [testing/basics]\n"})
+        (root / ".dev-kit" / "config.yml").write_text("standards:\n  kit: [review/finding-quality]\n", encoding="utf-8")
+        self.assertEqual(self.ids(self.run_list(tree)), ["testing/basics"])
+
     def test_kit_inline_list_and_order(self):
         root = self.repo({".dev-kit/config.yml": "standards:\n  kit: [review/finding-quality, testing/basics]   # ids\n  team: \"\"\n  disable: []\n",
                           ".dev-kit/standards/ui/table.md": standard("ui/table")})
