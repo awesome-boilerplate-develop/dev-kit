@@ -1,6 +1,6 @@
 # dev-kit changelog
 
-## Unreleased
+## 1.27.1 (2026-12-30)
 
 - **`dk:init home` writes the same kind of files every time:** the files are in English whatever language the chat is in; `owns:` stays short, and work that is easy to put in the wrong repo goes to `docs/which-repo.md`, which the skills read when they pick a repo; the commented `ticket:` block stays in `home.yml`; and the run leaves `docs/init-report.md` with the answers, assumptions and what was not tried.
 - **Checked** (Sonnet 5.6, headless, two small repos, chat in Vietnamese): 2 of 2 wrote all of these files in English with replies in Vietnamese; a second run on the finished home changed no file, 2 of 2.
