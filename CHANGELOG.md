@@ -1,6 +1,6 @@
 # dev-kit changelog
 
-## Unreleased
+## 1.32.0 (2026-12-30)
 
 - **`dk:init home` updates older repos:** a repo that an older dev-kit set up is offered in the same question as the repos to set up. The update adds missing settings and the new version; rules, tickets, specs and known failures stay, and no test runs. `home.py show` and `check` mark such a repo.
 - **The home ends clean:** what setting up and updating the repos changed in the home goes into a second local commit, `Update the home with dk:init`. Not with a remote, not in a folder whose git `dk:init` did not make, and never files the user changed.
