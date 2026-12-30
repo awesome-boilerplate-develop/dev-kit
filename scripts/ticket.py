@@ -1096,7 +1096,8 @@ def prepare_out(out):
         raise Fail("refusing to run in the home folder: ~/.dev-kit there is the kit's credentials folder")
     if out.parts[:1] == (".dev-kit",) and not pathlib.Path(".dev-kit").exists():
         pathlib.Path(".dev-kit").mkdir()
-        (pathlib.Path(".dev-kit") / ".gitignore").write_text("*\n", encoding="utf-8")
+        if not dk_home.local_home():  # rule O1; the home's local git keeps its .dev-kit/ (rule H1)
+            (pathlib.Path(".dev-kit") / ".gitignore").write_text("*\n", encoding="utf-8")
     out.mkdir(parents=True, exist_ok=True)
 
 

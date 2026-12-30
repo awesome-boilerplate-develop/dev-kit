@@ -1,10 +1,10 @@
 # `dk:init home`: a folder for several repos
 
-Read for `dk:init home` only. It writes the files of a home in the **current folder**: `home.yml`, `AGENTS.md`, `CLAUDE.md`, `standards/`, `docs/`, `work/`, and a report of the run. The home holds only what no single repo can say. Commands, base branch, baseline and a repo's own rules stay in that repo's `.dev-kit/`: never copy them here.
+Read for `dk:init home` only. It writes the files of a home in the **current folder**: `home.yml`, `AGENTS.md`, `CLAUDE.md`, `standards/`, `docs/`, `work/`, `.gitignore`, `.ignore` and a report of the run, and makes the folder a local git repo. The home holds only what no single repo can say. Commands, base branch, baseline and a repo's own rules stay in that repo's `.dev-kit/`: never copy them here.
 
 Below, `home.py` means `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/home.py` (run it, do not read it). Questions follow "How to ask" in SKILL.md.
 
-**Limits.** Never overwrite a file or change a line that is there. Never commit, push, or run `git init`. Clone only as "Get missing repos" says. In a repo the only thing you may write is `home:` in its `.dev-kit/config.yml` (step 4). No passwords or tokens in any file.
+**Limits.** Never overwrite a file or change a line that is there. Git in the home only as part 5 says: never add a remote, never push. Clone only as "Get missing repos" says. In a repo the only thing you may write is `home:` in its `.dev-kit/config.yml` (step 4). No passwords or tokens in any file.
 
 **Language.** Write every file in English, like the templates, whatever language the chat is in: "answer in Vietnamese" is about your replies. Only a request about the files themselves changes this. Names on screen and the user's own terms stay as they are.
 
@@ -15,7 +15,7 @@ Below, `home.py` means `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/home.py` (run it, 
 - `git: this folder is a repo` with code of its own (a build file, a `src/`): the folder may be an ordinary repo. Say so in question 1 and make "a folder above or beside it" a choice.
 - For each repo read the README and the start scripts, no more: what it is, its port, and what it loads from another repo (module federation remotes, proxy settings, an API address, a compose file).
 - **A repo may be missing:** the scan prints `missing:` for one that `home.yml` names, and a README, start script or import may point to one that is not here (a remote, a proxied service, a sibling folder). Note the name and the file with its line; never guess its link.
-- **A `home.yml` is already here:** keep it as it is. Ask only about repos the scan calls `not in home.yml` or `missing:` and about what `home.py check` reports; add to the file, and create only the files that are missing. Nothing new and check is `OK` → say so, no questions.
+- **A `home.yml` is already here:** keep it as it is. Ask only about repos the scan calls `not in home.yml` or `missing:` and about what `home.py check` reports; add to the file, and create only the files that are missing. Nothing new and check is `OK` → no questions; with `git: none` do part 5 and the reply, otherwise say that nothing is missing and stop.
 
 ## 2. Ask (one per message)
 
@@ -49,7 +49,20 @@ Right after answer 1, before question 2, which needs their code. Clone only a li
 
 For each repo of answer 5 set `home:` in its `.dev-kit/config.yml` to this folder, absolute or with `~`. Replace the line when it is there, else add it below `base_branch:`; keep every other line. A repo that is `not set up` gets nothing: `dk:init` writes its link.
 
-## 5. Check and reply
+## 5. Local git
+
+The home gets a git repo on this machine, so that changes to its files can be seen and undone. No question; the reply says it. The ignore lines come **before** `git init` and `git add`: a repo below that is not ignored would be added as a broken submodule.
+
+1. `.gitignore`: one line `/<folder>/` for each repo of `home.yml` inside this folder, then `.env`, `.claude/settings.local.json`, `.DS_Store`. The file is there → add only the lines that are missing, at its end. The home's own `.dev-kit/` (tickets, board) belongs in this local git: do not ignore it, and delete a `.dev-kit/.gitignore` that holds only `*`. Exception: the folder is a git repo with a remote. Then ignore `.dev-kit/`, because tickets may hold customer data.
+2. `.ignore`, with one line `!/<folder>/` for each of those repos. Search tools such as ripgrep skip what `.gitignore` names, so without this file a search from the home finds nothing in the repos. Their own `.gitignore` still counts. The file is there → add only missing lines.
+3. By the `git:` line of the scan:
+   - `none` → write `docs/init-report.md` (part 6) first, then `git init -b main`, and `home.py scan` again: every repo inside must say `git ignores it`. Not so → fix `.gitignore` before going on. Then `git add --` with the files this run wrote, each by name (never `-A`, `.` or a folder) and `.dev-kit` when it is there, and one commit, `Set up the home with dk:init`. A finished home that had no git: add the files listed as written in `docs/init-report.md` and those `home.yml` names.
+   - `this folder is a repo` without a commit (`git rev-parse HEAD` fails) and with nothing staged → as `none`, without the `git init`.
+   - `this folder is a repo` with commits or staged files → no `git init` and no commit; the changes are the user's to commit.
+   - `inside the repo …` → no `git init`: say so, and give the lines for that repo's `.gitignore`.
+4. The commit fails (no name or email set, a hook) → leave the files staged, quote the error and give the command. Never set a name or email.
+
+## 6. Check and reply
 
 Run `home.py check` until no `problem:` is left that you can fix, and `git status --porcelain` in every repo: nothing may be new.
 
@@ -57,10 +70,10 @@ Then write `docs/init-report.md`: the date and dev-kit version, the repos found,
 
 The reply has:
 - the files written, the files left alone (with the text to add), and answers taken as assumptions;
-- the lines for the `.gitignore` of this folder, for each repo the scan calls `not ignored`;
+- what git did: the commit, or why there is none; that it is local, and that `.dev-kit/` goes into `.gitignore` before anyone adds a remote, because of the tickets; and which email the commit carries;
 - when a repo lies outside this folder: that the CLI asks, or refuses, before it works there, and how to allow it once. For Claude Code print this for `.claude/settings.local.json` of the home, with the absolute path of every such repo (a file with settings already: only the entries to add); do not write it, a permission is the user's to give. Another CLI: say that the folders must be allowed in its own settings.
   ```json
   { "permissions": { "additionalDirectories": ["/absolute/path/of/the/repo"] } }
   ```
 - the repos to set up, one at a time, each with its own questions and test run: `/dk:init for the repo <name>`, from here;
-- that the files are the user's to commit, and how to start: `Use dk:story-runner for <card>, repo <name>`.
+- that later changes in the home are the user's to commit, and how to start: `Use dk:story-runner for <card>, repo <name>`.

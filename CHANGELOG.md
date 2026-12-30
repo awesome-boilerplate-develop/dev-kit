@@ -1,5 +1,11 @@
 # dev-kit changelog
 
+## Unreleased
+
+- **`dk:init home` makes the home a local git repo:** it writes `.gitignore` first (the repos inside, `.env`, local settings), then runs `git init` and makes one commit with the files it wrote. No remote, no push, so the home's own `.dev-kit/` with its tickets is kept in this git too; `dk:ticket` hides it only when the home has a remote. A `.ignore` file lets searches from the home look inside the repos although `.gitignore` names them. A folder that has commits already gets only the missing ignore lines and no commit; later changes are yours to commit.
+- **`dk:init` for one repo also updates its home:** besides `home:` in the repo, a repo the home does not know is added to `home.yml`, `.gitignore` and `.ignore` after asking what it owns, and `docs/init-report.md` of the home gets a row with the date, the baseline and the path of the repo's report. `AGENTS.md` of a new home says where each repo keeps its commands, rules, specs and reports. They are still read live, never copied.
+- **Checked** (Sonnet 5.6, headless, small repos): a new home (3 of 3), a finished home without git (3 of 3) and a git repo without a commit (2 of 2) got one commit with only the home's files, no repo inside and no `.env`; a folder with commits (1 of 1) or inside another repo (1 of 1) got none. Setting up a listed and an unlisted repo updated both sides, 3 of 3 each. With `.ignore`, added after the first runs, a search from the home found the code in the repos, 4 of 4.
+
 ## 1.27.1 (2026-12-30)
 
 - **`dk:init home` writes the same kind of files every time:** the files are in English whatever language the chat is in; `owns:` stays short, and work that is easy to put in the wrong repo goes to `docs/which-repo.md`, which the skills read when they pick a repo; the commented `ticket:` block stays in `home.yml`; and the run leaves `docs/init-report.md` with the answers, assumptions and what was not tried.

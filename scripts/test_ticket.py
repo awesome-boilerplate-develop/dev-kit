@@ -5,6 +5,7 @@ import importlib.util
 import os
 import pathlib
 import re
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -747,6 +748,23 @@ class Plumbing(unittest.TestCase):
                         ticket.prepare_out(pathlib.Path(".dev-kit/tickets"))
             finally:
                 os.chdir(cwd)
+
+    def test_dev_kit_ignored_unless_local_home(self):
+        home = "version: 1\nrepos:\n  a:\n    path: ./a\n"
+        for text, remote, ignored in ((None, False, True), (home, False, False), (home, True, True)):
+            with self.subTest(home=bool(text), remote=remote), tempfile.TemporaryDirectory() as d:
+                cwd = os.getcwd()
+                os.chdir(d)
+                try:
+                    subprocess.run(["git", "init", "-q"], check=True)
+                    if remote:
+                        subprocess.run(["git", "remote", "add", "origin", "x"], check=True)
+                    if text:
+                        pathlib.Path("home.yml").write_text(text, encoding="utf-8")
+                    ticket.prepare_out(pathlib.Path(".dev-kit/tickets"))
+                    self.assertEqual(pathlib.Path(".dev-kit/.gitignore").exists(), ignored)
+                finally:
+                    os.chdir(cwd)
 
     def test_login_refuses_without_a_terminal(self):
         with mock.patch.object(sys.stdin, "isatty", lambda: False):

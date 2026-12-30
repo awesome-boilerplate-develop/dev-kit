@@ -164,6 +164,11 @@ def load(home):
 
 # ---------- places ----------
 
+def local_home(folder="."):
+    """Whether this folder is a home whose git, if any, has no remote: its .dev-kit/ may then be committed."""
+    return is_home(pathlib.Path(folder) / "home.yml") and not git("remote", cwd=folder)
+
+
 def git(*args, cwd):
     r = subprocess.run(["git", *args], cwd=cwd, capture_output=True, text=True, encoding="utf-8", errors="replace")
     return r.stdout.strip() if r.returncode == 0 else ""
