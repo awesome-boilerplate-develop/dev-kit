@@ -4,7 +4,7 @@ Read for `dk:init home` only. It writes the files of a home in the **current fol
 
 Below, `home.py` means `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/home.py` (run it, do not read it). Questions follow "How to ask" in SKILL.md.
 
-**Limits.** Never overwrite a file or change a line that is there. Git in the home only as part 5 says: never add a remote, never push. Clone only as "Get missing repos" says. In a repo the only thing you may write is `home:` in its `.dev-kit/config.yml` (step 4). No passwords or tokens in any file.
+**Limits.** Never overwrite a file or change a line that is there. Git in the home only as part 5 says: never add a remote, never push. Clone only as "Get missing repos" says. In a repo you may change only its `.dev-kit/config.yml`: write `home:`, and take out `ticket:` after answer 6 (part 4). No passwords or tokens in any file.
 
 **Language.** Write every file in English, like the templates, whatever language the chat is in: "answer in Vietnamese" is about your replies. Only a request about the files themselves changes this. Names on screen and the user's own terms stay as they are.
 
@@ -40,6 +40,9 @@ A home made before 1.29 has `standards/`, `docs/` and `work/` at the top instead
 3. **What runs together**: to see a change of this repo on screen, which other repos must run, and in which order to start them, with the file and line that shows it. This goes both ways: a page lists the repos it loads from, and a repo without a page of its own lists the page it is seen in. Show it as a table `Repo | Runs with`, one row per repo. Nothing found → say that, `A`: each runs alone.
 4. **What must pass before a PR** in a repo and is not run by its own checks (a scan, a full build). Suggest only a command the repo has, and name where. Nothing found → `A`: none. Such a command blocks the verdict when it fails or cannot run: say so.
 5. **Link the repos** that are set up (`home:` in their config; skip the question when none is, or all are linked). `A`: yes, it is git-ignored there. One that points to another home: name it, and leave it unless the user picks it.
+6. **The kanban board.** It belongs to the home: tickets are fetched here, and a repo is chosen only when a card is implemented. Skip the question when the home has one.
+   - The scan prints `board:` for a repo → `A`: this board for the home, and its `ticket:` section taken out of the repos of this home that name the same one. A repo with another board keeps its own, which wins there; name it.
+   - No repo has one → as step 7 of SKILL.md: `A` no, or later; `B` yes. On yes follow `${CLAUDE_PLUGIN_ROOT}/skills/ticket/references/connect.md`; its Azure DevOps address may come from any repo of the home.
 
 ### Get missing repos
 
@@ -53,7 +56,7 @@ Right after answer 1, before question 2, which needs their code. Clone only a li
 
 - `home.yml` from `${CLAUDE_PLUGIN_ROOT}/templates/home.yml`: its two header lines, `version`, `standards`, and the repos in place of the commented examples. `path` relative for a repo inside this folder, absolute or `~` for one outside. `clone` as the scan prints it. Leave out keys without a value. Put text with `:` or `#` in quotes.
 - `owns:` is the table of answer 2: areas of work separated by commas, at most about 100 characters, no file names and no explanations. The second list of answer 2, if there is one, becomes `.dev-kit/docs/which-repo.md`: a table `Work | Repo | Why`, with the file that shows it.
-- `.dev-kit/config.yml` from `${CLAUDE_PLUGIN_ROOT}/templates/home-config.yml`, with `kit_version` set to the `version` in `${CLAUDE_PLUGIN_ROOT}/.claude-plugin/plugin.json`. Keep its commented `ticket:` block: it shows where the board goes. No `.gitignore` in this `.dev-kit/`.
+- `.dev-kit/config.yml` from `${CLAUDE_PLUGIN_ROOT}/templates/home-config.yml`, with `kit_version` set to the `version` in `${CLAUDE_PLUGIN_ROOT}/.claude-plugin/plugin.json`. The board of answer 6 goes in place of its commented `ticket:` block, with every key the repo's section had; no board → keep the block, it shows where the board goes. No `.gitignore` in this `.dev-kit/`.
 - One document per set of repos that run together, `.dev-kit/docs/run-<name>.md`, and `run:` in each repo of the set points to it. Write it when none exists: the steps in order, the ports, the address to open, each from a file you read. First line: `Not tried yet, written from the READMEs.` An existing document: point `run:` to it.
 - `AGENTS.md` from `${CLAUDE_PLUGIN_ROOT}/templates/home-agents.md`, and `CLAUDE.md` with the one line `@AGENTS.md`. Either one there already → leave it, and put the text to add in the reply.
 - `.dev-kit/standards/`, `.dev-kit/specs/` and `.dev-kit/docs/`, each with an empty `.gitkeep` when it would be empty. Write no rules now: `standards/` is for rules the user gives for all repos, in the format of `${CLAUDE_PLUGIN_ROOT}/templates/standard.md`.
@@ -61,6 +64,8 @@ Right after answer 1, before question 2, which needs their code. Clone only a li
 ## 4. Link
 
 For each repo of answer 5 set `home:` in its `.dev-kit/config.yml` to this folder, absolute or with `~`. Replace the line when it is there, else add it below `base_branch:`; keep every other line. A repo that is `not set up` gets nothing: `dk:init` writes its link.
+
+The board moved to the home (answer 6): only after the home's `.dev-kit/config.yml` is written, delete the `ticket:` section from the repo's config, and nothing else. Tickets fetched there before stay where they are. Then `ticket.py check` (same folder as `home.py`), run in that repo, must still name the board; a sign-in error is no reason to put it back. A repo without a link to this home keeps its section.
 
 ## 5. Local git
 

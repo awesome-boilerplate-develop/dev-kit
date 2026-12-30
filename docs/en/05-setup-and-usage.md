@@ -164,7 +164,7 @@ Work on several repos from one session: open the agent in a **home**, a folder w
 |---|---|
 | `home.yml` | The repos, what each owns, what runs together (`templates/home.yml`) |
 | `AGENTS.md` | Short: "the repos are in home.yml; work with the dk skills" |
-| `.dev-kit/config.yml` | dev-kit version and the board |
+| `.dev-kit/config.yml` | dev-kit version and the board: one for all repos. Tickets are fetched here, and a repo is chosen when a card is implemented. A repo with another board names it in its own config |
 | `.dev-kit/init-report.md` | What `dk:init home` found and asked, and the repos set up since |
 | `.dev-kit/standards/` | Rules shared by all repos, in the format of `templates/standard.md` |
 | `.dev-kit/docs/` | How to run repos together, decisions for the whole system, work that is easy to put in the wrong repo (`which-repo.md`) |

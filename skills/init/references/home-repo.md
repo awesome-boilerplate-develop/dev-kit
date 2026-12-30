@@ -9,6 +9,12 @@ Below, `<home>` is the home's folder and `home.py` means `python3 ${CLAUDE_PLUGI
 1. `home:` in the repo's `.dev-kit/config.yml` is the home's path, absolute or with `~`.
 2. The repo is not in `home.yml` → in a question of its own, right after step 3, propose its entry: `path`, `clone`, `owns:` (areas of work separated by commas, at most about 100 characters, unlike every other repo's) and, when the code shows it, `run_with:`. `A`: add it. On yes, first add `/<folder>/` to `<home>/.gitignore` when the repo lies inside a home that is a git repo and `home.py scan`, run in the home, calls it `not ignored`, and `!/<folder>/` to `<home>/.ignore`, so that a search from the home still looks inside; then add the entry to `home.yml`. Change no other line in these files.
 
+## In place of step 7
+
+The board is the home's; `home.py show` prints it. Never write `ticket:` into the repo unless the user says that this repo uses another board.
+- `board: none` → no question: `dk:init home` asked it. The report says that `/dk:init ticket`, run in the home, connects one for all repos.
+- A board → no question; name it in the report. The repo has the same one in its own config: leave it, and say in the report that it can go.
+
 ## After the report of step 8
 
 1. Add one row to `<home>/.dev-kit/init-report.md` (a home made before 1.29 that has `docs/init-report.md`: that file), in the table under `## Repos set up` at the end of the file. Make the file or that section when it is missing. In English. A repo that has a row already: replace its row.

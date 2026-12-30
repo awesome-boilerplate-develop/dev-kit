@@ -206,6 +206,13 @@ def config(root):
     return path.read_text(encoding="utf-8-sig", errors="replace") if path.is_file() else ""
 
 
+def board(text):
+    """The kanban board a ticket: section names, in a few words, or ""."""
+    kind, where, project = (setting(text, k, "ticket") for k in ("provider", "org", "project"))
+    where = where or setting(text, "site", "ticket")
+    return f"{kind} {where}{f' / {project}' if project else ''}" if kind and where else ""
+
+
 def find(cwd="."):
     """(home folder or None, a note when `home:` names a folder that is none)."""
     here = pathlib.Path(cwd).resolve()
@@ -287,6 +294,8 @@ def state(home, repo):
 
 def cmd_show(home, data):
     print(f"home: {home}")
+    shared = board(config(home)) or board((home / "home.yml").read_text(encoding="utf-8-sig", errors="replace"))
+    print(f"board: {shared or 'none'}")
     for name, repo in data["repos"].items():
         s = state(home, repo)
         if not s["there"]:
@@ -296,6 +305,8 @@ def cmd_show(home, data):
             cells += [f"dev-kit {s['kit'] or '(no version)'}", f"base {s['base'] or '?'}", f"baseline {s['baseline'] or '?'}"] if s["ready"] \
                 else ["not set up: run dk:init there"]
             cells.append({"none": "home not linked", "ok": "home ok"}.get(s["link"], f"home points to {s['link']}"))
+            if board(s["text"]):
+                cells.append(f"{'same board' if board(s['text']) == shared else 'own board'}: {board(s['text'])}")
         print("  ".join([name, str(s["path"] or "(no path)"), *cells]) + (f"  owns: {repo['owns']}" if repo.get("owns") else ""))
     if not data["repos"]:
         print("no repos in home.yml")
@@ -411,6 +422,8 @@ def cmd_scan(here):
         cells = [f"repo: {d.name}", f"in home.yml as {known[path]}" if path in known else "not in home.yml",
                  f"dev-kit {s['kit'] or '(no version)'}" if s["ready"] else "not set up",
                  {"none": "home not linked", "ok": "home ok"}.get(s["link"], f"home points to {s['link']}")]
+        if board(s["text"]):
+            cells.append(f"board: {board(s['text'])}")
         if top:
             tracked = git("ls-files", "-s", "--", d.name, cwd=here)
             cells.append("submodule" if tracked.startswith("160000") else "git ignores it" if git("check-ignore", d.name, cwd=here)

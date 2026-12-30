@@ -18,7 +18,7 @@ Prepare, never run controller logic. Re-running only checks and fills gaps; neve
 
 **A home for several repos.** `dk:init home` runs none of the steps below: read `${CLAUDE_PLUGIN_ROOT}/skills/init/references/home.md` in full and follow it. Started without `home` in a folder that is no git repo but has several directly below: say that `dk:init home` sets up such a folder, ask which one they mean, and with no one to answer stop there.
 
-**One repo of a home.** Run `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/home.py show` (run it, do not read it). `no home` → skip, unless the folder above the repo root has a `home.yml` with `version:` and `repos:`: then offer in the question of step 3 to link this repo to it. In a home, set up the repo the user names (none named: ask which of its `not set up` repos), run every command in that repo's folder, and read `${CLAUDE_PLUGIN_ROOT}/skills/init/references/home-repo.md`: it links the repo and the home both ways, in step 3 and after step 8. Rules `list_standards.py` lists as `team` come from the home: name them in step 6 and do not ask for them again.
+**One repo of a home.** Run `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/home.py show` (run it, do not read it). `no home` → skip, unless the folder above the repo root has a `home.yml` with `version:` and `repos:`: then offer in the question of step 3 to link this repo to it. `dk:init ticket` started in the home is for the home itself: step 7 with its `.dev-kit/config.yml`, no repo needed. Otherwise, in a home, set up the repo the user names (none named: ask which of its `not set up` repos), run every command in that repo's folder, and read `${CLAUDE_PLUGIN_ROOT}/skills/init/references/home-repo.md`: it links the repo and the home both ways, in step 3 and after step 8, and replaces step 7. Rules `list_standards.py` lists as `team` come from the home: name them in step 6 and do not ask for them again.
 
 ## How to ask
 
@@ -74,6 +74,7 @@ Other: type your own answer
 Read `${CLAUDE_PLUGIN_ROOT}/skills/init/references/standards.md` in full and follow it: probe, draft, one question for the user's own rules, one checklist read-back, write, check.
 
 ### 7. Kanban board (question, optional)
+- **In a home:** the board is the home's; for a repo, follow "In place of step 7" of `home-repo.md`, not the lines below.
 - **Already connected** (`ticket:` in `config.yml` has `provider` with `site`, or `org` and `project`): in a full run ask nothing and name the board in the report. In `dk:init ticket`, show the board and ask whether to keep it (`A`) or change it.
 - **Otherwise ask** whether they use a kanban board for this repo: `A` no, or later; `B` yes. `dk:init ticket` itself means yes. On `A` write nothing; the report says `/dk:init ticket` connects one later, and that `dk:ticket` offers it when needed.
 - On yes, read `${CLAUDE_PLUGIN_ROOT}/skills/ticket/references/connect.md` in full and follow it. A sign-in left for later does not stop the run: put its command in the report.

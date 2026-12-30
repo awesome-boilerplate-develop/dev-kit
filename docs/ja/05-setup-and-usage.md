@@ -167,7 +167,7 @@ Use skill dk:bug-fixer for this card:
 |---|---|
 | `home.yml` | リポジトリの一覧、それぞれの担当、一緒に動かすもの（`templates/home.yml`） |
 | `AGENTS.md` | 短い説明:「リポジトリは home.yml にある。dk の skill で作業する」 |
-| `.dev-kit/config.yml` | dev-kit のバージョンとボード |
+| `.dev-kit/config.yml` | dev-kit のバージョンと、全リポジトリ共通のボード。チケットはここに取得し、リポジトリはカードを実装するときに選びます。別のボードを使うリポジトリは自分の設定に書きます |
 | `.dev-kit/init-report.md` | `dk:init home` が見つけた内容と質問、その後に設定したリポジトリ |
 | `.dev-kit/standards/` | 全リポジトリ共通のルール。形式は `templates/standard.md` |
 | `.dev-kit/docs/` | リポジトリを一緒に動かす方法、システム全体に関する決定、リポジトリを間違えやすい作業（`which-repo.md`） |
