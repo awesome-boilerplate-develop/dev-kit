@@ -1,4 +1,4 @@
-<!-- i18n: source=docs/en/05-setup-and-usage.md source_commit=v1.26.0 review=machine -->
+<!-- i18n: source=docs/en/05-setup-and-usage.md source_commit=0fcc447 review=machine -->
 [English](../en/05-setup-and-usage.md) | [Tiếng Việt](../vi/05-setup-and-usage.md) | 简体中文 | [日本語](../ja/05-setup-and-usage.md)
 
 > 本译文可能滞后于英文版；以英文版为准：[05-setup-and-usage.md](../en/05-setup-and-usage.md)。
@@ -171,10 +171,12 @@ Use skill dk:bug-fixer for this card:
 | `docs/` | 如何一起运行这些仓库，以及针对整个系统的决定 |
 | `work/` | 涉及多个仓库的 spec |
 
-1. 在存放各仓库的文件夹中运行 `/dk:init home`。它会找出直接位于其下的仓库，一次问一个问题，然后写入上述文件；不会覆盖任何文件，也不会 commit。仓库在别处时，把路径告诉它。如果 home 本身是 git 仓库，其中的仓库应写入 home 的 `.gitignore`；它会打印要添加的行。你也可以复制 `templates/home.yml` 手动填写。
+1. 在存放各仓库的文件夹中运行 `/dk:init home`。它会找出直接位于其下的仓库，一次问一个问题，然后写入上述文件；不会覆盖任何文件，也不会 commit。仓库在别处时，把路径告诉它（`path:` 可以是相对路径、绝对路径或 `~`），并参阅下面的“home 之外的仓库”。如果 home 本身是 git 仓库，其中的仓库应写入 home 的 `.gitignore`；它会打印要添加的行。你也可以复制 `templates/home.yml` 手动填写。
 2. 用 `dk:init` 对每个仓库设置一次（“use dk:init for the repo charts”），并检查其 `.dev-kit/config.yml` 中的 `home:` 是否指向该 home。命令、base branch、baseline 以及只属于该仓库的规则仍保存在那里。
 3. `python3 <dev-kit>/scripts/home.py check` 列出缺少的内容；`home.py show` 列出各仓库及其状态。
 4. 在 home 中：`Use dk:story-runner for <card>, repo charts`。如果没有写仓库名，agent 会提出一个并询问你。
+
+**home 之外的仓库：** 尽可能把仓库放在 home 之内；放在别处也可以，但需要授权。CLI 只能在启动它的文件夹中自由工作，因此在编辑别处的仓库之前会询问或拒绝。请一次性允许这些文件夹。在 Claude Code 中：在 home 的 `.claude/settings.local.json` 里设置 `permissions.additionalDirectories`，值为绝对路径列表（`/dk:init home` 会替你打印出来），或用 `/add-dir <path>` 只对一个会话生效。绝对路径只适用于你的机器；共享的 home 请使用相对路径并加上 `clone:`。
 
 之后会发生什么：
 - **代码放在哪里：** 小卡片在仓库的 checkout 空闲时，直接在其中新建分支。大卡片，或 checkout 中有你未完成的工作时，会在该仓库中使用 git worktree。在仓库的配置中写 `worktree: always`，则每次都使用 worktree。

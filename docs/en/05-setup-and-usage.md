@@ -168,10 +168,12 @@ Work on several repos from one session: open the agent in a **home**, a folder w
 | `docs/` | How to run repos together, decisions for the whole system |
 | `work/` | Specs that cover several repos |
 
-1. In the folder that holds your repos, run `/dk:init home`. It finds the repos directly below, asks one question at a time and writes the files above; it overwrites nothing and commits nothing. Repos elsewhere: give their paths. Repos inside a home that is a git repo belong in its `.gitignore`; it prints the lines. You can also copy `templates/home.yml` and fill it in by hand.
+1. In the folder that holds your repos, run `/dk:init home`. It finds the repos directly below, asks one question at a time and writes the files above; it overwrites nothing and commits nothing. Repos elsewhere: give their paths (`path:` takes a relative path, an absolute one or `~`), and see "Repos outside the home" below. Repos inside a home that is a git repo belong in its `.gitignore`; it prints the lines. You can also copy `templates/home.yml` and fill it in by hand.
 2. Set each repo up once with `dk:init` ("use dk:init for the repo charts"), and check that `home:` in its `.dev-kit/config.yml` names the home. Commands, base branch, baseline and the rules of that repo alone stay there.
 3. `python3 <dev-kit>/scripts/home.py check` lists what is missing; `home.py show` lists the repos and their state.
 4. In the home: `Use dk:story-runner for <card>, repo charts`. Without a repo name the agent proposes one and asks.
+
+**Repos outside the home:** keep repos inside the home when you can; elsewhere works too, but needs a permission. A CLI works freely only in the folder it was started in, so it asks, or refuses, before it edits a repo elsewhere. Allow those folders once. In Claude Code: `permissions.additionalDirectories` in `.claude/settings.local.json` of the home, a list of absolute paths (`/dk:init home` prints it for you), or `/add-dir <path>` for one session. Absolute paths fit only your machine; in a home you share, use relative ones and add `clone:`.
 
 What happens then:
 - **Where the code goes:** a small card gets a branch in the repo's checkout when that is free. A large card, or a checkout with your unfinished work, gets a git worktree in that repo. `worktree: always` in the repo's config asks for a worktree every time.

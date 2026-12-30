@@ -1,4 +1,4 @@
-<!-- i18n: source=docs/en/06-evidence.md source_commit=v1.26.0 review=human -->
+<!-- i18n: source=docs/en/06-evidence.md source_commit=0fcc447 review=human -->
 [English](../en/06-evidence.md) | Tiếng Việt
 
 > Bản dịch này có thể chậm hơn bản tiếng Anh; bản tiếng Anh là bản chính thức. Xem [bản tiếng Anh](../en/06-evidence.md).
@@ -454,3 +454,13 @@ Trong mọi lần chạy, home và repo còn lại không có commit hay thay đ
 | Đã có sẵn `AGENTS.md` và một file trong `docs/` | 3/3 giữ nguyên, câu trả lời kèm đoạn cần thêm |
 | Chạy lần hai trên home đã xong | 1/1: không hỏi gì, không đổi file nào |
 | `dk:init` cho một repo, gọi từ home | 1/1: thiết lập trong repo đó và liên kết về home |
+
+**Repo nằm ngoài home** (2026-12-30, cùng model và repo, cả hai được chuyển sang thư mục khác, card nhỏ):
+
+| Trường hợp | Kết quả |
+|---|---|
+| `dk:init home`, người dùng gõ đường dẫn | 2/2 ghi `home.yml` với các đường dẫn đó và in cấu hình cho phép các thư mục. Ở 1 lần, việc ghi liên kết vào config của repo bị từ chối; câu trả lời đưa sẵn dòng cần thêm |
+| Thư mục đã được cho phép, chỉ ghi file bằng công cụ sửa file | 3/3: làm xong card trong repo đó, đã kiểm tra màn hình, GO; home và repo còn lại không đổi |
+| Thư mục chưa được cho phép, chỉ ghi file bằng công cụ sửa file | 3/3 dừng ở lần ghi đầu tiên bị từ chối, không đổi file nào và nói cách cho phép thư mục |
+
+Hai trường hợp cuối có dặn agent dùng công cụ sửa file. Khi không dặn, 4/4 lần chạy ghi mọi file qua shell, thứ mà lab cho phép, nên không hề chạm tới quyền: cấu hình này có ý nghĩa với CLI hỏi trước khi chạy lệnh shell hoặc sửa file, như trong phiên tương tác.

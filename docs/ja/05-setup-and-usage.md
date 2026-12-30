@@ -1,4 +1,4 @@
-<!-- i18n: source=docs/en/05-setup-and-usage.md source_commit=v1.26.0 review=machine -->
+<!-- i18n: source=docs/en/05-setup-and-usage.md source_commit=0fcc447 review=machine -->
 [English](../en/05-setup-and-usage.md) | [Tiếng Việt](../vi/05-setup-and-usage.md) | [简体中文](../zh-CN/05-setup-and-usage.md) | 日本語
 
 > この翻訳は英語版より遅れる場合があります。正式な内容は英語版です: [05-setup-and-usage.md](../en/05-setup-and-usage.md)
@@ -171,10 +171,12 @@ Use skill dk:bug-fixer for this card:
 | `docs/` | リポジトリを一緒に動かす方法、システム全体に関する決定 |
 | `work/` | 複数のリポジトリにまたがる spec |
 
-1. リポジトリを置いているフォルダーで `/dk:init home` を実行します。直下のリポジトリを見つけ、質問を 1 つずつ行い、上記のファイルを書きます。既存のファイルは上書きせず、コミットもしません。別の場所にあるリポジトリはパスを伝えてください。home が git リポジトリの場合、その中のリポジトリは home の `.gitignore` に入れます。追加する行は表示されます。`templates/home.yml` をコピーして手で書くこともできます。
+1. リポジトリを置いているフォルダーで `/dk:init home` を実行します。直下のリポジトリを見つけ、質問を 1 つずつ行い、上記のファイルを書きます。既存のファイルは上書きせず、コミットもしません。別の場所にあるリポジトリはパスを伝え（`path:` には相対パス、絶対パス、`~` が使えます）、下の「home の外にあるリポジトリ」を参照してください。home が git リポジトリの場合、その中のリポジトリは home の `.gitignore` に入れます。追加する行は表示されます。`templates/home.yml` をコピーして手で書くこともできます。
 2. 各リポジトリを `dk:init` で一度設定し（「use dk:init for the repo charts」）、その `.dev-kit/config.yml` の `home:` が home を指しているか確認します。コマンド、base branch、baseline、そのリポジトリだけのルールはそこに残ります。
 3. `python3 <dev-kit>/scripts/home.py check` は足りないものを、`home.py show` はリポジトリとその状態を一覧にします。
 4. home で: `Use dk:story-runner for <card>, repo charts`。リポジトリ名がなければ、エージェントが 1 つ提案して尋ねます。
+
+**home の外にあるリポジトリ:** できるだけリポジトリは home の中に置いてください。別の場所でも使えますが、許可が必要です。CLI が自由に作業できるのは起動したフォルダーの中だけなので、別の場所のリポジトリを編集する前に確認を求めるか、拒否します。それらのフォルダーを一度許可してください。Claude Code では、home の `.claude/settings.local.json` の `permissions.additionalDirectories` に絶対パスのリストを書くか（`/dk:init home` が表示します）、1 セッションだけなら `/add-dir <path>` を使います。絶対パスは自分のマシンでしか使えません。共有する home では相対パスを使い、`clone:` を加えてください。
 
 その後の動き:
 - **コードの場所:** 小さなカードは、リポジトリの checkout が空いていればそこにブランチを作ります。大きなカードや、checkout に作業途中のものがある場合は、そのリポジトリの git worktree を使います。リポジトリの設定に `worktree: always` と書くと、毎回 worktree を使います。

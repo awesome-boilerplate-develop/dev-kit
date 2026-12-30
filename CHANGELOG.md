@@ -1,5 +1,10 @@
 # dev-kit changelog
 
+## Unreleased
+
+- **Repos outside the home:** `path:` in `home.yml` could already name a repo anywhere on the machine, but nothing said that the CLI needs permission to work there. `dk:init home` now prints the setting for Claude Code, the docs explain it and advise keeping repos inside the home, and when an edit is refused the agent stops and says how to allow the folder instead of writing the file another way.
+- **Checked** (Sonnet 5.6, headless, both repos outside the home, files written only with the edit tools): see [06](docs/en/06-evidence.md).
+
 ## 1.26.0 (2026-12-30)
 
 - **A home for several repos, the data part:** a folder with a `home.yml` names the repos, what each one owns, which run together and what must pass before a PR. Each repo keeps its own `.dev-kit/`, and the home reads it live instead of copying it. New `scripts/home.py` (`show`, `repo`, `check`) and `templates/home.yml`; `home:` in a repo's `.dev-kit/config.yml` links back. A linked repo with no `standards.team` of its own gets the `standards` folder of the home as its team layer, and `check_report.py` accepts those rule ids. `dk:ticket`'s script, run in the home, takes the board from `home.yml` when the home has none in `.dev-kit/config.yml`. Without a home nothing changes.

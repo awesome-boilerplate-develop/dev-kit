@@ -1,4 +1,4 @@
-<!-- i18n: source=docs/en/05-setup-and-usage.md source_commit=v1.26.0 review=human -->
+<!-- i18n: source=docs/en/05-setup-and-usage.md source_commit=0fcc447 review=human -->
 [English](../en/05-setup-and-usage.md) | Tiếng Việt | [简体中文](../zh-CN/05-setup-and-usage.md) | [日本語](../ja/05-setup-and-usage.md)
 
 > Bản dịch này có thể chậm hơn bản tiếng Anh; bản tiếng Anh ([docs/en/05-setup-and-usage.md](../en/05-setup-and-usage.md)) là bản chuẩn.
@@ -171,10 +171,12 @@ Làm việc với nhiều repo trong một phiên: mở agent trong một **home
 | `docs/` | Cách chạy các repo cùng nhau, các quyết định cho cả hệ thống |
 | `work/` | Spec trải trên nhiều repo |
 
-1. Trong thư mục chứa các repo của bạn, chạy `/dk:init home`. Nó tìm các repo nằm ngay bên dưới, hỏi từng câu một rồi ghi các file ở trên; không ghi đè gì và không commit gì. Repo nằm ở nơi khác: đưa đường dẫn cho nó. Nếu home là một git repo, các repo nằm bên trong cần có trong `.gitignore` của home; nó in sẵn các dòng cần thêm. Bạn cũng có thể chép `templates/home.yml` rồi tự điền.
+1. Trong thư mục chứa các repo của bạn, chạy `/dk:init home`. Nó tìm các repo nằm ngay bên dưới, hỏi từng câu một rồi ghi các file ở trên; không ghi đè gì và không commit gì. Repo nằm ở nơi khác: đưa đường dẫn cho nó (`path:` nhận đường dẫn tương đối, tuyệt đối hoặc `~`), và xem "Repo nằm ngoài home" bên dưới. Nếu home là một git repo, các repo nằm bên trong cần có trong `.gitignore` của home; nó in sẵn các dòng cần thêm. Bạn cũng có thể chép `templates/home.yml` rồi tự điền.
 2. Thiết lập mỗi repo một lần bằng `dk:init` ("use dk:init for the repo charts"), rồi kiểm tra `home:` trong `.dev-kit/config.yml` của repo có trỏ về home không. Lệnh, base branch, baseline và các rule chỉ của repo đó vẫn nằm ở đó.
 3. `python3 <dev-kit>/scripts/home.py check` liệt kê những gì còn thiếu; `home.py show` liệt kê các repo và tình trạng của chúng.
 4. Trong home: `Use dk:story-runner for <card>, repo charts`. Nếu không nêu tên repo, agent đề xuất một repo và hỏi bạn.
+
+**Repo nằm ngoài home:** nên đặt repo trong home khi có thể; để ở nơi khác vẫn được nhưng phải cấp quyền. CLI chỉ được làm việc thoải mái trong thư mục nơi nó được mở, nên nó hỏi, hoặc từ chối, trước khi sửa một repo ở nơi khác. Hãy cho phép các thư mục đó một lần. Trong Claude Code: `permissions.additionalDirectories` trong `.claude/settings.local.json` của home, là danh sách đường dẫn tuyệt đối (`/dk:init home` in sẵn cho bạn), hoặc `/add-dir <path>` cho một phiên. Đường dẫn tuyệt đối chỉ đúng trên máy của bạn; với home dùng chung, hãy dùng đường dẫn tương đối và thêm `clone:`.
 
 Sau đó:
 - **Code nằm ở đâu:** card nhỏ được tạo branch ngay trong checkout của repo khi checkout đang rảnh. Card lớn, hoặc checkout đang có việc dở của bạn, thì dùng git worktree trong repo đó. `worktree: always` trong config của repo yêu cầu luôn tạo worktree.
