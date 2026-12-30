@@ -1,5 +1,12 @@
 # dev-kit changelog
 
+## Unreleased
+
+- **`dk:init home` goes on to the repos:** when the home is ready it offers to set up every repo without a `.dev-kit/`, one after another. Run again, it goes on with those still missing. Before, it only printed the commands.
+- **New repos are noticed:** `home.py show` and `check` name a git repo in the home that `home.yml` does not have, and the skills offer `dk:init` for it. A card for a repo that is not set up first asks whether to set it up.
+- **Baseline:** `dk:init` runs the real package install before it says that packages cannot be installed. A refused registry lookup is no proof: the cache may have everything.
+- **Checked** (Sonnet 5.6, headless, small repos, one run): a new home with two repos went on to set up both without another command; a card for a repo added later changed nothing and offered `dk:init` first; `/dk:init home` run again asked to add that repo. Not checked: stopping halfway and going on. The rule about the package install has not been run in its new wording.
+
 ## 1.30.0 (2026-12-30)
 
 - **The kanban board belongs to the home:** `dk:init home` asks for it, or takes the one a repo already has and removes the copy there. `dk:init` for a repo of a home no longer asks. Tickets are fetched in the home, and a repo is chosen only when a card is implemented. `ticket.py`, run in a repo without a board of its own, uses the home's; a repo that names another board keeps it. `home.py show` prints the board.

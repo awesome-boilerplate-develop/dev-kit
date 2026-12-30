@@ -1,6 +1,10 @@
 # `dk:init home`: a folder for several repos
 
-Read for `dk:init home` only. It writes the files of a home in the **current folder**: `home.yml`, `AGENTS.md`, `CLAUDE.md`, `.gitignore`, `.ignore` and, like in every repo, a `.dev-kit/` for all the rest; then it makes the folder a local git repo. The home holds only what no single repo can say. Commands, base branch, baseline and a repo's own rules stay in that repo's `.dev-kit/`: never copy them here.
+Read for `dk:init home` only. It writes the files of a home in the **current folder**: `home.yml`, `AGENTS.md`, `CLAUDE.md`, `.gitignore`, `.ignore` and, like in every repo, a `.dev-kit/` for all the rest; then it makes the folder a local git repo, and sets up the repos one after another (part 7). The home holds only what no single repo can say. Commands, base branch, baseline and a repo's own rules stay in that repo's `.dev-kit/`: never copy them here.
+
+## Contents
+
+1 Look · 2 Ask (and Get missing repos) · 3 Write · 4 Link · 5 Local git · 6 Check and reply · 7 Set up the repos
 
 Below, `home.py` means `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/home.py` (run it, do not read it). Questions follow "How to ask" in SKILL.md.
 
@@ -28,7 +32,7 @@ A home made before 1.29 has `standards/`, `docs/` and `work/` at the top instead
 - `git: this folder is a repo` with code of its own (a build file, a `src/`): the folder may be an ordinary repo. Say so in question 1 and make "a folder above or beside it" a choice.
 - For each repo read the README and the start scripts, no more: what it is, its port, and what it loads from another repo (module federation remotes, proxy settings, an API address, a compose file).
 - **A repo may be missing:** the scan prints `missing:` for one that `home.yml` names, and a README, start script or import may point to one that is not here (a remote, a proxied service, a sibling folder). Note the name and the file with its line; never guess its link.
-- **A `home.yml` is already here:** keep it as it is. Ask only about repos the scan calls `not in home.yml` or `missing:` and about what `home.py check` reports; add to the file, and create only the files that are missing. Nothing new and check is `OK` → no questions; with `git: none` do part 5 and the reply, otherwise say that nothing is missing and stop.
+- **A `home.yml` is already here:** keep it as it is. Ask only about repos the scan calls `not in home.yml` or `missing:` and about what `home.py check` reports; add to the file, and create only the files that are missing. Nothing new and check is `OK` → no questions about the home; with `git: none` do part 5 and the reply. Then go to part 7: a repo may still be `not set up`. None is → say that nothing is missing and stop.
 
 ## 2. Ask (one per message)
 
@@ -93,5 +97,18 @@ The reply has:
   ```json
   { "permissions": { "additionalDirectories": ["/absolute/path/of/the/repo"] } }
   ```
-- the repos to set up, one at a time, each with its own questions and test run: `/dk:init for the repo <name>`, from here;
-- that later changes in the home are the user's to commit, and how to start: `Use dk:story-runner for <card>, repo <name>`.
+- that later changes in the home are the user's to commit, and how to start: `Use dk:story-runner for <card>, repo <name>`;
+- when a repo is `not set up`: the question of part 7, as the last thing in the reply.
+
+## 7. Set up the repos
+
+The home is ready for cards when every repo has its own `.dev-kit/`: without it a skill knows no test command, no known failures and no rules there. `home.py show` marks the others `not set up`. None → done.
+
+Ask once, for all of them: name them in the order you will take (first the repos others load from), and say that each has its own questions, installs its packages and runs its tests and build once.
+- `A` (Recommended): all of them now, one after another.
+- `B`: later. Give the prompt for each, `/dk:init for the repo <name>`, and say that `/dk:init home` run again goes on here. No one to answer → `B`.
+- Other: only the ones they name.
+
+On `A`, for each repo: "One repo of a home" and steps 1–8 of SKILL.md, in that repo's folder, with its questions, its report and its row in the home. Read `home-repo.md` and `standards.md` once. Finish one before the next begins, so that two test runs never share the machine. In the next repo you may recommend an answer the user gave in the one before (commit rules, a runtime version), but ask it. A repo that cannot be finished (a sign-in, a service) → write its report with what is missing and go on with the next.
+
+End with a table `Repo | Base branch | Baseline | Still open`, from `home.py show`, and what the user has to do for the open ones.

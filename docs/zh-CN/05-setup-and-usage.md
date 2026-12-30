@@ -176,7 +176,7 @@ Use skill dk:bug-fixer for this card:
 旧版本创建的 home 在顶层有 `standards/`、`docs/` 和 `work/`；它们仍可使用。
 
 1. 在存放各仓库的文件夹中运行 `/dk:init home`。它会找出直接位于其下的仓库，一次问一个问题，然后写入上述文件；不会覆盖任何文件。它还会把该文件夹变成你机器上的 git 仓库，把其中的仓库写入 `.gitignore`，并对刚写入的文件做一次初始 commit；没有 remote，不会 push，之后的改动由你自己 commit。home 自己的 `.dev-kit/`（包括工单）也在这个 git 中；添加 remote 之前请把 `/.dev-kit/tickets/` 写入 `.gitignore`。如果文件夹已经是 git 仓库，它只补上缺少的 ignore 行。无论你用什么语言聊天，文件都用英文书写，除非你要求使用其他语言。还没有的仓库：给出 git 链接，它会用你已有的 git 登录把仓库 clone 到该文件夹。如果 home 本身来自 git，它会提出 clone `home.yml` 中列出的仓库。仓库在别处时，把路径告诉它（`path:` 可以是相对路径、绝对路径或 `~`），并参阅下面的“home 之外的仓库”。你也可以复制 `templates/home.yml` 手动填写。
-2. 用 `dk:init` 对每个仓库设置一次（“use dk:init for the repo charts”），它会建立双向关联：仓库 `.dev-kit/config.yml` 中的 `home:` 指向该 home；home 则在 `home.yml` 中加入该仓库（如果原来没有），并在 `.dev-kit/init-report.md` 中增加一行。命令、base branch、baseline 以及只属于该仓库的规则仍保存在那里。
+2. 随后它会提议依次设置所有还没有 `.dev-kit/` 的仓库；中途停下时，再次运行 `/dk:init home` 即可继续剩余部分。只设置一个仓库时（包括以后新增的仓库）：“use dk:init for the repo charts”。有新仓库或未设置的仓库时，各 skill 会提示你。设置一个仓库会建立双向关联：仓库 `.dev-kit/config.yml` 中的 `home:` 指向该 home；home 则在 `home.yml` 中加入该仓库（如果原来没有），并在 `.dev-kit/init-report.md` 中增加一行。命令、base branch、baseline 以及只属于该仓库的规则仍保存在那里。
 3. `python3 <dev-kit>/scripts/home.py check` 列出缺少的内容；`home.py show` 列出各仓库及其状态。
 4. 在 home 中：`Use dk:story-runner for <card>, repo charts`。如果没有写仓库名，agent 会提出一个并询问你。
 
