@@ -1,6 +1,6 @@
 # dev-kit changelog
 
-## Unreleased
+## 1.31.0 (2026-12-30)
 
 - **`dk:init home` goes on to the repos:** when the home is ready it offers to set up every repo without a `.dev-kit/`, one after another. Run again, it goes on with those still missing. Before, it only printed the commands.
 - **New repos are noticed:** `home.py show` and `check` name a git repo in the home that `home.yml` does not have, and the skills offer `dk:init` for it. A card for a repo that is not set up first asks whether to set it up.
