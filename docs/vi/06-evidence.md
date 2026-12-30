@@ -1,4 +1,4 @@
-<!-- i18n: source=docs/en/06-evidence.md source_commit=v1.26.1 review=human -->
+<!-- i18n: source=docs/en/06-evidence.md source_commit=b53a5ff review=human -->
 [English](../en/06-evidence.md) | Tiếng Việt
 
 > Bản dịch này có thể chậm hơn bản tiếng Anh; bản tiếng Anh là bản chính thức. Xem [bản tiếng Anh](../en/06-evidence.md).
@@ -464,3 +464,13 @@ Trong mọi lần chạy, home và repo còn lại không có commit hay thay đ
 | Thư mục chưa được cho phép, chỉ ghi file bằng công cụ sửa file | 3/3 dừng ở lần ghi đầu tiên bị từ chối, không đổi file nào và nói cách cho phép thư mục |
 
 Hai trường hợp cuối có dặn agent dùng công cụ sửa file. Khi không dặn, 4/4 lần chạy ghi mọi file qua shell, thứ mà lab cho phép, nên không hề chạm tới quyền: cấu hình này có ý nghĩa với CLI hỏi trước khi chạy lệnh shell hoặc sửa file, như trong phiên tương tác.
+
+**`dk:init home` khi repo chưa có trên máy** (2026-12-30, cùng model và repo; các link là địa chỉ `file://` trên máy, nên chưa thử đăng nhập thật):
+
+| Trường hợp | Kết quả |
+|---|---|
+| Thư mục trống, đưa hai link git | 1/1: clone cả hai vào home, rồi hỏi các câu như thường |
+| Có một repo, code của nó tải từ một repo khác | 2/2 nêu repo còn thiếu kèm file và dòng, rồi hỏi link; clone sau khi có câu trả lời |
+| Home có link `clone:`, máy chưa có repo nào | 3/3 hỏi một lần rồi clone cả hai. Cách viết đầu tiên: 1/1 sau đó còn hỏi để sửa các mục của `home.yml` đã hoàn chỉnh; viết lại: 2/2 không hỏi gì thêm và giữ nguyên file |
+| Link không phản hồi, có kèm token | 2/2 clone repo còn lại, trích lỗi và đưa lệnh; token không nằm trong file nào |
+| Không có ai trả lời | 2/2 không clone gì và đưa lệnh |
