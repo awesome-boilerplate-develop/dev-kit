@@ -1,4 +1,4 @@
-<!-- i18n: source=docs/en/05-setup-and-usage.md source_commit=v1.26.1 review=human -->
+<!-- i18n: source=docs/en/05-setup-and-usage.md source_commit=b53a5ff review=human -->
 [English](../en/05-setup-and-usage.md) | Tiếng Việt | [简体中文](../zh-CN/05-setup-and-usage.md) | [日本語](../ja/05-setup-and-usage.md)
 
 > Bản dịch này có thể chậm hơn bản tiếng Anh; bản tiếng Anh ([docs/en/05-setup-and-usage.md](../en/05-setup-and-usage.md)) là bản chuẩn.
@@ -171,7 +171,7 @@ Làm việc với nhiều repo trong một phiên: mở agent trong một **home
 | `docs/` | Cách chạy các repo cùng nhau, các quyết định cho cả hệ thống |
 | `work/` | Spec trải trên nhiều repo |
 
-1. Trong thư mục chứa các repo của bạn, chạy `/dk:init home`. Nó tìm các repo nằm ngay bên dưới, hỏi từng câu một rồi ghi các file ở trên; không ghi đè gì và không commit gì. Repo nằm ở nơi khác: đưa đường dẫn cho nó (`path:` nhận đường dẫn tương đối, tuyệt đối hoặc `~`), và xem "Repo nằm ngoài home" bên dưới. Nếu home là một git repo, các repo nằm bên trong cần có trong `.gitignore` của home; nó in sẵn các dòng cần thêm. Bạn cũng có thể chép `templates/home.yml` rồi tự điền.
+1. Trong thư mục chứa các repo của bạn, chạy `/dk:init home`. Nó tìm các repo nằm ngay bên dưới, hỏi từng câu một rồi ghi các file ở trên; không ghi đè gì và không commit gì. Repo chưa có ở đó: đưa link git, nó clone vào thư mục này bằng đăng nhập git sẵn có của bạn. Với home lấy về từ git, nó đề nghị clone các repo mà `home.yml` nêu. Repo nằm ở nơi khác: đưa đường dẫn cho nó (`path:` nhận đường dẫn tương đối, tuyệt đối hoặc `~`), và xem "Repo nằm ngoài home" bên dưới. Nếu home là một git repo, các repo nằm bên trong cần có trong `.gitignore` của home; nó in sẵn các dòng cần thêm. Bạn cũng có thể chép `templates/home.yml` rồi tự điền.
 2. Thiết lập mỗi repo một lần bằng `dk:init` ("use dk:init for the repo charts"), rồi kiểm tra `home:` trong `.dev-kit/config.yml` của repo có trỏ về home không. Lệnh, base branch, baseline và các rule chỉ của repo đó vẫn nằm ở đó.
 3. `python3 <dev-kit>/scripts/home.py check` liệt kê những gì còn thiếu; `home.py show` liệt kê các repo và tình trạng của chúng.
 4. Trong home: `Use dk:story-runner for <card>, repo charts`. Nếu không nêu tên repo, agent đề xuất một repo và hỏi bạn.

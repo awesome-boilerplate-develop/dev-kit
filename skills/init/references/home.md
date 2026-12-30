@@ -4,23 +4,35 @@ Read for `dk:init home` only. It writes the files of a home in the **current fol
 
 Below, `home.py` means `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/home.py` (run it, do not read it). Questions follow "How to ask" in SKILL.md.
 
-**Limits.** Never overwrite a file or change a line that is there. Never commit, push, clone, or run `git init`. In a repo the only thing you may write is `home:` in its `.dev-kit/config.yml` (step 4). No passwords or tokens in any file.
+**Limits.** Never overwrite a file or change a line that is there. Never commit, push, or run `git init`. Clone only as "Get missing repos" says. In a repo the only thing you may write is `home:` in its `.dev-kit/config.yml` (step 4). No passwords or tokens in any file.
 
 ## 1. Look (no questions)
 
 - `home.py scan` lists the git repos directly below and their state. Do not search the rest of the machine; the user can name repos elsewhere.
-- `home.yml: belongs to another tool` → stop and say so. No repos below → ask for their paths; no one to answer → stop, write nothing.
+- `home.yml: belongs to another tool` → stop and say so. No repos below and none in `home.yml` → question 1 asks for them; no one to answer → stop, write nothing.
 - `git: this folder is a repo` with code of its own (a build file, a `src/`): the folder may be an ordinary repo. Say so in question 1 and make "a folder above or beside it" a choice.
 - For each repo read the README and the start scripts, no more: what it is, its port, and what it loads from another repo (module federation remotes, proxy settings, an API address, a compose file).
-- **A `home.yml` is already here:** keep it as it is. Ask only about repos the scan calls `not in home.yml` and about what `home.py check` reports; add to the file, and create only the files that are missing. Nothing new and check is `OK` → say so, no questions.
+- **A repo may be missing:** the scan prints `missing:` for one that `home.yml` names, and a README, start script or import may point to one that is not here (a remote, a proxied service, a sibling folder). Note the name and the file with its line; never guess its link.
+- **A `home.yml` is already here:** keep it as it is. Ask only about repos the scan calls `not in home.yml` or `missing:` and about what `home.py check` reports; add to the file, and create only the files that are missing. Nothing new and check is `OK` → say so, no questions.
 
 ## 2. Ask (one per message)
 
-1. **Which repos** belong to the home. `A`: all the scan found. Say in one line that repos are best kept inside this folder, and that one elsewhere works too but the CLI needs permission for its folder. Never move or clone a repo for this.
+1. **Which repos** belong to the home. `A`: all the scan found. Always add that a repo not listed can be given as a **git link**, cloned into this folder, or as a path when it is on this machine already; best is inside this folder, since elsewhere the CLI needs permission. Never move a repo.
+   - None found: ask for the links or paths, one per line; there is no `A` to recommend.
+   - The code points to one that is not here: name it, with the evidence, and ask for its link or path; going on without it is a choice.
+   - `missing:` with a link: show each link and where it goes. `A`: clone them. This is the first question, before any other. `missing:` without a link: ask for it.
 2. **What each one owns**: a table `Repo | Owns`, a few words each on the work that belongs there, drafted from what you read. The skills use it to pick the repo of a card, so two repos must not read alike.
 3. **What runs together**: to see a change of this repo on screen, which other repos must run, and in which order to start them, with the file and line that shows it. This goes both ways: a page lists the repos it loads from, and a repo without a page of its own lists the page it is seen in. Show it as a table `Repo | Runs with`, one row per repo. Nothing found → say that, `A`: each runs alone.
 4. **What must pass before a PR** in a repo and is not run by its own checks (a scan, a full build). Suggest only a command the repo has, and name where. Nothing found → `A`: none. Such a command blocks the verdict when it fails or cannot run: say so.
 5. **Link the repos** that are set up (`home:` in their config; skip the question when none is, or all are linked). `A`: yes, it is git-ignored there. One that points to another home: name it, and leave it unless the user picks it.
+
+### Get missing repos
+
+Right after answer 1, before question 2, which needs their code. Clone only a link the user typed, or one of `home.yml` they agreed to; with no one to answer, clone nothing.
+- `GIT_TERMINAL_PROMPT=0 GIT_SSH_COMMAND="ssh -o BatchMode=yes" git clone -- '<link>' '<folder>'`, one repo at a time, with a long time limit or in the background. The folder is `./<repo name>`, or the `path` in `home.yml`. Something is there already → leave it and ask.
+- It uses the sign-in this machine has. Never ask for a password or token. It fails → quote the error, give the command without the two settings in front for the user to run, and go on with the other repos. A repo that did not come goes into `home.yml` only when the user wants it there, and the reply lists it as missing.
+- A link with a sign-in in it (`https://user:token@…`): write it nowhere in the home, take the address `home.py scan` prints after the clone, and tell the user that git keeps the token in that repo's `.git/config`.
+- Then run `home.py scan` again and look at the new repos as in part 1. A repo that `home.yml` described already is done once it is cloned: ask nothing about its entry and do not change it; name a gap you noticed in the reply.
 
 ## 3. Write
 

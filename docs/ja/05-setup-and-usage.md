@@ -1,4 +1,4 @@
-<!-- i18n: source=docs/en/05-setup-and-usage.md source_commit=v1.26.1 review=machine -->
+<!-- i18n: source=docs/en/05-setup-and-usage.md source_commit=b53a5ff review=machine -->
 [English](../en/05-setup-and-usage.md) | [Tiếng Việt](../vi/05-setup-and-usage.md) | [简体中文](../zh-CN/05-setup-and-usage.md) | 日本語
 
 > この翻訳は英語版より遅れる場合があります。正式な内容は英語版です: [05-setup-and-usage.md](../en/05-setup-and-usage.md)
@@ -171,7 +171,7 @@ Use skill dk:bug-fixer for this card:
 | `docs/` | リポジトリを一緒に動かす方法、システム全体に関する決定 |
 | `work/` | 複数のリポジトリにまたがる spec |
 
-1. リポジトリを置いているフォルダーで `/dk:init home` を実行します。直下のリポジトリを見つけ、質問を 1 つずつ行い、上記のファイルを書きます。既存のファイルは上書きせず、コミットもしません。別の場所にあるリポジトリはパスを伝え（`path:` には相対パス、絶対パス、`~` が使えます）、下の「home の外にあるリポジトリ」を参照してください。home が git リポジトリの場合、その中のリポジトリは home の `.gitignore` に入れます。追加する行は表示されます。`templates/home.yml` をコピーして手で書くこともできます。
+1. リポジトリを置いているフォルダーで `/dk:init home` を実行します。直下のリポジトリを見つけ、質問を 1 つずつ行い、上記のファイルを書きます。既存のファイルは上書きせず、コミットもしません。まだないリポジトリは git リンクを伝えると、手元の git のサインインを使ってこのフォルダーに clone します。git から取得した home では、`home.yml` にあるリポジトリの clone を提案します。別の場所にあるリポジトリはパスを伝え（`path:` には相対パス、絶対パス、`~` が使えます）、下の「home の外にあるリポジトリ」を参照してください。home が git リポジトリの場合、その中のリポジトリは home の `.gitignore` に入れます。追加する行は表示されます。`templates/home.yml` をコピーして手で書くこともできます。
 2. 各リポジトリを `dk:init` で一度設定し（「use dk:init for the repo charts」）、その `.dev-kit/config.yml` の `home:` が home を指しているか確認します。コマンド、base branch、baseline、そのリポジトリだけのルールはそこに残ります。
 3. `python3 <dev-kit>/scripts/home.py check` は足りないものを、`home.py show` はリポジトリとその状態を一覧にします。
 4. home で: `Use dk:story-runner for <card>, repo charts`。リポジトリ名がなければ、エージェントが 1 つ提案して尋ねます。

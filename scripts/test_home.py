@@ -323,6 +323,12 @@ class Scan(Base):
         self.write(self.home / "home.yml", "version: 1\nrepos:\n  a: x\n")
         self.assertIn("home.yml line 3", self.run_script(self.home, "scan", code=1))
 
+    def test_repos_of_home_yml_not_on_this_machine(self):
+        self.write(self.home / "home.yml", "version: 1\nrepos:\n  a:\n    path: ./a b\n    clone: git@example.com:o/a.git\n  b:\n    path: ../b\n  shell:\n    path: ./shell\n")
+        out = self.run_script(self.home, "scan")
+        self.assertIn(f"missing: a  {self.home / 'a b'}  clone: git@example.com:o/a.git\nmissing: b  {self.tmp / 'b'}  no clone: in home.yml\n", out)
+        self.assertNotIn("missing: shell", out)
+
     def test_no_repos_and_another_tool(self):
         self.write(self.tmp / "plain/home.yml", "- hosts: all\n")
         self.assertEqual(self.run_script(self.tmp / "plain", "scan"),
