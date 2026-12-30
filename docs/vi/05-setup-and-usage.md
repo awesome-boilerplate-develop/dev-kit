@@ -168,10 +168,10 @@ Làm việc với nhiều repo trong một phiên: mở agent trong một **home
 | `home.yml` | Các repo, mỗi repo phụ trách gì, repo nào chạy cùng nhau (`templates/home.yml`) |
 | `AGENTS.md` | Ngắn gọn: "các repo nằm trong home.yml; làm việc bằng các skill dk" |
 | `standards/` | Rule dùng chung cho mọi repo, theo định dạng của `templates/standard.md` |
-| `docs/` | Cách chạy các repo cùng nhau, các quyết định cho cả hệ thống |
+| `docs/` | Cách chạy các repo cùng nhau, các quyết định cho cả hệ thống, những việc dễ nhầm repo (`which-repo.md`), và những gì `dk:init home` đã tìm thấy và đã hỏi (`init-report.md`) |
 | `work/` | Spec trải trên nhiều repo |
 
-1. Trong thư mục chứa các repo của bạn, chạy `/dk:init home`. Nó tìm các repo nằm ngay bên dưới, hỏi từng câu một rồi ghi các file ở trên; không ghi đè gì và không commit gì. Repo chưa có ở đó: đưa link git, nó clone vào thư mục này bằng đăng nhập git sẵn có của bạn. Với home lấy về từ git, nó đề nghị clone các repo mà `home.yml` nêu. Repo nằm ở nơi khác: đưa đường dẫn cho nó (`path:` nhận đường dẫn tương đối, tuyệt đối hoặc `~`), và xem "Repo nằm ngoài home" bên dưới. Nếu home là một git repo, các repo nằm bên trong cần có trong `.gitignore` của home; nó in sẵn các dòng cần thêm. Bạn cũng có thể chép `templates/home.yml` rồi tự điền.
+1. Trong thư mục chứa các repo của bạn, chạy `/dk:init home`. Nó tìm các repo nằm ngay bên dưới, hỏi từng câu một rồi ghi các file ở trên; không ghi đè gì và không commit gì. Các file viết bằng tiếng Anh dù bạn chat bằng ngôn ngữ nào, trừ khi bạn yêu cầu ngôn ngữ khác. Repo chưa có ở đó: đưa link git, nó clone vào thư mục này bằng đăng nhập git sẵn có của bạn. Với home lấy về từ git, nó đề nghị clone các repo mà `home.yml` nêu. Repo nằm ở nơi khác: đưa đường dẫn cho nó (`path:` nhận đường dẫn tương đối, tuyệt đối hoặc `~`), và xem "Repo nằm ngoài home" bên dưới. Nếu home là một git repo, các repo nằm bên trong cần có trong `.gitignore` của home; nó in sẵn các dòng cần thêm. Bạn cũng có thể chép `templates/home.yml` rồi tự điền.
 2. Thiết lập mỗi repo một lần bằng `dk:init` ("use dk:init for the repo charts"), rồi kiểm tra `home:` trong `.dev-kit/config.yml` của repo có trỏ về home không. Lệnh, base branch, baseline và các rule chỉ của repo đó vẫn nằm ở đó.
 3. `python3 <dev-kit>/scripts/home.py check` liệt kê những gì còn thiếu; `home.py show` liệt kê các repo và tình trạng của chúng.
 4. Trong home: `Use dk:story-runner for <card>, repo charts`. Nếu không nêu tên repo, agent đề xuất một repo và hỏi bạn.
