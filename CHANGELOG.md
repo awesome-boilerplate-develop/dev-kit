@@ -1,6 +1,6 @@
 # dev-kit changelog
 
-## Unreleased
+## 1.26.1 (2026-12-30)
 
 - **Repos outside the home:** `path:` in `home.yml` could already name a repo anywhere on the machine, but nothing said that the CLI needs permission to work there. `dk:init home` now prints the setting for Claude Code, the docs explain it and advise keeping repos inside the home, and when an edit is refused the agent stops and says how to allow the folder instead of writing the file another way.
 - **Checked** (Sonnet 5.6, headless, both repos outside the home, files written only with the edit tools): see [06](docs/en/06-evidence.md).
