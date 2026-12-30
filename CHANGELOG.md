@@ -1,6 +1,6 @@
 # dev-kit changelog
 
-## Unreleased
+## 1.29.0 (2026-12-30)
 
 - **A home has a `.dev-kit/` like every repo:** `dk:init home` now writes the shared standards, specs for several repos, run documents, `which-repo.md`, the board settings and `init-report.md` into `.dev-kit/` of the home. Only `home.yml`, `AGENTS.md`, `CLAUDE.md` and the ignore files stay at the top. Before, `standards/`, `docs/` and `work/` lay beside the repos. `dk:brainstorm` in a home writes `.dev-kit/specs/<feature>.md` there. Older homes keep working as they are.
 - **With a remote** only `/.dev-kit/tickets/` of the home is ignored, not the whole folder.
