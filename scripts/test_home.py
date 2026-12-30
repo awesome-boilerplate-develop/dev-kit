@@ -164,6 +164,16 @@ class Commands(Base):
         self.assertRegex(out, r"shell .*not set up")
         self.assertIn("board: azure o / p\n", out)
 
+    def test_a_repo_that_home_yml_does_not_have(self):
+        self.assertNotIn("new:", self.run_script(self.home, "show"))
+        git(self.home, "init", "-q", "-b", "main", "api")
+        git(self.home / "api", "commit", "-q", "--allow-empty", "-m", "init")
+        git(self.home / "shell", "worktree", "add", "-q", str(self.home / "shell-wt"))
+        out = self.run_script(self.home, "show")
+        self.assertIn("new: api  not in home.yml", out)
+        self.assertEqual(out.count("new:"), 1)  # a worktree is no new repo
+        self.assertIn("note: api: a git repo here that is not in home.yml", self.run_script(self.home, "check"))
+
     def test_board_of_the_home_and_of_a_repo(self):
         def board(folder):
             cwd = os.getcwd()

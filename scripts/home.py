@@ -1,6 +1,7 @@
 """The home of several repos: one folder with a home.yml that names the repos and what they share (standards, how they run together).
 Usage: python3 home.py show | repo [<name>] | check | scan
-  show          the home and one line per repo, with the state of its own .dev-kit/ (read now, never copied into home.yml)
+  show          the home and one line per repo, with the state of its own .dev-kit/ (read now, never copied into home.yml),
+                and `new:` for a git repo directly below that home.yml does not have
   repo [<name>] one repo with absolute paths; without a name, the repo of the current directory, also from a git worktree
   check         problems in home.yml and in the links between the home and its repos
   scan          the git repos directly below this folder, also before it has a home.yml, and those of home.yml not on this machine
@@ -292,6 +293,17 @@ def state(home, repo):
             "link": "none" if not linked else "ok" if place(path, linked) == home else linked}
 
 
+def not_listed(home, data):
+    """Names of the git repos directly below the home that home.yml does not have; worktrees do not count."""
+    known, new = {place(home, r["path"]) for r in data["repos"].values() if r.get("path")}, []
+    for d in sorted(home.iterdir()):
+        if d.is_dir() and (d / ".git").exists() and d.resolve() not in known:
+            path, main_checkout = checkouts(d)
+            if path == main_checkout == d.resolve():
+                new.append(d.name)
+    return new
+
+
 def cmd_show(home, data):
     print(f"home: {home}")
     shared = board(config(home)) or board((home / "home.yml").read_text(encoding="utf-8-sig", errors="replace"))
@@ -310,6 +322,8 @@ def cmd_show(home, data):
         print("  ".join([name, str(s["path"] or "(no path)"), *cells]) + (f"  owns: {repo['owns']}" if repo.get("owns") else ""))
     if not data["repos"]:
         print("no repos in home.yml")
+    for name in not_listed(home, data):
+        print(f"new: {name}  not in home.yml: offer dk:init for the repo {name}")
     return 0
 
 
@@ -386,6 +400,7 @@ def cmd_check(home, data):
                 problems.append(f"{name}: home: in its .dev-kit/config.yml points to {s['link']}, not to {home}")
             elif s["link"] == "none" and s["ready"]:
                 notes.append(f"{name}: no home: in its .dev-kit/config.yml, so work started there does not see this home")
+    notes += [f"{name}: a git repo here that is not in home.yml: run dk:init for it" for name in not_listed(home, data)]
     for p in problems:
         print(f"problem: {p}")
     for n in notes:
