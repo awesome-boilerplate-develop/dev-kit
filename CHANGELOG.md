@@ -1,6 +1,6 @@
 # dev-kit changelog
 
-## Unreleased
+## 1.34.0 (2026-12-31)
 
 - **A git worktree uses the current rules:** a worktree gets a copy of `.dev-kit/` when it is made, and a rule or setting changed later in the main checkout never reached it. `list_standards.py` and `check_report.py` now read config and standards from the main checkout, and a note says when the copy of `config.yml` differs. When git tracks `.dev-kit/config.yml`, each checkout keeps its own. A rule written only in a worktree's `.dev-kit/standards/` is no longer read once the main checkout has a `config.yml`: put it in the main checkout.
 - **One language in the files (rule O1):** specs and reports are in English whatever language the chat is in, unless you or a project standard ask for another. Before, a chat in another language gave reports in a mix of both.
