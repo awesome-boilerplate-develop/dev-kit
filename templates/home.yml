@@ -1,11 +1,7 @@
 # home.yml: the repos worked on from this folder and what they share. dev-kit reads it (scripts/home.py).
 # Test, build and base branch stay in each repo's own .dev-kit/config.yml, written by dk:init there. No passwords or tokens here.
 version: 1
-standards: standards/          # rules shared by all repos (templates/standard.md); a repo's own rule with the same id wins
-# ticket:                      # the board, same keys as in .dev-kit/config.yml
-#   provider: azure
-#   org: my-org
-#   project: my-project
+standards: .dev-kit/standards/ # rules shared by all repos (templates/standard.md); a repo's own rule with the same id wins
 repos:
   # web:
   #   path: ./web              # from this folder, absolute, or ~
@@ -15,5 +11,5 @@ repos:
   #   path: ./charts
   #   owns: "the charts"
   #   run_with: [web]          # repos of this file it needs on screen, in the order to start them
-  #   run: docs/run-charts.md  # how to run them together
+  #   run: .dev-kit/docs/run-charts.md  # how to run them together
   #   before_pr: ["npm run scan"]   # commands that must pass before a pull request

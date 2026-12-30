@@ -4,7 +4,7 @@ Read this only when `scripts/home.py` found a home: a folder whose `home.yml` na
 
 ## 1. The target repo
 - Started inside a repo of the home: that repo is the target. Do not ask.
-- Started in the home: take the repo the user names, else the one the card or its spec names. A repo is named when its name stands there as a repo; a card about something a repo `owns` does not name it. Not named → work it out from `owns` (`home.py show`), the home's `docs/which-repo.md` when there is one, and the code, and **ask** the user, with your choice as `A`, before any branch, file or edit. No one can answer (headless run) → **stop**: no branch, no spec, no code, also when the choice looks obvious. The reply says which repo you would take and why, and the prompt to run. This goes before "take the most reasonable option" in the skills.
+- Started in the home: take the repo the user names, else the one the card or its spec names. A repo is named when its name stands there as a repo; a card about something a repo `owns` does not name it. Not named → work it out from `owns` (`home.py show`), the home's `.dev-kit/docs/which-repo.md` (older homes: `docs/which-repo.md`) when there is one, and the code, and **ask** the user, with your choice as `A`, before any branch, file or edit. No one can answer (headless run) → **stop**: no branch, no spec, no code, also when the choice looks obvious. The reply says which repo you would take and why, and the prompt to run. This goes before "take the most reasonable option" in the skills.
 - The card needs changes in several repos: list the part of each repo and ask which one goes first (no one to answer: the one the others depend on). Do that **one** now; name the parts left, with their repos, in the final reply. A question one repo must settle for another (an API shape, an event name) is settled in the spec before the first of them.
 - `home.py repo <name>` prints its path, commands, base branch, checkout state and what runs with it. `not on this machine` → stop and give the user the path and the clone command it prints; do not clone. `not set up` → the Commands paragraph of the skill decides; when it says to stop, offer `dk:init` for that repo.
 - The CLI refuses to read or edit in the target because it lies outside the home: stop, change nothing by another way (no shell command in place of the edit), and tell the user to allow the folder (Claude Code: `permissions.additionalDirectories` in `.claude/settings.local.json` of the home, or `/add-dir <path>` in this session).
@@ -26,10 +26,10 @@ Say in one line before the first edit: the target, the folder, and why that fold
 - Hooks in the target's `.claude/settings.json` do not run from here. When it has some, tell the user before the first commit what they check, and run that check yourself when it is a plain command. Git hooks do run.
 
 ## 4. Specs and decisions
-- `dk:brainstorm` in the home writes `work/<feature>/spec.md` there, with a section `## Repos`: a table `Repo | Its part`, one row per repo the work changes.
+- `dk:brainstorm` in the home writes `.dev-kit/specs/<feature>.md` of the home, with a section `## Repos`: a table `Repo | Its part`, one row per repo the work changes.
 - A controller given such a spec writes the target's part to `.dev-kit/specs/<feature>.md` of the target, with the path of the shared spec on the `Card:` line, and works from that.
-- A decision for the whole system belongs in the home's `docs/`; propose it to the user, do not write it on your own.
-- Files in the home are the user's to commit; only `dk:init home` commits there, once, when it makes the folder a git repo. That git is local, so the home's own `.dev-kit/` is not ignored there, unlike in a repo; with a remote it is.
+- A decision for the whole system belongs in the home's `.dev-kit/docs/`; propose it to the user, do not write it on your own.
+- Files in the home are the user's to commit; only `dk:init home` commits there, once, when it makes the folder a git repo. Unlike in a repo, the home's own `.dev-kit/` is in that git; with a remote, all but `tickets/`.
 
 ## 5. Screens that need several repos
 When `home.py repo` prints `run:` or `run_with:`, the UI check (`rules/ui-check.md`) uses the whole set:

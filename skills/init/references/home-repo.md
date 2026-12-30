@@ -11,7 +11,7 @@ Below, `<home>` is the home's folder and `home.py` means `python3 ${CLAUDE_PLUGI
 
 ## After the report of step 8
 
-1. Add one row to `<home>/docs/init-report.md`, in the table under `## Repos set up` at the end of the file. Make the file or that section when it is missing. In English. A repo that has a row already: replace its row.
+1. Add one row to `<home>/.dev-kit/init-report.md` (a home made before 1.29 that has `docs/init-report.md`: that file), in the table under `## Repos set up` at the end of the file. Make the file or that section when it is missing. In English. A repo that has a row already: replace its row.
 
    ```markdown
    ## Repos set up

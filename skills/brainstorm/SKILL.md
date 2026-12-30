@@ -11,11 +11,11 @@ description: Shape an idea into an agreed spec before any code. Use when the use
 
 **Parts.** Steps name *parts*: playbooks at `${CLAUDE_PLUGIN_ROOT}/parts/<name>/SKILL.md` (absolute path). Read a part only when a step names it; relative paths inside a part resolve against that part's folder, so `../../rules/…` inside a part means `${CLAUDE_PLUGIN_ROOT}/rules/…`. Parts are not skills.
 
-**Home (rule H1).** First run `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/home.py show` (run it, do not read it). `no home` → skip. A home, and this session is in the home itself → Read `${CLAUDE_PLUGIN_ROOT}/rules/home.md` §3 and §4: look at the code of every repo the idea touches, by its path, and write the spec to `work/<feature>/spec.md` of the home in place of `.dev-kit/specs/`.
+**Home (rule H1).** First run `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/home.py show` (run it, do not read it). `no home` → skip. A home, and this session is in the home itself → Read `${CLAUDE_PLUGIN_ROOT}/rules/home.md` §3 and §4: look at the code of every repo the idea touches, by its path, and write the spec to `.dev-kit/specs/<feature>.md` of the home.
 
 ## Output
 
-**Outputs** (rule O1). The only file this skill writes is `.dev-kit/specs/<feature>.md` (in a home: `work/<feature>/spec.md`). It never writes code, commits, or edits a tracked file, and writes no report: there is no diff yet. Run subagents in the foreground (Claude Code: `run_in_background: false` on every Agent call, its default is background) and wait for them in this turn (rule F2). When no one can answer (headless run), choose the most reasonable option, mark it as an assumption in Decisions and leave the spec at `Status: draft`.
+**Outputs** (rule O1). The only file this skill writes is `.dev-kit/specs/<feature>.md` (in a home: the same path in the home). It never writes code, commits, or edits a tracked file, and writes no report: there is no diff yet. Run subagents in the foreground (Claude Code: `run_in_background: false` on every Agent call, its default is background) and wait for them in this turn (rule F2). When no one can answer (headless run), choose the most reasonable option, mark it as an assumption in Decisions and leave the spec at `Status: draft`.
 
 ## Steps
 
@@ -32,7 +32,7 @@ Propose 2–3 approaches with their trade-offs, the recommended one first with i
 Present the design in sections sized to their complexity (behaviour rules, interface, edge cases, how it will be tested). After each section ask whether it looks right; revise until it does.
 
 ### 5. Spec
-Write the spec to `.dev-kit/specs/<feature>.md` (in a home: `work/<feature>/spec.md`, with its `## Repos` section) from `${CLAUDE_PLUGIN_ROOT}/templates/spec.md`:
+Write the spec to `.dev-kit/specs/<feature>.md` (in a home: the same path in the home, with a `## Repos` section) from `${CLAUDE_PLUGIN_ROOT}/templates/spec.md`:
 - `Card:` is the card, or the idea's name when there is none; `Status: draft`.
 - The chosen approach is a Decisions row: question "Which approach?", the answer with its reason and the options rejected.
 - What was cut goes under Out of scope.

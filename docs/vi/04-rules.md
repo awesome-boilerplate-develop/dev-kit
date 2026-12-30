@@ -96,7 +96,7 @@ Gộp kết quả của chúng rất lẫn lộn. Từ 0.6.0, các prompt review
 
 Trong 1.1.0, kit trở nên hoàn toàn của riêng một người dùng: trước đó `dk:init` thêm các thư mục index vào `.gitignore` và hỏi nên commit gì, `using-git-worktrees` commit một thay đổi `.gitignore`, còn `domain-modeling` / `constraint-driven-development` tạo file ở gốc repo. Tất cả những thứ đó sẽ đi vào repository của team.
 
-Với home của nhiều repo (H1) có một ngoại lệ: các file trong home (`home.yml`, `AGENTS.md`, `CLAUDE.md`, `standards/`, `docs/`, `work/`) là để commit, và chính bạn commit.
+Với home của nhiều repo (H1) có một ngoại lệ: các file trong home (`home.yml`, `AGENTS.md`, `CLAUDE.md` và `.dev-kit/` của chính home) là để commit, và chính bạn commit.
 
 ### H1: Home of several repos
 

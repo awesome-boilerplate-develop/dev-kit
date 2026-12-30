@@ -164,12 +164,16 @@ Work on several repos from one session: open the agent in a **home**, a folder w
 |---|---|
 | `home.yml` | The repos, what each owns, what runs together (`templates/home.yml`) |
 | `AGENTS.md` | Short: "the repos are in home.yml; work with the dk skills" |
-| `standards/` | Rules shared by all repos, in the format of `templates/standard.md` |
-| `docs/` | How to run repos together, decisions for the whole system, work that is easy to put in the wrong repo (`which-repo.md`), and what `dk:init home` found and asked (`init-report.md`) |
-| `work/` | Specs that cover several repos |
+| `.dev-kit/config.yml` | dev-kit version and the board |
+| `.dev-kit/init-report.md` | What `dk:init home` found and asked, and the repos set up since |
+| `.dev-kit/standards/` | Rules shared by all repos, in the format of `templates/standard.md` |
+| `.dev-kit/docs/` | How to run repos together, decisions for the whole system, work that is easy to put in the wrong repo (`which-repo.md`) |
+| `.dev-kit/specs/` | Specs that cover several repos |
 
-1. In the folder that holds your repos, run `/dk:init home`. It finds the repos directly below, asks one question at a time and writes the files above; it overwrites nothing. It also makes the folder a git repo on your machine, with the repos inside it in `.gitignore`, and one first commit of the files it wrote; no remote, no push, and later changes are yours to commit. Tickets in the home's `.dev-kit/` can be committed there too; ignore that folder before you add a remote. In a folder that is a git repo already it adds only the missing ignore lines. The files are in English whatever language you chat in, unless you ask for another. Repos that are not there yet: give their git links and it clones them into the folder with the git sign-in you have. In a home that came from git it offers to clone the repos its `home.yml` names. Repos elsewhere: give their paths (`path:` takes a relative path, an absolute one or `~`), and see "Repos outside the home" below. You can also copy `templates/home.yml` and fill it in by hand.
-2. Set each repo up once with `dk:init` ("use dk:init for the repo charts"), which links both ways: `home:` in its `.dev-kit/config.yml` names the home, and the home gets the repo in `home.yml` when it was not there and a row in `docs/init-report.md`. Commands, base branch, baseline and the rules of that repo alone stay there.
+Older homes have `standards/`, `docs/` and `work/` at the top; they keep working.
+
+1. In the folder that holds your repos, run `/dk:init home`. It finds the repos directly below, asks one question at a time and writes the files above; it overwrites nothing. It also makes the folder a git repo on your machine, with the repos inside it in `.gitignore`, and one first commit of the files it wrote; no remote, no push, and later changes are yours to commit. The home's own `.dev-kit/`, tickets included, is part of that git; put `/.dev-kit/tickets/` in `.gitignore` before you add a remote. In a folder that is a git repo already it adds only the missing ignore lines. The files are in English whatever language you chat in, unless you ask for another. Repos that are not there yet: give their git links and it clones them into the folder with the git sign-in you have. In a home that came from git it offers to clone the repos its `home.yml` names. Repos elsewhere: give their paths (`path:` takes a relative path, an absolute one or `~`), and see "Repos outside the home" below. You can also copy `templates/home.yml` and fill it in by hand.
+2. Set each repo up once with `dk:init` ("use dk:init for the repo charts"), which links both ways: `home:` in its `.dev-kit/config.yml` names the home, and the home gets the repo in `home.yml` when it was not there and a row in `.dev-kit/init-report.md`. Commands, base branch, baseline and the rules of that repo alone stay there.
 3. `python3 <dev-kit>/scripts/home.py check` lists what is missing; `home.py show` lists the repos and their state.
 4. In the home: `Use dk:story-runner for <card>, repo charts`. Without a repo name the agent proposes one and asks.
 

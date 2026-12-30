@@ -1,0 +1,6 @@
+# .dev-kit/config.yml of a home: written by dk:init home. The repos are in home.yml; test, build and base branch are in each repo's own .dev-kit/config.yml.
+kit_version: ""   # dev-kit version that wrote this file
+# ticket:                      # the board, for dk:ticket started here
+#   provider: azure
+#   org: my-org
+#   project: my-project

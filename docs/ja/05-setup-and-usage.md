@@ -167,12 +167,16 @@ Use skill dk:bug-fixer for this card:
 |---|---|
 | `home.yml` | リポジトリの一覧、それぞれの担当、一緒に動かすもの（`templates/home.yml`） |
 | `AGENTS.md` | 短い説明:「リポジトリは home.yml にある。dk の skill で作業する」 |
-| `standards/` | 全リポジトリ共通のルール。形式は `templates/standard.md` |
-| `docs/` | リポジトリを一緒に動かす方法、システム全体に関する決定、リポジトリを間違えやすい作業（`which-repo.md`）、`dk:init home` が見つけた内容と質問の記録（`init-report.md`） |
-| `work/` | 複数のリポジトリにまたがる spec |
+| `.dev-kit/config.yml` | dev-kit のバージョンとボード |
+| `.dev-kit/init-report.md` | `dk:init home` が見つけた内容と質問、その後に設定したリポジトリ |
+| `.dev-kit/standards/` | 全リポジトリ共通のルール。形式は `templates/standard.md` |
+| `.dev-kit/docs/` | リポジトリを一緒に動かす方法、システム全体に関する決定、リポジトリを間違えやすい作業（`which-repo.md`） |
+| `.dev-kit/specs/` | 複数のリポジトリにまたがる spec |
 
-1. リポジトリを置いているフォルダーで `/dk:init home` を実行します。直下のリポジトリを見つけ、質問を 1 つずつ行い、上記のファイルを書きます。既存のファイルは上書きしません。さらに、このフォルダーを手元の git リポジトリにし、中のリポジトリを `.gitignore` に入れ、書いたファイルを最初に 1 回だけコミットします。リモートは追加せず、push もしません。その後の変更は自分でコミットします。home の `.dev-kit/` にあるチケットもここにコミットできます。リモートを追加する前に、このフォルダーを ignore してください。フォルダーがすでに git リポジトリの場合は、足りない ignore 行だけを追加します。チャットの言語に関係なく、別の言語を指定しない限りファイルは英語で書きます。まだないリポジトリは git リンクを伝えると、手元の git のサインインを使ってこのフォルダーに clone します。git から取得した home では、`home.yml` にあるリポジトリの clone を提案します。別の場所にあるリポジトリはパスを伝え（`path:` には相対パス、絶対パス、`~` が使えます）、下の「home の外にあるリポジトリ」を参照してください。`templates/home.yml` をコピーして手で書くこともできます。
-2. 各リポジトリを `dk:init` で一度設定し（「use dk:init for the repo charts」）、双方向にリンクします。リポジトリの `.dev-kit/config.yml` の `home:` が home を指し、home 側では `home.yml` にリポジトリが追加され（まだない場合）、`docs/init-report.md` に 1 行加わります。コマンド、base branch、baseline、そのリポジトリだけのルールはそこに残ります。
+以前のバージョンで作った home は最上位に `standards/`、`docs/`、`work/` を持ちますが、そのまま使えます。
+
+1. リポジトリを置いているフォルダーで `/dk:init home` を実行します。直下のリポジトリを見つけ、質問を 1 つずつ行い、上記のファイルを書きます。既存のファイルは上書きしません。さらに、このフォルダーを手元の git リポジトリにし、中のリポジトリを `.gitignore` に入れ、書いたファイルを最初に 1 回だけコミットします。リモートは追加せず、push もしません。その後の変更は自分でコミットします。home 自身の `.dev-kit/` もチケットを含めてこの git に入ります。リモートを追加する前に、`/.dev-kit/tickets/` を `.gitignore` に入れてください。フォルダーがすでに git リポジトリの場合は、足りない ignore 行だけを追加します。チャットの言語に関係なく、別の言語を指定しない限りファイルは英語で書きます。まだないリポジトリは git リンクを伝えると、手元の git のサインインを使ってこのフォルダーに clone します。git から取得した home では、`home.yml` にあるリポジトリの clone を提案します。別の場所にあるリポジトリはパスを伝え（`path:` には相対パス、絶対パス、`~` が使えます）、下の「home の外にあるリポジトリ」を参照してください。`templates/home.yml` をコピーして手で書くこともできます。
+2. 各リポジトリを `dk:init` で一度設定し（「use dk:init for the repo charts」）、双方向にリンクします。リポジトリの `.dev-kit/config.yml` の `home:` が home を指し、home 側では `home.yml` にリポジトリが追加され（まだない場合）、`.dev-kit/init-report.md` に 1 行加わります。コマンド、base branch、baseline、そのリポジトリだけのルールはそこに残ります。
 3. `python3 <dev-kit>/scripts/home.py check` は足りないものを、`home.py show` はリポジトリとその状態を一覧にします。
 4. home で: `Use dk:story-runner for <card>, repo charts`。リポジトリ名がなければ、エージェントが 1 つ提案して尋ねます。
 
