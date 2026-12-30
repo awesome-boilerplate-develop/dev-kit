@@ -29,7 +29,7 @@ Say in one line before the first edit: the target, the folder, and why that fold
 - `dk:brainstorm` in the home writes `work/<feature>/spec.md` there, with a section `## Repos`: a table `Repo | Its part`, one row per repo the work changes.
 - A controller given such a spec writes the target's part to `.dev-kit/specs/<feature>.md` of the target, with the path of the shared spec on the `Card:` line, and works from that.
 - A decision for the whole system belongs in the home's `docs/`; propose it to the user, do not write it on your own.
-- Files in the home are the user's to commit.
+- Files in the home are the user's to commit; only `dk:init home` commits there, once, when it makes the folder a git repo. That git is local, so the home's own `.dev-kit/` is not ignored there, unlike in a repo; with a remote it is.
 
 ## 5. Screens that need several repos
 When `home.py repo` prints `run:` or `run_with:`, the UI check (`rules/ui-check.md`) uses the whole set:

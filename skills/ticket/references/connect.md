@@ -19,7 +19,7 @@ Ask: Azure DevOps or Jira Cloud. Only these two are supported; for another board
 - **Jira Cloud, or no such remote:** ask for the link of any one ticket and take the values from it: `https://<site>.atlassian.net/browse/<KEY>` or `https://dev.azure.com/<org>/<project>/_workitems/edit/<id>`.
 
 ## 3. Write the settings
-Only the `ticket:` section; never touch another key. Missing `.dev-kit/`: create it with a `.gitignore` containing `*`.
+Only the `ticket:` section; never touch another key. Missing `.dev-kit/`: create it with a `.gitignore` containing `*` (without that file in a home, a folder with dev-kit's `home.yml`, whose git has no remote).
 
 ```yaml
 ticket:

@@ -18,7 +18,7 @@ Prepare, never run controller logic. Re-running only checks and fills gaps; neve
 
 **A home for several repos.** `dk:init home` runs none of the steps below: read `${CLAUDE_PLUGIN_ROOT}/skills/init/references/home.md` in full and follow it. Started without `home` in a folder that is no git repo but has several directly below: say that `dk:init home` sets up such a folder, ask which one they mean, and with no one to answer stop there.
 
-**One repo of a home.** Run `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/home.py show` (run it, do not read it). `no home` → skip, unless the folder above the repo root has a `home.yml` with `version:` and `repos:`: then offer in the question of step 3 to link this repo to it. In a home, set up the repo the user names (none named: ask which of its `not set up` repos), run every command in that repo's folder, and write the home's path to `home:` in its `config.yml` (absolute, or with `~`). Rules `list_standards.py` lists as `team` come from the home: name them in step 6 and do not ask for them again.
+**One repo of a home.** Run `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/home.py show` (run it, do not read it). `no home` → skip, unless the folder above the repo root has a `home.yml` with `version:` and `repos:`: then offer in the question of step 3 to link this repo to it. In a home, set up the repo the user names (none named: ask which of its `not set up` repos), run every command in that repo's folder, and read `${CLAUDE_PLUGIN_ROOT}/skills/init/references/home-repo.md`: it links the repo and the home both ways, in step 3 and after step 8. Rules `list_standards.py` lists as `team` come from the home: name them in step 6 and do not ask for them again.
 
 ## How to ask
 
