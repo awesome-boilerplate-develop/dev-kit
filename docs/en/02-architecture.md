@@ -97,7 +97,7 @@ The persona agents `dk:security-auditor` and `dk:test-engineer` (agent-skills) a
 | `.dev-kit/GLOSSARY.md`, `.dev-kit/adr/` | the `domain-modeling` part | New terms and decisions; the project's own `GLOSSARY.md` and `docs/adr/` are read, and changes to them are proposed to you |
 | `.dev-kit/CONSTRAINTS.md` | the `constraint-driven-development` part (optional) | Your quality bar; `pre-pr-check` checks the diff against it. A project `CONSTRAINTS.md` at the root is read instead |
 
-**Worktrees:** a new git worktree only contains tracked files, so the `using-git-worktrees` part copies `.dev-kit/` (without `reports/` and `sdd/`) into it, and ignores the worktree folder through `.git/info/exclude`.
+**Worktrees:** a new git worktree only contains tracked files, so the `using-git-worktrees` part copies `.dev-kit/` (without `reports/` and `sdd/`) into it, and ignores the worktree folder through `.git/info/exclude`. The copy ages: config and standards are read from the main checkout (`list_standards.py`, `check_report.py`), unless git tracks `.dev-kit/config.yml`.
 
 ## 2.5 Configuration: `.dev-kit/config.yml`
 

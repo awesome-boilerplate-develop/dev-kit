@@ -1,5 +1,11 @@
 # dev-kit changelog
 
+## Unreleased
+
+- **A git worktree uses the current rules:** a worktree gets a copy of `.dev-kit/` when it is made, and a rule or setting changed later in the main checkout never reached it. `list_standards.py` and `check_report.py` now read config and standards from the main checkout, and a note says when the copy of `config.yml` differs. When git tracks `.dev-kit/config.yml`, each checkout keeps its own. A rule written only in a worktree's `.dev-kit/standards/` is no longer read once the main checkout has a `config.yml`: put it in the main checkout.
+- **One language in the files (rule O1):** specs and reports are in English whatever language the chat is in, unless you or a project standard ask for another. Before, a chat in another language gave reports in a mix of both.
+- **Checked** (Sonnet 5.6, headless, small repos): the gate, report-only, in a worktree older than one rule, with a chat in Vietnamese. 1.33.0 did not list the rule: one run missed it, one found it by searching the folders by hand, and both reports mixed languages. This version found the rule and wrote English, 2 of 2. Also run with 1.33.0, with no change needed: a card for two repos, the second part in a new session while the first was not merged. 4 of 4 used the function agreed in the first part, ran both repos together and named the merge order (2 of them with worktrees).
+
 ## 1.33.0 (2026-12-30)
 
 - **An acceptance criterion that is not met stops the PR (rule S1):** in a real run `dk:pre-pr-check` gave GO to a branch with a reproduced `major` that broke the criterion the branch was made for, because only a `blocker` stops the gate. A certain finding that leaves a criterion of the card or spec unmet, in a case a user can reach in normal use, is now a `blocker`, so the gate fixes it or says NO-GO. The report has a **Criteria** line, and `check_report.py` rejects a report without it, or one that says "not met" with no open blocker.

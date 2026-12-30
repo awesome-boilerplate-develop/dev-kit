@@ -4,7 +4,8 @@ Sources, in priority order: project (.dev-kit/standards/**/*.md), team (every *.
 when that is empty and the repo has a home, the standards folder of its home.yml, see home.py),
 kit (each id in standards.kit is <kit>/standards/<id>.md). With paths, or --diff <base> (files changed in <base>...HEAD plus
 uncommitted ones), a file is kept only when its applies_to matches one of them; without either, every file is listed (planning,
-before the files are known). Prints one line per file to read: path, id, topic, source; then the items to skip
+before the files are known). In a git worktree the config and the
+standards of the main checkout are used, not the worktree's copy. Prints one line per file to read: path, id, topic, source; then the items to skip
 (standards.disable) and the ids in config that match no file, and a note when config.yml was written by an older dev-kit
 (its kit_version missing or lower than this kit's .claude-plugin/plugin.json). Always exits 0."""
 import os
@@ -108,7 +109,8 @@ def main(argv):
                   else p.replace(os.sep, "/") for p in paths})
     filtered = bool(argv)
 
-    cfg = root / ".dev-kit" / "config.yml"
+    own = dk_home.settings_root(root) or root  # in a git worktree the main checkout: the worktree has an old copy
+    cfg = own / ".dev-kit" / "config.yml"
     text = cfg.read_text(encoding="utf-8") if cfg.is_file() else ""
     kit_ids = config_value(text, "kit") or []
     team = config_value(text, "team") or ""
@@ -119,10 +121,10 @@ def main(argv):
         disable = [disable]
 
     sources = []  # (path, source)
-    proj = root / ".dev-kit" / "standards"
+    proj = own / ".dev-kit" / "standards"
     sources += [(p, "project") for p in sorted(proj.rglob("*.md"))] if proj.is_dir() else []
     team = team if isinstance(team, str) else ""
-    team_dir = root / os.path.expanduser(team) if team else None
+    team_dir = own / os.path.expanduser(team) if team else None
     home_note = None
     if not team:
         team_dir, home_note = dk_home.standards(root)
@@ -147,7 +149,7 @@ def main(argv):
         if filtered and not any(glob_re(g).match(f) for g in globs for f in rel):
             skipped += 1
             continue
-        shown = path.as_posix() if src == "kit" or (src == "team" and not team) else os.path.relpath(path, root)
+        shown = path.as_posix() if src == "kit" or (src == "team" and not team) or own != root else os.path.relpath(path, root)
         rows.append(f"{shown}\t{sid}\t{topic}\t{src}")
     for d in disable:
         if d.split("#")[0] not in seen and not (KIT / "standards" / f"{d.split('#')[0]}.md").is_file():
@@ -169,6 +171,9 @@ def main(argv):
         print(f"note: {sid} of the home is not used: this repo has its own {sid}.")
     if home_note:
         print(f"note: {home_note}")
+    copy = root / ".dev-kit" / "config.yml"
+    if own != root and copy.is_file() and copy.read_text(encoding="utf-8") != text:
+        print(f"note: .dev-kit/config.yml of this worktree is an old copy: use {cfg.as_posix()} instead, also for the commands and the base branch.")
     note = stale_config(text) if text else None
     if note:
         print(note)

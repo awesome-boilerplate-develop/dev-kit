@@ -231,6 +231,15 @@ def config(root):
     return path.read_text(encoding="utf-8-sig", errors="replace") if path.is_file() else ""
 
 
+def settings_root(cwd="."):
+    """In a git worktree, the main checkout: its .dev-kit/ has the config and standards that count, the worktree only a copy from the day
+    it was made. None when this checkout's own count: no worktree, no config.yml in the main one, or git tracks it (each branch its own)."""
+    top, main = checkouts(cwd)
+    if not top or top == main or not (main / ".dev-kit" / "config.yml").is_file() or git("ls-files", "--", ".dev-kit/config.yml", cwd=top):
+        return None
+    return main
+
+
 def board(text):
     """The kanban board a ticket: section names, in a few words, or ""."""
     kind, where, project = (setting(text, k, "ticket") for k in ("provider", "org", "project"))

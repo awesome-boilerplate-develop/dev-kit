@@ -74,7 +74,7 @@ Certain blockers and failing checks. If step 1 found uncommitted changes, ask th
 At most 2 rounds. What the review of round 2 finds is **not fixed any more**: it stays `open` in the report and is named in the final reply (an open blocker means NO-GO), so no fix of a blocker or major goes out unread. A Status `fixed` names its commit (`fixed a1b2c3d`), and the **Last review** line of Review setup names the HEAD the last review read.
 
 ### 6. Report and PR body
-- Report from the template, including the required **Review setup** section; its Diff line is `git merge-base main HEAD`...`git rev-parse HEAD`, taken when you write the report.
+- Report from the template, in English also when the chat is not (rule O1), including the required **Review setup** section; its Diff line is `git merge-base main HEAD`...`git rev-parse HEAD`, taken when you write the report.
 - Write it after the last commit of the work: a later commit outside `.dev-kit/` makes the report stale.
 - Then run `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/check_report.py <report path> --base main` from the repo root; if it prints FAIL lines, fix the report (add the missing rule, re-tier the finding, fix the verdict; delete a finding only when its FAIL line says to drop it, a fixed one stays with its commit) and run it again until it prints OK (at most 3 tries; if still failing, say so in the final reply).
 - **A FAIL about the review depth is not a wording problem:** the review itself is missing. Go back to step 3, run the reviewers, merge their findings (step 4), then check again. This needs no permission, and neither a NO-GO, a report-only run nor an earlier session that skipped them is a reason to leave it.

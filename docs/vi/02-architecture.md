@@ -100,7 +100,7 @@ Các agent persona `dk:security-auditor` và `dk:test-engineer` (agent-skills) c
 | `.dev-kit/GLOSSARY.md`, `.dev-kit/adr/` | part `domain-modeling` | Thuật ngữ và quyết định mới; `GLOSSARY.md` và `docs/adr/` của chính project được đọc, và mọi thay đổi với chúng được đề xuất cho bạn |
 | `.dev-kit/CONSTRAINTS.md` | part `constraint-driven-development` (tùy chọn) | Chuẩn chất lượng của bạn; `pre-pr-check` đối chiếu diff với nó. Nếu có `CONSTRAINTS.md` của project ở gốc repo thì đọc file đó thay vào |
 
-**Worktrees:** một git worktree mới chỉ chứa các file được git theo dõi, nên part `using-git-worktrees` chép `.dev-kit/` (trừ `reports/` và `sdd/`) vào đó, và bỏ qua thư mục worktree thông qua `.git/info/exclude`.
+**Worktrees:** một git worktree mới chỉ chứa các file được git theo dõi, nên part `using-git-worktrees` chép `.dev-kit/` (trừ `reports/` và `sdd/`) vào đó, và bỏ qua thư mục worktree thông qua `.git/info/exclude`. Bản chép sẽ cũ dần: config và tiêu chuẩn được đọc từ checkout chính (`list_standards.py`, `check_report.py`), trừ khi git theo dõi `.dev-kit/config.yml`.
 
 ## 2.5 Cấu hình: `.dev-kit/config.yml`
 
