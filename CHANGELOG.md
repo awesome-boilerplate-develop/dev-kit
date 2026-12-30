@@ -1,5 +1,10 @@
 # dev-kit changelog
 
+## Unreleased
+
+- **`dk:init home` writes the same kind of files every time:** the files are in English whatever language the chat is in; `owns:` stays short, and work that is easy to put in the wrong repo goes to `docs/which-repo.md`, which the skills read when they pick a repo; the commented `ticket:` block stays in `home.yml`; and the run leaves `docs/init-report.md` with the answers, assumptions and what was not tried.
+- **Checked** (Sonnet 5.6, headless, two small repos, chat in Vietnamese): 2 of 2 wrote all of these files in English with replies in Vietnamese; a second run on the finished home changed no file, 2 of 2.
+
 ## 1.27.0 (2026-12-30)
 
 - **`dk:init home` fetches missing repos:** its first question also takes git links and clones them into the home. It names a repo the code points to that is not there, and in a home with a `home.yml` it offers to clone the repos this machine lacks, so a new machine needs only the home. It clones nothing without your answer, guesses no link, and uses the git sign-in you have. During a card nothing is cloned, as before.
