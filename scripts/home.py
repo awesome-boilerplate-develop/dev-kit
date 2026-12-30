@@ -3,7 +3,7 @@ Usage: python3 home.py show | repo [<name>] | check | scan
   show          the home and one line per repo, with the state of its own .dev-kit/ (read now, never copied into home.yml)
   repo [<name>] one repo with absolute paths; without a name, the repo of the current directory, also from a git worktree
   check         problems in home.yml and in the links between the home and its repos
-  scan          the git repos directly below this folder, also before it has a home.yml (for dk:init home)
+  scan          the git repos directly below this folder, also before it has a home.yml, and those of home.yml not on this machine
 The home is the nearest folder with a home.yml, from here up to the first git root; else the one `home:` in .dev-kit/config.yml
 names (in a worktree, also that of the main checkout). A home.yml without top-level `version:` and `repos:` belongs to another tool.
 Without a home every command prints "no home" and exits 0. Exits 1 on a home.yml that cannot be read or problems found, 2 on
@@ -383,9 +383,10 @@ def cmd_scan(here):
     top, _ = checkouts(here)
     print(f"folder: {here}")
     print("git: " + ("none" if not top else "this folder is a repo" if top == here else f"inside the repo {top}"))
-    known, file = {}, here / "home.yml"
+    known, repos, file = {}, {}, here / "home.yml"
     if is_home(file):
-        known = {place(here, r["path"]): n for n, r in load(here)["repos"].items() if r.get("path")}
+        repos = load(here)["repos"]
+        known = {place(here, r["path"]): n for n, r in repos.items() if r.get("path")}
         print(f"home.yml: {len(known)} repo(s)")
     else:
         print("home.yml: " + ("belongs to another tool" if file.exists() else "none"))
@@ -411,6 +412,10 @@ def cmd_scan(here):
                          else f"not ignored: /{d.relative_to(top).as_posix()}/")
         url = re.sub(r"^(\w+://)[^/@]*:[^/@]*@|^(https?://)[^/@]*@", lambda m: m.group(1) or m.group(2), git("remote", "get-url", "origin", cwd=path))
         print("  ".join(cells + ([f"clone: {url}"] if url else [])))
+    for path, name in known.items():
+        if not path.is_dir():
+            url = repos[name].get("clone")
+            print(f"missing: {name}  {path}  " + (f"clone: {url}" if url else "no clone: in home.yml"))
     if not found:
         print("no git repos directly below")
     return 0

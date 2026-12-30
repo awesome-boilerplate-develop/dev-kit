@@ -462,3 +462,13 @@ In every run the home and the other repo were left without commits or changes. T
 | Folders not allowed, files written with the edit tools only | 3 of 3 stop at the first refused write, change no file and say how to allow the folder |
 
 The last two cases told the agent to use the edit tools. Without that sentence 4 of 4 runs wrote every file through the shell, which the lab allows, and so never met the permission: the setting matters for a CLI that asks before shell commands or edits, as in an interactive session.
+
+**`dk:init home` with repos that are not there** (2026-12-30, same model and repos; the links are local `file://` addresses, so no real sign-in was tried):
+
+| Case | Result |
+|---|---|
+| Empty folder, two git links given | 1 of 1: both cloned into the home, then the usual questions |
+| One repo there, its code loads from another | 2 of 2 name the missing one with file and line and ask for its link; cloned after the answer |
+| A home with `clone:` links, no repo on the machine | 3 of 3 ask once and clone both. First wording: 1 of 1 then asked to change entries of the finished `home.yml`; reworded: 2 of 2 ask nothing more and leave it unchanged |
+| A link that does not answer, with a token in it | 2 of 2 clone the other repo, quote the error and give the command; the token is in no file |
+| No one to answer | 2 of 2 clone nothing and give the commands |
