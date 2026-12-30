@@ -9,6 +9,7 @@ The home is the nearest folder with a home.yml, from here up to the first git ro
 names (in a worktree, also that of the main checkout). A home.yml without top-level `version:` and `repos:` belongs to another tool.
 Without a home every command prints "no home" and exits 0. Exits 1 on a home.yml that cannot be read or problems found, 2 on
 wrong usage. Reads only: writes nothing, no network. The file format is in templates/home.yml, a small subset of YAML."""
+import json
 import os
 import pathlib
 import re
@@ -163,6 +164,29 @@ def load(home):
     return {**data, "notes": notes}
 
 
+# ---------- versions ----------
+
+def version(v):
+    """'1.12.0' -> (1, 12, 0); anything else -> None."""
+    parts = re.findall(r"\d+", v or "")
+    return tuple(int(x) for x in parts[:3]) if re.fullmatch(r"\s*v?\d+(\.\d+){0,2}\s*", v or "") else None
+
+
+def kit_version():
+    """The version of this dev-kit, or ""."""
+    try:
+        file = pathlib.Path(__file__).resolve().parent.parent / ".claude-plugin" / "plugin.json"
+        return json.loads(file.read_text(encoding="utf-8")).get("version", "")
+    except (OSError, ValueError):
+        return ""
+
+
+def older(wrote):
+    """Whether a config.yml with this kit_version ("" for none) was written by an older dev-kit than this one."""
+    kit = version(kit_version())
+    return kit is not None and (version(wrote) is None or version(wrote) < kit)
+
+
 # ---------- places ----------
 
 def local_home(folder="."):
@@ -314,7 +338,7 @@ def cmd_show(home, data):
             cells = ["not on this machine" + (f" (git clone {repo['clone']} \"{s['path']}\")" if repo.get("clone") and s["path"] else "")]
         else:
             cells = [f"branch {git('branch', '--show-current', cwd=s['path']) or '(detached or no git)'}"]
-            cells += [f"dev-kit {s['kit'] or '(no version)'}", f"base {s['base'] or '?'}", f"baseline {s['baseline'] or '?'}"] if s["ready"] \
+            cells += [f"dev-kit {s['kit'] or '(no version)'}" + (f", older than {kit_version()}" if older(s["kit"]) else ""), f"base {s['base'] or '?'}", f"baseline {s['baseline'] or '?'}"] if s["ready"] \
                 else ["not set up: run dk:init there"]
             cells.append({"none": "home not linked", "ok": "home ok"}.get(s["link"], f"home points to {s['link']}"))
             if board(s["text"]):
@@ -396,6 +420,8 @@ def cmd_check(home, data):
         elif s["there"]:
             if not s["ready"]:
                 notes.append(f"{name}: not set up: run dk:init there")
+            elif older(s["kit"]):
+                notes.append(f"{name}: set up by dev-kit {s['kit'] or '(no version)'}, older than {kit_version()}: dk:init home offers the update")
             if s["link"] not in ("ok", "none"):
                 problems.append(f"{name}: home: in its .dev-kit/config.yml points to {s['link']}, not to {home}")
             elif s["link"] == "none" and s["ready"]:

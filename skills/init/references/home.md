@@ -4,11 +4,11 @@ Read for `dk:init home` only. It writes the files of a home in the **current fol
 
 ## Contents
 
-1 Look · 2 Ask (and Get missing repos) · 3 Write · 4 Link · 5 Local git · 6 Check and reply · 7 Set up the repos
+1 Look · 2 Ask (and Get missing repos) · 3 Write · 4 Link · 5 Local git · 6 Check and reply · 7 Set up and update the repos · 8 Commit what part 7 changed
 
 Below, `home.py` means `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/home.py` (run it, do not read it). Questions follow "How to ask" in SKILL.md.
 
-**Limits.** Never overwrite a file or change a line that is there. Git in the home only as part 5 says: never add a remote, never push. Clone only as "Get missing repos" says. In a repo you may change only its `.dev-kit/config.yml`: write `home:`, and take out `ticket:` after answer 6 (part 4). No passwords or tokens in any file.
+**Limits.** Never overwrite a file or change a line that is there. Git in the home only as part 5 says: never add a remote, never push. Clone only as "Get missing repos" says. In a repo parts 1–6 change only its `.dev-kit/config.yml`: write `home:`, and take out `ticket:` after answer 6 (part 4); part 7 works in its `.dev-kit/`. No passwords or tokens in any file.
 
 **Language.** Write every file in English, like the templates, whatever language the chat is in: "answer in Vietnamese" is about your replies. Only a request about the files themselves changes this. Names on screen and the user's own terms stay as they are.
 
@@ -27,12 +27,13 @@ A home made before 1.29 has `standards/`, `docs/` and `work/` at the top instead
 
 ## 1. Look (no questions)
 
+- `git status --porcelain` in the home, when it is a git repo: keep the output for part 8.
 - `home.py scan` lists the git repos directly below and their state. Do not search the rest of the machine; the user can name repos elsewhere.
 - `home.yml: belongs to another tool` → stop and say so. No repos below and none in `home.yml` → question 1 asks for them; no one to answer → stop, write nothing.
 - `git: this folder is a repo` with code of its own (a build file, a `src/`): the folder may be an ordinary repo. Say so in question 1 and make "a folder above or beside it" a choice.
 - For each repo read the README and the start scripts, no more: what it is, its port, and what it loads from another repo (module federation remotes, proxy settings, an API address, a compose file).
 - **A repo may be missing:** the scan prints `missing:` for one that `home.yml` names, and a README, start script or import may point to one that is not here (a remote, a proxied service, a sibling folder). Note the name and the file with its line; never guess its link.
-- **A `home.yml` is already here:** keep it as it is. Ask only about repos the scan calls `not in home.yml` or `missing:` and about what `home.py check` reports; add to the file, and create only the files that are missing. Nothing new and check is `OK` → no questions about the home; with `git: none` do part 5 and the reply. Then go to part 7: a repo may still be `not set up`. None is → say that nothing is missing and stop.
+- **A `home.yml` is already here:** keep it as it is. Ask only about repos the scan calls `not in home.yml` or `missing:` and about what `home.py check` reports; add to the file, and create only the files that are missing. Nothing new and check is `OK` → no questions about the home; with `git: none` do part 5 and the reply. Then go to part 7: a repo may still be `not set up`, or set up by an older dev-kit. None is → say that nothing is missing and stop.
 
 ## 2. Ask (one per message)
 
@@ -97,18 +98,35 @@ The reply has:
   ```json
   { "permissions": { "additionalDirectories": ["/absolute/path/of/the/repo"] } }
   ```
-- that later changes in the home are the user's to commit, and how to start: `Use dk:story-runner for <card>, repo <name>`;
-- when a repo is `not set up`: the question of part 7, as the last thing in the reply.
+- how to start: `Use dk:story-runner for <card>, repo <name>`;
+- when a repo is `not set up` or `older than` this dev-kit: the question of part 7, as the last thing in the reply.
 
-## 7. Set up the repos
+## 7. Set up and update the repos
 
-The home is ready for cards when every repo has its own `.dev-kit/`: without it a skill knows no test command, no known failures and no rules there. `home.py show` marks the others `not set up`. None → done.
+The home is ready for cards when every repo has its own `.dev-kit/`: without it a skill knows no test command, no known failures and no rules there. `home.py show` marks the others `not set up`, and those an older dev-kit set up `older than <version>`. Neither → part 8.
 
-Ask once, for all of them: name them in the order you will take (first the repos others load from), and say that each has its own questions, installs its packages and runs its tests and build once.
-- `A` (Recommended): all of them now, one after another.
-- `B`: later. Give the prompt for each, `/dk:init for the repo <name>`, and say that `/dk:init home` run again goes on here. No one to answer → `B`.
+Ask once, for all of them, with the two groups apart:
+- to set up, in the order you will take (first the repos others load from): each has its own questions, installs its packages and runs its tests and build once;
+- to update, with its version: a short run without questions; rules, tickets, specs and known failures stay, and no test runs.
+
+The choices:
+- `A` (Recommended): all of them now, the updates first, then the others one after another.
+- `B`: later. Give the prompt for each one to set up, `/dk:init for the repo <name>`, and say that `/dk:init home` run again goes on here. No one to answer → `B`.
 - Other: only the ones they name.
 
-On `A`, for each repo: "One repo of a home" and steps 1–8 of SKILL.md, in that repo's folder, with its questions, its report and its row in the home. Read `home-repo.md` and `standards.md` once. Finish one before the next begins, so that two test runs never share the machine. In the next repo you may recommend an answer the user gave in the one before (commit rules, a runtime version), but ask it. A repo that cannot be finished (a sign-in, a service) → write its report with what is missing and go on with the next.
+**Update a repo.** Only its `.dev-kit/` changes, and only so:
+1. `config.yml`, edited in place: add the keys of `${CLAUDE_PLUGIN_ROOT}/templates/config.yml` it lacks, each with the template's value and comment, and set `kit_version`. Keep every other line. The template's `ticket:` block is not a missing key: the board is the home's.
+2. "From dev-kit 1.18 or older" in step 4 of SKILL.md, when it has those keys.
+3. Make `specs/`, `plans/`, `reports/` or `.gitignore` (`*`) when missing.
+4. `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/list_standards.py`, run in the repo, must list its rules and no `no file` line. Kit standards it does not enable: name them, do not turn them on.
+5. One section at the top of its `init-report.md`: date, from and to version, the lines added. `baseline: not-measured` stays; the closing table says so. Its row in the home gets the new version, as `home-repo.md` says.
+
+**Set up a repo.** For each: "One repo of a home" and steps 1–8 of SKILL.md, in that repo's folder, with its questions, its report and its row in the home. Read `home-repo.md` and `standards.md` once. Finish one before the next begins, so that two test runs never share the machine. In the next repo you may recommend an answer the user gave in the one before (commit rules, a runtime version), but ask it. A repo that cannot be finished (a sign-in, a service) → write its report with what is missing and go on with the next.
 
 End with a table `Repo | Base branch | Baseline | Still open`, from `home.py show`, and what the user has to do for the open ones.
+
+## 8. Commit what part 7 changed
+
+So that the home does not end with loose changes. Only when all three hold: the home is a git repo without a remote, its history has the commit `Set up the home with dk:init` (`git log --format=%s`), and nothing is staged. Otherwise the changes are the user's to commit: name them.
+
+`git add --` by name the home's files this run changed after that commit, `home.yml`, `.gitignore`, `.ignore` and `.dev-kit/config.yml` only when the status kept in part 1 did not list them; `.dev-kit/init-report.md` always, because only `dk:init` writes it. Never `tickets/` or anything the user changed. One commit, `Update the home with dk:init`; nothing changed → none. It fails → as in part 5. The reply names the commit; later changes in the home are the user's to commit.

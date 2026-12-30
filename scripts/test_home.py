@@ -160,9 +160,19 @@ class Read(Base):
 class Commands(Base):
     def test_show(self):
         out = self.run_script(self.home, "show")
-        self.assertIn("branch main  dev-kit 1.25.0  base dev  baseline green  home ok", out)
+        self.assertIn(f"branch main  dev-kit 1.25.0, older than {home.kit_version()}  base dev  baseline green  home ok", out)
         self.assertRegex(out, r"shell .*not set up")
         self.assertIn("board: azure o / p\n", out)
+
+    def test_a_repo_set_up_by_an_older_dev_kit(self):
+        self.assertIn("note: charts: set up by dev-kit 1.25.0, older than", self.run_script(self.home, "check"))
+        cfg = self.charts / ".dev-kit/config.yml"
+        text = cfg.read_text(encoding="utf-8")
+        for now in (home.kit_version(), "99.0.0"):
+            self.write(cfg, text.replace("1.25.0", now))
+            self.assertNotIn("older than", self.run_script(self.home, "show") + self.run_script(self.home, "check"))
+        self.write(cfg, text.replace("1.25.0", ""))
+        self.assertIn("dev-kit (no version), older than", self.run_script(self.home, "show"))
 
     def test_a_repo_that_home_yml_does_not_have(self):
         self.assertNotIn("new:", self.run_script(self.home, "show"))
