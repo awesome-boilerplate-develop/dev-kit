@@ -1,6 +1,6 @@
 # dev-kit changelog
 
-## Unreleased
+## 1.30.0 (2026-12-30)
 
 - **The kanban board belongs to the home:** `dk:init home` asks for it, or takes the one a repo already has and removes the copy there. `dk:init` for a repo of a home no longer asks. Tickets are fetched in the home, and a repo is chosen only when a card is implemented. `ticket.py`, run in a repo without a board of its own, uses the home's; a repo that names another board keeps it. `home.py show` prints the board.
 - **`/dk:init ticket` in a home** connects the board for all its repos.
