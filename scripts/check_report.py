@@ -27,6 +27,8 @@ report, a PR text) says "fixed, no commit: <what>".
 Uncommitted changes outside .dev-kit/ (the Tree line says "uncommitted", or git status shows them now) mean the checks ran on
 something other than HEAD: GO FAILs, and NO-GO is allowed for that reason alone.
 A failing row needs Verdict NO-GO: a failing required check gates on its own, findings or not.
+The Review section says how the acceptance criteria stand ("Criteria: all met …", "not met: …", "not checked: …" or "none: …"). "not met" needs a
+certain blocker that is open (rule S1), and so Verdict NO-GO.
 The Verdict line must name one verdict: the template's "GO | NO-GO" left as written FAILs.
 A dk:story-runner report (its Controller line, or any report with a "Test first" section) needs the Test first table: Behaviour |
 Test | Red: what failed before the code | Commit. The red cell quotes the failure: "yes" or "failed" alone FAILs, and so does a
@@ -451,6 +453,14 @@ status = subprocess.run(["git", "status", "--porcelain"], capture_output=True, t
 dirty = [ln[3:] for ln in status if not ln[3:].startswith(".dev-kit/") and ln[3:] != report_rel]
 if re.search(r"Tree:.*uncommitted", setup or "", re.I) and not dirty:
     dirty = ["(named on the Tree line)"]
+criteria = re.search(r"^[ \t]*[-*]?[ \t]*\**Criteria:\**[ \t]*(.*)$", text, re.M)
+if not criteria or not criteria.group(1).strip(" *`"):
+    problems.append("missing 'Criteria:' line under Review: how the acceptance criteria of the card or spec stand (rule S1)")
+elif re.match(r"\W*<", criteria.group(1)):
+    problems.append(f"the Criteria line is still the template's: {criteria.group(1)[:80]}")
+elif re.search(r"\bnot met\b(?!\W+(?:none|0)\b)", criteria.group(1), re.I) and not blockers:
+    problems.append("Criteria says one is not met, but no certain blocker is open: the finding that shows it is a blocker (rule S1). "
+                    "Fixed since → write the line again")
 verdict = re.search(r"Verdict:\s*\**\s*(NO-GO|GO)", text)
 verdict_line = re.search(r"Verdict:[^\n]*", text)
 if not verdict:

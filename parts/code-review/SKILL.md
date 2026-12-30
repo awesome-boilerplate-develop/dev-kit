@@ -12,7 +12,7 @@ Both axes run as **parallel sub-agents** so they don't pollute each other's cont
 
 **dev-kit modes.** When a dev-kit controller asks for *self-review* (rule C2) or gives you a reviewer role ("both axes", "Standards axis only", "Spec axis only"), do exactly that yourself in the current session — no sub-agents. Spawn the two sub-agents only when this part is used on its own. With graph indexes, apply `../../rules/graph-playbook.md` §7 (functions no test names, files outside the diff that use a changed function, unreferenced new code).
 
-**Severity.** Label every finding `blocker`, `major` or `minor` (dev-kit scale, `rules/RULES.md` S1) and give `file:line`.
+**Severity.** Label every finding `blocker`, `major` or `minor` (dev-kit scale, `rules/RULES.md` S1) and give `file:line`. An acceptance criterion that is not met in a case a user can reach in normal use is a `blocker`. The Spec axis goes through the criteria one by one and says for each: met, not met (with the finding), or not checked (with the reason).
 
 ## Process
 

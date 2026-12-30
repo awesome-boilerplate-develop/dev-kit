@@ -75,7 +75,7 @@ File gốc: [`rules/RULES.md`](../../rules/RULES.md). Tài liệu này giải th
 
 ### S1: One severity scale
 
-> `blocker` (must fix before merge), `major` (should fix before merge), `minor` (optional). Map other labels: Critical/High → blocker; Important/Medium → major; Minor/Low/Info/Nit → minor. Any open blocker → NO-GO.
+> `blocker` (must fix before merge), `major` (should fix before merge), `minor` (optional). Map other labels: Critical/High → blocker; Important/Medium → major; Minor/Low/Info/Nit → minor. A certain finding that leaves an acceptance criterion of the card or spec unmet, in a case a user can reach in normal use, is a `blocker` whatever else it would be. Any open blocker → NO-GO.
 
 **Vì sao:** các part copy từ bộ gốc dùng bốn thang khác nhau:
 - reviewer của Superpowers: Critical/Important/Minor;

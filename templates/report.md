@@ -39,6 +39,7 @@
 
 ## Review
 Verdict: GO | NO-GO (from open **certain** blockers, checks that FAIL or did NOT RUN, and uncommitted changes)
+- Criteria: <all met, N of N | not met: the criterion, quoted, and its finding | not checked: which and why | none: the card and spec have no criteria> (acceptance criteria of the card or spec; a part left out names who agreed)
 
 ### Certain findings
 | Severity | Conf. | file:line | Finding (what, when it happens, impact, fix) | Rule | Status |

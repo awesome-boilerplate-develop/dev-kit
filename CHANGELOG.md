@@ -1,5 +1,10 @@
 # dev-kit changelog
 
+## Unreleased
+
+- **An acceptance criterion that is not met stops the PR (rule S1):** in a real run `dk:pre-pr-check` gave GO to a branch with a reproduced `major` that broke the criterion the branch was made for, because only a `blocker` stops the gate. A certain finding that leaves a criterion of the card or spec unmet, in a case a user can reach in normal use, is now a `blocker`, so the gate fixes it or says NO-GO. The report has a **Criteria** line, and `check_report.py` rejects a report without it, or one that says "not met" with no open blocker.
+- **UI check:** after something that lies over the page opens or closes, look again with the pointer where it is: what lies under it now gets the hover and the next click. In the same run the first UI check missed the defect this way.
+@@
 ## 1.32.0 (2026-12-30)
 
 - **`dk:init home` updates older repos:** a repo that an older dev-kit set up is offered in the same question as the repos to set up. The update adds missing settings and the new version; rules, tickets, specs and known failures stay, and no test runs. `home.py show` and `check` mark such a repo.

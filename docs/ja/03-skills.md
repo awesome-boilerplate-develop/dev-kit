@@ -156,7 +156,7 @@ flowchart TD
    | 4 reviewers | あなたが求めたとき、または diff が auth/権限、シークレット、個人データ、マイグレーション、config/env に触れるとき | 並列で: `code-review` のレビュアー 2 人（それぞれ 1 軸）、`dk:security-auditor`、`dk:test-engineer` |
 
    各レビュアーは diff の範囲、spec/issue の文面、そしてコードグラフがあれば、変更された関数を使っている diff 外のファイルの一覧を受け取る（diff には現れないので、1 つずつ開いて確認する）。`file:line | blocker/major/minor | reason` を返す。この範囲を超える diff の self-review は、あなたが求めた場合を除き `check_report.py` が拒否する。
-3. **結果を統合して** blocker/major/minor の尺度で 1 つの表にする。blocker が 1 つでも未解決、または check が失敗していれば `Verdict: NO-GO`、そうでなければ `GO`。
+3. **結果を統合して** blocker/major/minor の尺度で 1 つの表にする。blocker が 1 つでも未解決、または check が失敗していれば `Verdict: NO-GO`、そうでなければ `GO`。受け入れ基準を満たさないことが確実な指摘は blocker とし、レポートには基準をすべて満たしているかを書く。
 4. **blocker がある場合:** `receiving-code-review` part を読み、根拠を示して修正する（または理由を添えて反論する）。修正ごとにコミットし、ステップ 1 に戻る。blocker、major、失敗した check の修正は、もう 1 人のレビュアーが読む（範囲は最後にレビューしたコミットから HEAD まで）。最大 2 ラウンド。最後のレビューで見つかったものは、誰にも読まれない修正をせず、レポートに未解決のまま残す。そうした修正が `Last review` のコミットより新しい場合、`check_report.py` は GO を拒否する。
 5. **finding の表を付けてレポートする。** GO で report-only モードでなければ、`pr` part に沿って `.dev-kit/reports/<name>.pr-body.md` を書く（Summary / Evidence / Merge Danger）。Evidence はステップ 1 の出力にする。
 

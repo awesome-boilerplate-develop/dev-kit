@@ -21,6 +21,8 @@ Each finding carries a confidence from 0 to 100 and goes in one of two tiers:
 - **Suspect** (50–79): a plausible problem you could not fully verify. Listed separately, never blocks the merge.
 - Below 50: drop it.
 
+A certain finding that leaves an acceptance criterion of the card or spec unmet, in a case a user can reach in normal use, is a `blocker` (rule S1): quote the criterion. A part the user agreed to leave out is not a finding.
+
 Write each finding as one short paragraph: what is wrong, when it happens, the impact, and the fix. Do not overstate severity; no praise or filler.
 
 ## Do not flag
