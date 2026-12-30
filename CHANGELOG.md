@@ -1,6 +1,6 @@
 # dev-kit changelog
 
-## Unreleased
+## 1.28.0 (2026-12-30)
 
 - **`dk:init home` makes the home a local git repo:** it writes `.gitignore` first (the repos inside, `.env`, local settings), then runs `git init` and makes one commit with the files it wrote. No remote, no push, so the home's own `.dev-kit/` with its tickets is kept in this git too; `dk:ticket` hides it only when the home has a remote. A `.ignore` file lets searches from the home look inside the repos although `.gitignore` names them. A folder that has commits already gets only the missing ignore lines and no commit; later changes are yours to commit.
 - **`dk:init` for one repo also updates its home:** besides `home:` in the repo, a repo the home does not know is added to `home.yml`, `.gitignore` and `.ignore` after asking what it owns, and `docs/init-report.md` of the home gets a row with the date, the baseline and the path of the repo's report. `AGENTS.md` of a new home says where each repo keeps its commands, rules, specs and reports. They are still read live, never copied.
