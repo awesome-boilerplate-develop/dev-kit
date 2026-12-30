@@ -1,5 +1,11 @@
 # dev-kit changelog
 
+## Unreleased
+
+- **A home has a `.dev-kit/` like every repo:** `dk:init home` now writes the shared standards, specs for several repos, run documents, `which-repo.md`, the board settings and `init-report.md` into `.dev-kit/` of the home. Only `home.yml`, `AGENTS.md`, `CLAUDE.md` and the ignore files stay at the top. Before, `standards/`, `docs/` and `work/` lay beside the repos. `dk:brainstorm` in a home writes `.dev-kit/specs/<feature>.md` there. Older homes keep working as they are.
+- **With a remote** only `/.dev-kit/tickets/` of the home is ignored, not the whole folder.
+- **Checked** (Sonnet 5.6, headless, small repos): new homes 2 of 2 have this layout, both repos set up from there are linked, and `dk:brainstorm` puts its spec in it; an older home kept its folders (1 of 1); a folder with commits got no commit (1 of 1).
+
 ## 1.28.0 (2026-12-30)
 
 - **`dk:init home` makes the home a local git repo:** it writes `.gitignore` first (the repos inside, `.env`, local settings), then runs `git init` and makes one commit with the files it wrote. No remote, no push, so the home's own `.dev-kit/` with its tickets is kept in this git too; `dk:ticket` hides it only when the home has a remote. A `.ignore` file lets searches from the home look inside the repos although `.gitignore` names them. A folder that has commits already gets only the missing ignore lines and no commit; later changes are yours to commit.
