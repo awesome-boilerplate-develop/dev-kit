@@ -1,6 +1,6 @@
 # dev-kit changelog
 
-## Unreleased
+## 1.27.0 (2026-12-30)
 
 - **`dk:init home` fetches missing repos:** its first question also takes git links and clones them into the home. It names a repo the code points to that is not there, and in a home with a `home.yml` it offers to clone the repos this machine lacks, so a new machine needs only the home. It clones nothing without your answer, guesses no link, and uses the git sign-in you have. During a card nothing is cloned, as before.
 - **Checked** (Sonnet 5.6, headless): see [06](docs/en/06-evidence.md).
