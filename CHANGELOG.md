@@ -1,5 +1,11 @@
 # dev-kit changelog
 
+## Unreleased
+
+- **`dk:init home` updates older repos:** a repo that an older dev-kit set up is offered in the same question as the repos to set up. The update adds missing settings and the new version; rules, tickets, specs and known failures stay, and no test runs. `home.py show` and `check` mark such a repo.
+- **The home ends clean:** what setting up and updating the repos changed in the home goes into a second local commit, `Update the home with dk:init`. Not with a remote, not in a folder whose git `dk:init` did not make, and never files the user changed.
+- **Checked** (Sonnet 5.6, headless, small repos): one run with an old repo only, one with an old repo and one not set up, which is also a setup that stopped halfway. In both the old repo got only the new version and the missing key, and the commit left out a line the user had added to `AGENTS.md`.
+
 ## 1.31.0 (2026-12-30)
 
 - **`dk:init home` goes on to the repos:** when the home is ready it offers to set up every repo without a `.dev-kit/`, one after another. Run again, it goes on with those still missing. Before, it only printed the commands.

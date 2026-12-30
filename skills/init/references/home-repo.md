@@ -30,4 +30,4 @@ The board is the home's; `home.py show` prints it. Never write `ticket:` into th
    ```
 
 2. Run `home.py check`. Fix a `problem:` about this repo; name the others in the reply.
-3. In the reply, name the files changed in the home. They are the user's to commit: never commit there.
+3. In the reply, name the files changed in the home. They are the user's to commit: never commit there, unless this run is part 7 of `home.md`, whose part 8 does.

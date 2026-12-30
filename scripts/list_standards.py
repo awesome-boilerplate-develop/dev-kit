@@ -7,7 +7,6 @@ uncommitted ones), a file is kept only when its applies_to matches one of them; 
 before the files are known). Prints one line per file to read: path, id, topic, source; then the items to skip
 (standards.disable) and the ids in config that match no file, and a note when config.yml was written by an older dev-kit
 (its kit_version missing or lower than this kit's .claude-plugin/plugin.json). Always exits 0."""
-import json
 import os
 import pathlib
 import re
@@ -65,21 +64,12 @@ def config_value(text, key):
     return items if found is not None else None
 
 
-def version(v):
-    """'1.12.0' -> (1, 12, 0); anything else -> None."""
-    parts = re.findall(r"\d+", v or "")
-    return tuple(int(x) for x in parts[:3]) if re.fullmatch(r"\s*v?\d+(\.\d+){0,2}\s*", v or "") else None
-
-
 def stale_config(text):
     """A note when kit_version in config.yml is missing or older than this kit, else None."""
-    try:
-        kit = json.loads((KIT / ".claude-plugin" / "plugin.json").read_text(encoding="utf-8")).get("version", "")
-    except (OSError, ValueError):
-        return None
+    kit = dk_home.kit_version()
     m = re.search(r"^kit_version:[ \t]*[\"']?([^\"'#\n]*?)[\"']?[ \t]*(?:#.*)?$", text, re.M)
     wrote = m.group(1).strip() if m else ""
-    if version(kit) is None or (version(wrote) is not None and version(wrote) >= version(kit)):
+    if not dk_home.older(wrote):
         return None
     if not wrote and not re.search(r"^(base_branch|commands|standards):", text, re.M):  # dk:ticket wrote only ticket:
         return "note: .dev-kit/config.yml has no dk:init settings (commands, base branch, standards). Run /dk:init to add them."
