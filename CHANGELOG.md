@@ -1,6 +1,6 @@
 # dev-kit changelog
 
-## Unreleased
+## 1.35.0 (2027-01-01)
 
 - **No more needless "older dev-kit" notes:** every release made each repo look out of date, also when it had nothing to update. `home.py show` and `check`, and `list_standards.py`, now call a repo older only when its `config.yml` lacks a setting of this version or still has a removed one, and say which.
 - **Checked:** three real repos set up by 1.32.0 no longer get the note; a config without `worktree:` still does. Also run, with no change needed (Sonnet 5.6, headless, small repos): a card with ten criteria over two repos, done one repo at a time in two sessions, 2 of 2. Both finished cards pass all 20 steps of a hidden click test on the two unmerged branches together. Both runs worked without a worktree or implementer subagents.
