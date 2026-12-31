@@ -16,6 +16,7 @@ import re
 import subprocess
 import sys
 
+OLD_KEYS = ("graph.codegraph", "graph.crg")  # settings of dev-kit 1.18 and older that dk:init removes
 TEXT_KEYS, LIST_KEYS = ("path", "clone", "owns", "run"), ("run_with", "before_pr")
 
 
@@ -187,6 +188,30 @@ def older(wrote):
     return kit is not None and (version(wrote) is None or version(wrote) < kit)
 
 
+def keys(text):
+    """The settings of a config.yml: `base_branch`, `commands.test`."""
+    found, section = [], ""
+    for line in text.splitlines():
+        m = re.match(r"([ \t]*)([\w-]+):", line)
+        if m and not m.group(1):
+            section = m.group(2)
+        if m:
+            found.append(f"{section}.{m.group(2)}" if m.group(1) else section)
+    return found
+
+
+def lacking(text):
+    """What dk:init would change in this config.yml of an older dev-kit: "lacks worktree", "still has graph.crg". Empty when only its
+    version is old: every release raises that, and most leave the settings as they are."""
+    if not older(setting(text, "kit_version")):
+        return ""
+    has = keys(text)
+    want = keys((pathlib.Path(__file__).resolve().parent.parent / "templates" / "config.yml").read_text(encoding="utf-8"))
+    missing, gone = [k for k in want if k not in has and k != "kit_version"], [k for k in OLD_KEYS if k in has]
+    missing = [k for k in missing if k.split(".")[0] == k or k.split(".")[0] not in missing]  # a missing section, not each of its keys
+    return "; ".join(([f"lacks {', '.join(missing)}"] if missing else []) + ([f"still has {', '.join(gone)}"] if gone else []))
+
+
 # ---------- places ----------
 
 def local_home(folder="."):
@@ -347,7 +372,7 @@ def cmd_show(home, data):
             cells = ["not on this machine" + (f" (git clone {repo['clone']} \"{s['path']}\")" if repo.get("clone") and s["path"] else "")]
         else:
             cells = [f"branch {git('branch', '--show-current', cwd=s['path']) or '(detached or no git)'}"]
-            cells += [f"dev-kit {s['kit'] or '(no version)'}" + (f", older than {kit_version()}" if older(s["kit"]) else ""), f"base {s['base'] or '?'}", f"baseline {s['baseline'] or '?'}"] if s["ready"] \
+            cells += [f"dev-kit {s['kit'] or '(no version)'}" + (f", older than {kit_version()}: {lacking(s['text'])}" if lacking(s["text"]) else ""), f"base {s['base'] or '?'}", f"baseline {s['baseline'] or '?'}"] if s["ready"] \
                 else ["not set up: run dk:init there"]
             cells.append({"none": "home not linked", "ok": "home ok"}.get(s["link"], f"home points to {s['link']}"))
             if board(s["text"]):
@@ -429,8 +454,8 @@ def cmd_check(home, data):
         elif s["there"]:
             if not s["ready"]:
                 notes.append(f"{name}: not set up: run dk:init there")
-            elif older(s["kit"]):
-                notes.append(f"{name}: set up by dev-kit {s['kit'] or '(no version)'}, older than {kit_version()}: dk:init home offers the update")
+            elif lacking(s["text"]):
+                notes.append(f"{name}: set up by dev-kit {s['kit'] or '(no version)'}, older than {kit_version()}, {lacking(s['text'])}: dk:init home offers the update")
             if s["link"] not in ("ok", "none"):
                 problems.append(f"{name}: home: in its .dev-kit/config.yml points to {s['link']}, not to {home}")
             elif s["link"] == "none" and s["ready"]:

@@ -160,7 +160,8 @@ class Read(Base):
 class Commands(Base):
     def test_show(self):
         out = self.run_script(self.home, "show")
-        self.assertIn(f"branch main  dev-kit 1.25.0, older than {home.kit_version()}  base dev  baseline green  home ok", out)
+        self.assertIn(f"branch main  dev-kit 1.25.0, older than {home.kit_version()}: lacks ", out)
+        self.assertIn("  base dev  baseline green  home ok", out)
         self.assertRegex(out, r"shell .*not set up")
         self.assertIn("board: azure o / p\n", out)
 
@@ -173,6 +174,16 @@ class Commands(Base):
             self.assertNotIn("older than", self.run_script(self.home, "show") + self.run_script(self.home, "check"))
         self.write(cfg, text.replace("1.25.0", ""))
         self.assertIn("dev-kit (no version), older than", self.run_script(self.home, "show"))
+
+    def test_an_old_version_alone_is_no_reason_to_update(self):
+        full = (SCRIPTS.parent / "templates/config.yml").read_text(encoding="utf-8").replace('kit_version: ""', 'kit_version: "1.25.0"')
+        self.assertEqual(home.lacking(full), "")
+        self.assertEqual(home.lacking(full.replace("worktree:", "# worktree:").replace('  team: ""', "")), "lacks worktree, standards.team")
+        self.assertEqual(home.lacking("kit_version: 1.25.0\n" + full[full.index("base_branch"):full.index("graph:")]), "lacks graph, standards")
+        self.assertEqual(home.lacking(full.replace("  graphify: false", "  graphify: false\n  crg: true")), "still has graph.crg")
+        self.write(self.charts / ".dev-kit/config.yml", full.replace('home: ""', f"home: {self.home.as_posix()}"))
+        self.assertNotIn("older than", self.run_script(self.home, "show") + self.run_script(self.home, "check"))
+        self.assertNotIn("Run /dk:init", self.run_script(self.charts, script="list_standards.py"))
 
     def test_a_repo_that_home_yml_does_not_have(self):
         self.assertNotIn("new:", self.run_script(self.home, "show"))

@@ -103,7 +103,7 @@ The reply has:
 
 ## 7. Set up and update the repos
 
-The home is ready for cards when every repo has its own `.dev-kit/`: without it a skill knows no test command, no known failures and no rules there. `home.py show` marks the others `not set up`, and those an older dev-kit set up `older than <version>`. Neither → part 8.
+The home is ready for cards when every repo has its own `.dev-kit/`: without it a skill knows no test command, no known failures and no rules there. `home.py show` marks the others `not set up`, and those of an older dev-kit that lack a setting `older than <version>`, with what they lack (an old version alone needs no update). Neither → part 8.
 
 Ask once, for all of them, with the two groups apart:
 - to set up, in the order you will take (first the repos others load from): each has its own questions, installs its packages and runs its tests and build once;

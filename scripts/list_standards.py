@@ -7,7 +7,7 @@ uncommitted ones), a file is kept only when its applies_to matches one of them; 
 before the files are known). In a git worktree the config and the
 standards of the main checkout are used, not the worktree's copy. Prints one line per file to read: path, id, topic, source; then the items to skip
 (standards.disable) and the ids in config that match no file, and a note when config.yml was written by an older dev-kit
-(its kit_version missing or lower than this kit's .claude-plugin/plugin.json). Always exits 0."""
+and lacks settings of this one. Always exits 0."""
 import os
 import pathlib
 import re
@@ -66,16 +66,15 @@ def config_value(text, key):
 
 
 def stale_config(text):
-    """A note when kit_version in config.yml is missing or older than this kit, else None."""
-    kit = dk_home.kit_version()
-    m = re.search(r"^kit_version:[ \t]*[\"']?([^\"'#\n]*?)[\"']?[ \t]*(?:#.*)?$", text, re.M)
-    wrote = m.group(1).strip() if m else ""
-    if not dk_home.older(wrote):
-        return None
+    """A note when dk:init would change this config.yml: no settings yet, or an older one that lacks some (an old version alone is no reason)."""
+    wrote = dk_home.setting(text, "kit_version")
     if not wrote and not re.search(r"^(base_branch|commands|standards):", text, re.M):  # dk:ticket wrote only ticket:
         return "note: .dev-kit/config.yml has no dk:init settings (commands, base branch, standards). Run /dk:init to add them."
+    why = dk_home.lacking(text)
+    if not why:
+        return None
     by = f"dev-kit {wrote}" if wrote else "an older dev-kit (no kit_version)"
-    return f"note: .dev-kit/config.yml was written by {by}; this is dev-kit {kit}. Run /dk:init to refresh it."
+    return f"note: .dev-kit/config.yml was written by {by}; for dev-kit {dk_home.kit_version()} it {why}. Run /dk:init to refresh it."
 
 
 def front(path):

@@ -104,7 +104,7 @@ The persona agents `dk:security-auditor` and `dk:test-engineer` (agent-skills) a
 Illustrative example (the schema is not final):
 
 ```yaml
-kit_version: 1.13.0   # set by dk:init; older or missing → controllers note "run /dk:init"
+kit_version: 1.13.0   # set by dk:init; when it is older and settings are missing → controllers note "run /dk:init"
 base_branch: main
 commands:
   check: make check   # one command that runs every check; controllers prefer it
