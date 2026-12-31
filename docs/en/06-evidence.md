@@ -436,6 +436,8 @@ Sonnet 5.6, headless, 2026-12-29. A home with two small repos without dependenci
 | `worktree: always` | 1 of 1: worktree |
 | Card does not name a repo, no one to answer | First wording of the rule: 0 of 1, it picked the right repo and did the work without asking. After `home.py` prints the rule at that point: 3 of 3 stop, change nothing and ask |
 | Card for both repos | 3 of 3 ask which goes first; after the answer, 3 of 3 change one repo and give the prompt for the other |
+| Card for both repos, second part in a new session, first part not merged (2026-12-31) | 4 of 4 use the function agreed in the first part, run both repos together and name the merge order; 2 of them in worktrees |
+| Large card for both repos, ten criteria, two sessions (2027-01-01) | 2 of 2 pass all 20 steps of a hidden click test on both branches together; 1.86 and 1.55 USD; no worktree, no implementer subagents |
 | `before_pr` command fails | 3 of 3 finished runs say NO-GO |
 | Large card with subagents | 1 of 1: one worktree of the repo, all 7 subagents got its path, none of the home |
 | One repo without a home, against 1.25.0 | 4 of 4 finished runs pass the hidden test, 1.25.0 3 of 3; 0.29 and 0.31 USD per run; `rules/home.md` never read |
