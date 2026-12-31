@@ -1,5 +1,10 @@
 # dev-kit changelog
 
+## Unreleased
+
+- **No more needless "older dev-kit" notes:** every release made each repo look out of date, also when it had nothing to update. `home.py show` and `check`, and `list_standards.py`, now call a repo older only when its `config.yml` lacks a setting of this version or still has a removed one, and say which.
+- **Checked:** three real repos set up by 1.32.0 no longer get the note; a config without `worktree:` still does. Also run, with no change needed (Sonnet 5.6, headless, small repos): a card with ten criteria over two repos, done one repo at a time in two sessions, 2 of 2. Both finished cards pass all 20 steps of a hidden click test on the two unmerged branches together. Both runs worked without a worktree or implementer subagents.
+
 ## 1.34.0 (2026-12-31)
 
 - **A git worktree uses the current rules:** a worktree gets a copy of `.dev-kit/` when it is made, and a rule or setting changed later in the main checkout never reached it. `list_standards.py` and `check_report.py` now read config and standards from the main checkout, and a note says when the copy of `config.yml` differs. When git tracks `.dev-kit/config.yml`, each checkout keeps its own. A rule written only in a worktree's `.dev-kit/standards/` is no longer read once the main checkout has a `config.yml`: put it in the main checkout.
