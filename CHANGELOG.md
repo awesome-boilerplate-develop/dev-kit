@@ -1,5 +1,12 @@
 # dev-kit changelog
 
+## Unreleased
+
+- **Commands run on the right runtime:** when this machine's default Node (or Python, .NET, …) is not the version the repo asks for, `dk:init` now writes the switch into each command of `config.yml`. Before, the version stood only in a comment, so a later session could run the tests on the wrong one. Run `dk:init` again in a repo to fix its commands.
+- **Your rules come before the first commit of a home:** `/dk:init home` asks for the rules for all repos (commit author, message form, AI lines, PRs), keeps them once in the home, and its own commits follow them.
+- **Rules every repo repeats:** once all repos are set up, `/dk:init home` offers to move them into the home. Also on request.
+- **Checked** (Sonnet 5.6, headless, two new small repos that need Node 20 on a machine with Node 24 as default, two whole runs of `/dk:init home`): in both, the test commands switch to Node 20 by themselves, both commits of the home have the name and email the user gave and no AI line, the commit rules were not asked again in a repo, and the two pull request rules found in both repos ended up once in the home.
+
 ## 1.36.0 (2027-01-02)
 
 - **The repos of a home may lie in `repos/`:** `home.py scan`, `show` and `check` look one folder further down, so `/dk:init home` finds them and a new repo there is noticed. Any folder name works (`apps/`). One line, `/repos/`, keeps them all out of the home's git.
