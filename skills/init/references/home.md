@@ -4,7 +4,7 @@ Read for `dk:init home` only. It writes the files of a home in the **current fol
 
 ## Contents
 
-1 Look · 2 Ask (and Get missing repos) · 3 Write · 4 Link · 5 Local git · 6 Check and reply · 7 Set up and update the repos · 8 Commit what part 7 changed
+1 Look · 2 Ask (and Move the repos, Get missing repos) · 3 Write · 4 Link · 5 Local git · 6 Check and reply · 7 Set up and update the repos · 8 Commit what part 7 changed
 
 Below, `home.py` means `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/home.py` (run it, do not read it). Questions follow "How to ask" in SKILL.md.
 
@@ -16,6 +16,7 @@ Below, `home.py` means `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/home.py` (run it, 
 home.yml                    the repos; its place marks the folder as a home
 AGENTS.md  CLAUDE.md        a CLI reads them only at the top
 .gitignore  .ignore
+repos/                      the repos, each with its own git and .dev-kit/
 .dev-kit/config.yml         dev-kit version, the board
 .dev-kit/init-report.md     what was found, asked and done
 .dev-kit/standards/         rules for all repos
@@ -25,19 +26,24 @@ AGENTS.md  CLAUDE.md        a CLI reads them only at the top
 
 A home made before 1.29 has `standards/`, `docs/` and `work/` at the top instead, and `home.yml` names them. It keeps working: leave it so, and move nothing unless the user asks. When they do: `git mv` into the places above, change `standards:` and `run:` in `home.yml` and the paths in `AGENTS.md`, and run `home.py check`.
 
+**Where the repos lie.** Best in `repos/`: the top then holds only the files of the home, one ignore line covers every repo, and a new repo cannot end up in the home's git. Repos directly in the home, or in another folder of it (`apps/`), work the same: recommend `repos/`, and accept a no.
+
 ## 1. Look (no questions)
 
 - `git status --porcelain` in the home, when it is a git repo: keep the output for part 8.
-- `home.py scan` lists the git repos directly below and their state. Do not search the rest of the machine; the user can name repos elsewhere.
+- `home.py scan` lists the git repos in this folder and one folder further down (`repos/web`), their state, and where a new repo goes. Do not search the rest of the machine; the user can name repos elsewhere.
 - `home.yml: belongs to another tool` → stop and say so. No repos below and none in `home.yml` → question 1 asks for them; no one to answer → stop, write nothing.
 - `git: this folder is a repo` with code of its own (a build file, a `src/`): the folder may be an ordinary repo. Say so in question 1 and make "a folder above or beside it" a choice.
 - For each repo read the README and the start scripts, no more: what it is, its port, and what it loads from another repo (module federation remotes, proxy settings, an API address, a compose file).
 - **A repo may be missing:** the scan prints `missing:` for one that `home.yml` names, and a README, start script or import may point to one that is not here (a remote, a proxied service, a sibling folder). Note the name and the file with its line; never guess its link.
-- **A `home.yml` is already here:** keep it as it is. Ask only about repos the scan calls `not in home.yml` or `missing:` and about what `home.py check` reports; add to the file, and create only the files that are missing. Nothing new and check is `OK` → no questions about the home; with `git: none` do part 5 and the reply. Then go to part 7: a repo may still be `not set up`, or set up by an older dev-kit. None is → say that nothing is missing and stop.
+- **A `home.yml` is already here:** keep it as it is. Ask only about repos the scan calls `not in home.yml` or `missing:` and about what `home.py check` reports; add to the file, and create only the files that are missing. Nothing new and check is `OK` → no questions about the home; repos directly in it → one line in the reply says that `repos/` is the better place and that they can ask you to move them (`Move the repos`), nothing more; with `git: none` do part 5 and the reply. Then go to part 7: a repo may still be `not set up`, or set up by an older dev-kit. None is → say that nothing is missing and stop.
 
 ## 2. Ask (one per message)
 
-1. **Which repos** belong to the home. `A`: all the scan found. Always add that a repo not listed can be given as a **git link**, cloned into this folder, or as a path when it is on this machine already; best is inside this folder, since elsewhere the CLI needs permission. Never move a repo.
+1. **Which repos** belong to the home, and where they lie. Always add that a repo not listed can be given as a **git link**, cloned to the place the scan names, or as a path when it is on this machine already; best is inside this folder, since elsewhere the CLI needs permission.
+   - Some lie directly in this folder, and there is no `home.yml` yet → `A` (Recommended): all the scan found, and those moved into `repos/`. `B`: all, left where they are. Say why `repos/` is better, and what a move breaks: an editor, terminal or dev server open on the old path, and scripts that reach a file of this folder by `../`. Run `move_repos.py` without `--go` first (Move the repos) and name a repo it refuses. Work not committed moves along.
+   - Else → `A`: all the scan found, where they are.
+   - Move a repo only on this answer or when the user asks for it; with no one to answer, leave all where they are.
    - None found: ask for the links or paths, one per line; there is no `A` to recommend.
    - The code points to one that is not here: name it, with the evidence, and ask for its link or path; going on without it is a choice.
    - `missing:` with a link: show each link and where it goes. `A`: clone them. This is the first question, before any other. `missing:` without a link: ask for it.
@@ -49,10 +55,18 @@ A home made before 1.29 has `standards/`, `docs/` and `work/` at the top instead
    - The scan prints `board:` for a repo → `A`: this board for the home, and its `ticket:` section taken out of the repos of this home that name the same one. A repo with another board keeps its own, which wins there; name it.
    - No repo has one → as step 7 of SKILL.md: `A` no, or later; `B` yes. On yes follow `${CLAUDE_PLUGIN_ROOT}/skills/ticket/references/connect.md`; its Azure DevOps address may come from any repo of the home.
 
+### Move the repos
+
+After answer `A` with the move, before anything else is written; in a finished home, when the user asks.
+1. `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/move_repos.py repos <repo> [<repo> ...]`, run in the home (run it, do not read it), shows what would move. With `--go` it moves them, keeps their git worktrees working and compares `git status` with before. Never move a repo by another command.
+2. `refused:` → nothing moved: run it again without that repo, and name it with the reason. `CHECK:` or `failed:` → stop and show the user the line.
+3. In a finished home, now change the old paths: `path:` in `home.yml`, `.gitignore` and `.ignore` (part 5), `run-<name>.md`, and what else `grep -rn` of the old folder names finds in `AGENTS.md` and `.dev-kit/docs/`; not `tickets/`, `specs/` or what `init-report.md` says about the past. `home:` in the repos stays right. Then `home.py check`, and a section in `init-report.md`. The changes are the user's to commit.
+4. The reply names the old and the new path of each repo, and says to open editors and terminals on the new one.
+
 ### Get missing repos
 
-Right after answer 1, before question 2, which needs their code. Clone only a link the user typed, or one of `home.yml` they agreed to; with no one to answer, clone nothing.
-- `GIT_TERMINAL_PROMPT=0 GIT_SSH_COMMAND="ssh -o BatchMode=yes" git clone -- '<link>' '<folder>'`, one repo at a time, with a long time limit or in the background. The folder is `./<repo name>`, or the `path` in `home.yml`. Something is there already → leave it and ask.
+Right after answer 1 and the move, before question 2, which needs their code. Clone only a link the user typed, or one of `home.yml` they agreed to; with no one to answer, clone nothing.
+- `GIT_TERMINAL_PROMPT=0 GIT_SSH_COMMAND="ssh -o BatchMode=yes" git clone -- '<link>' '<folder>'`, one repo at a time, with a long time limit or in the background. The folder is the `path` in `home.yml`, else `<repo name>` in the folder of the scan's line `new repos go in:` (`./repos/` in an empty home). Something is there already → leave it and ask.
 - It uses the sign-in this machine has. Never ask for a password or token. It fails → quote the error, give the command without the two settings in front for the user to run, and go on with the other repos. A repo that did not come goes into `home.yml` only when the user wants it there, and the reply lists it as missing.
 - A link with a sign-in in it (`https://user:token@…`): write it nowhere in the home, take the address `home.py scan` prints after the clone, and tell the user that git keeps the token in that repo's `.git/config`.
 - Then run `home.py scan` again and look at the new repos as in part 1. A repo that `home.yml` described already is done once it is cloned: ask nothing about its entry and do not change it; name a gap you noticed in the reply.
@@ -76,8 +90,8 @@ The board moved to the home (answer 6): only after the home's `.dev-kit/config.y
 
 The home gets a git repo on this machine, so that changes to its files can be seen and undone. No question; the reply says it. The ignore lines come **before** `git init` and `git add`: a repo below that is not ignored would be added as a broken submodule.
 
-1. `.gitignore`: one line `/<folder>/` for each repo of `home.yml` inside this folder, then `.env`, `.claude/settings.local.json`, `.DS_Store`. The file is there → add only the lines that are missing, at its end. The home's own `.dev-kit/` belongs in this git: do not ignore it, and delete a `.dev-kit/.gitignore` that holds only `*`. The folder is a git repo with a remote → also `/.dev-kit/tickets/`, because tickets may hold customer data.
-2. `.ignore`, with one line `!/<folder>/` for each of those repos. Search tools such as ripgrep skip what `.gitignore` names, so without this file a search from the home finds nothing in the repos. Their own `.gitignore` still counts. The file is there → add only missing lines.
+1. `.gitignore`: `/repos/` when the repos lie there and it holds nothing else (another folder of repos: the same with its name); one line `/<folder>/` for each other repo of `home.yml` inside this folder; then `.env`, `.claude/settings.local.json`, `.DS_Store`. The file is there → add only the lines that are missing, at its end. The home's own `.dev-kit/` belongs in this git: do not ignore it, and delete a `.dev-kit/.gitignore` that holds only `*`. The folder is a git repo with a remote → also `/.dev-kit/tickets/`, because tickets may hold customer data.
+2. `.ignore`, with the same folders as `!/repos/` or `!/<folder>/`. Search tools such as ripgrep skip what `.gitignore` names, so without this file a search from the home finds nothing in the repos. Their own `.gitignore` still counts. The file is there → add only missing lines.
 3. By the `git:` line of the scan:
    - `none` → write `.dev-kit/init-report.md` (part 6) first, then `git init -b main`, and `home.py scan` again: every repo inside must say `git ignores it`. Not so → fix `.gitignore` before going on. Then `git add --` with the files this run wrote, each by name (never `-A` or `.`; `.dev-kit` as a whole), and one commit, `Set up the home with dk:init`. A finished home that had no git: add the files listed as written in its init report and those `home.yml` names.
    - `this folder is a repo` without a commit (`git rev-parse HEAD` fails) and with nothing staged → as `none`, without the `git init`.

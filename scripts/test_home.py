@@ -386,7 +386,31 @@ class Scan(Base):
     def test_no_repos_and_another_tool(self):
         self.write(self.tmp / "plain/home.yml", "- hosts: all\n")
         self.assertEqual(self.run_script(self.tmp / "plain", "scan"),
-                         f"folder: {self.tmp / 'plain'}\ngit: none\nhome.yml: belongs to another tool\nno git repos directly below\n")
+                         f"folder: {self.tmp / 'plain'}\ngit: none\nhome.yml: belongs to another tool\nno git repos below\nnew repos go in: ./repos/\n")
+
+    def test_repos_in_a_folder(self):
+        top = self.tmp / "h"
+        for name in ("repos/web", "repos/api", "repos/web/vendor/lib", ".cache/x", "deep/er/y"):
+            (top / name).mkdir(parents=True)
+            git(top / name, "init", "-q", "-b", "main")
+            git(top / name, "commit", "-q", "--allow-empty", "-m", "init")
+        git(top, "init", "-q", "-b", "main")
+        out = self.run_script(top, "scan")
+        self.assertRegex(out, r"(?m)^repo: repos/web  not in home.yml .*not ignored: /repos/$")
+        self.assertEqual(out.count("repo: "), 2)  # not inside a repo, not in a hidden folder, not two folders down
+        self.assertIn("new repos go in: ./repos/\n", out)
+        self.write(top / "home.yml", "version: 1\nrepos:\n  web:\n    path: ./repos/web\n")
+        self.assertIn("new: repos/api  not in home.yml", self.run_script(top, "show"))
+        self.assertIn("note: repos/api: a git repo here that is not in home.yml", self.run_script(top, "check"))
+        self.write(top / "repos/notes.txt", "x")
+        self.assertIn("not ignored: /repos/web/\n", self.run_script(top, "scan"))
+        self.write(top / ".gitignore", "/repos/\n")
+        self.assertIn("git ignores it", self.run_script(top, "scan"))
+
+    def test_where_a_new_repo_goes(self):
+        self.assertIn("new repos go in: ./\n", self.run_script(self.home, "scan"))
+        self.write(self.tmp / "cloned/home.yml", "version: 1\nrepos:\n  a:\n    path: ./apps/a\n  b:\n    path: ../b\n")
+        self.assertIn("new repos go in: ./apps/\n", self.run_script(self.tmp / "cloned", "scan"))
 
 
 if __name__ == "__main__":

@@ -1,10 +1,12 @@
 """The home of several repos: one folder with a home.yml that names the repos and what they share (standards, how they run together).
 Usage: python3 home.py show | repo [<name>] | check | scan
   show          the home and one line per repo, with the state of its own .dev-kit/ (read now, never copied into home.yml),
-                and `new:` for a git repo directly below that home.yml does not have
+                and `new:` for a git repo below it that home.yml does not have
   repo [<name>] one repo with absolute paths; without a name, the repo of the current directory, also from a git worktree
   check         problems in home.yml and in the links between the home and its repos
-  scan          the git repos directly below this folder, also before it has a home.yml, and those of home.yml not on this machine
+  scan          the git repos below this folder, also before it has a home.yml, those of home.yml not on this machine, and the folder
+                where a new repo goes
+"Below" is directly in the folder or one folder further down (repos/web), never inside a repo.
 The home is the nearest folder with a home.yml, from here up to the first git root; else the one `home:` in .dev-kit/config.yml
 names (in a worktree, also that of the main checkout). A home.yml without top-level `version:` and `repos:` belongs to another tool.
 Without a home every command prints "no home" and exits 0. Exits 1 on a home.yml that cannot be read or problems found, 2 on
@@ -351,14 +353,46 @@ def state(home, repo):
             "link": "none" if not linked else "ok" if place(path, linked) == home else linked}
 
 
+def folders(path):
+    try:
+        return sorted(d for d in path.iterdir() if d.is_dir())
+    except OSError:
+        return []
+
+
+def below(top):
+    """The git repos (and worktrees) directly in this folder or in a folder of it, such as repos/; never those inside a repo."""
+    found = []
+    for d in folders(top):
+        if (d / ".git").exists():
+            found.append(d)
+        elif not d.name.startswith(".") and d.name != "node_modules" and not d.is_symlink():
+            found += [x for x in folders(d) if (x / ".git").exists()]
+    return found
+
+
+def grouped(top, repo):
+    """The folder that holds this repo and nothing but repos (repos/), else the repo: what an ignore line can name."""
+    parent = repo.parent
+    only = parent != top and all((x / ".git").exists() or x.name == ".DS_Store" for x in parent.iterdir())
+    return parent if only else repo
+
+
+def place_for_new(top, paths):
+    """Where the next repo goes: the folder that has most repos of this home, else repos/."""
+    inside = [p.parent for p in paths if p.parent == top or p.parent.parent == top]
+    best = max(dict.fromkeys(inside), key=inside.count, default=top / "repos")
+    return "./" if best == top else f"./{best.name}/"
+
+
 def not_listed(home, data):
-    """Names of the git repos directly below the home that home.yml does not have; worktrees do not count."""
+    """Paths, from the home, of the git repos below it that home.yml does not have; worktrees do not count."""
     known, new = {place(home, r["path"]) for r in data["repos"].values() if r.get("path")}, []
-    for d in sorted(home.iterdir()):
-        if d.is_dir() and (d / ".git").exists() and d.resolve() not in known:
+    for d in below(home):
+        if d.resolve() not in known:
             path, main_checkout = checkouts(d)
             if path == main_checkout == d.resolve():
-                new.append(d.name)
+                new.append(d.relative_to(home).as_posix())
     return new
 
 
@@ -481,28 +515,27 @@ def cmd_scan(here):
         print(f"home.yml: {len(known)} repo(s)")
     else:
         print("home.yml: " + ("belongs to another tool" if file.exists() else "none"))
-    found = 0
-    for d in sorted(here.iterdir()):
-        if not d.is_dir() or not (d / ".git").exists():
-            continue
+    found = []
+    for d in below(here):
+        name = d.relative_to(here).as_posix()
         path, main_checkout = checkouts(d)
         if path != d.resolve():
-            print(f"skipped: {d.name}  its .git cannot be read")
+            print(f"skipped: {name}  its .git cannot be read")
             continue
         if path != main_checkout:
-            print(f"skipped: {d.name}  worktree of {main_checkout}")
+            print(f"skipped: {name}  worktree of {main_checkout}")
             continue
-        found += 1
+        found.append(d)
         s = state(here, {"path": str(path)})
-        cells = [f"repo: {d.name}", f"in home.yml as {known[path]}" if path in known else "not in home.yml",
+        cells = [f"repo: {name}", f"in home.yml as {known[path]}" if path in known else "not in home.yml",
                  f"dev-kit {s['kit'] or '(no version)'}" if s["ready"] else "not set up",
                  {"none": "home not linked", "ok": "home ok"}.get(s["link"], f"home points to {s['link']}")]
         if board(s["text"]):
             cells.append(f"board: {board(s['text'])}")
         if top:
-            tracked = git("ls-files", "-s", "--", d.name, cwd=here)
-            cells.append("submodule" if tracked.startswith("160000") else "git ignores it" if git("check-ignore", d.name, cwd=here)
-                         else f"not ignored: /{d.relative_to(top).as_posix()}/")
+            tracked = git("ls-files", "-s", "--", name, cwd=here)
+            cells.append("submodule" if tracked.startswith("160000") else "git ignores it" if git("check-ignore", name, cwd=here)
+                         else f"not ignored: /{grouped(here, d).relative_to(top).as_posix()}/")
         url = re.sub(r"^(\w+://)[^/@]*:[^/@]*@|^(https?://)[^/@]*@", lambda m: m.group(1) or m.group(2), git("remote", "get-url", "origin", cwd=path))
         print("  ".join(cells + ([f"clone: {url}"] if url else [])))
     for path, name in known.items():
@@ -510,7 +543,8 @@ def cmd_scan(here):
             url = repos[name].get("clone")
             print(f"missing: {name}  {path}  " + (f"clone: {url}" if url else "no clone: in home.yml"))
     if not found:
-        print("no git repos directly below")
+        print("no git repos below")
+    print(f"new repos go in: {place_for_new(here, found + [p for p in known if p not in [f.resolve() for f in found]])}")
     return 0
 
 
