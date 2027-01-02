@@ -1,6 +1,6 @@
 # dev-kit changelog
 
-## Unreleased
+## 1.36.0 (2027-01-02)
 
 - **The repos of a home may lie in `repos/`:** `home.py scan`, `show` and `check` look one folder further down, so `/dk:init home` finds them and a new repo there is noticed. Any folder name works (`apps/`). One line, `/repos/`, keeps them all out of the home's git.
 - **`repos/` is the recommended place:** in an empty home, repos are cloned there. When the repos lie directly in the folder, the first `/dk:init home` recommends moving them; nothing moves without a yes. A home that is set up already gets one line that says so, and moves them when you ask. Repos that stay where they are work as before.
