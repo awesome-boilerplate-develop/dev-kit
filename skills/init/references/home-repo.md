@@ -7,7 +7,7 @@ Below, `<home>` is the home's folder and `home.py` means `python3 ${CLAUDE_PLUGI
 ## With the question of step 3
 
 1. `home:` in the repo's `.dev-kit/config.yml` is the home's path, absolute or with `~`.
-2. The repo is not in `home.yml` → in a question of its own, right after step 3, propose its entry: `path`, `clone`, `owns:` (areas of work separated by commas, at most about 100 characters, unlike every other repo's) and, when the code shows it, `run_with:`. `A`: add it. On yes, first add `/<folder>/` to `<home>/.gitignore` when the repo lies inside a home that is a git repo and `home.py scan`, run in the home, calls it `not ignored`, and `!/<folder>/` to `<home>/.ignore`, so that a search from the home still looks inside; then add the entry to `home.yml`. Change no other line in these files.
+2. The repo is not in `home.yml` → in a question of its own, right after step 3, propose its entry: `path`, `clone`, `owns:` (areas of work separated by commas, at most about 100 characters, unlike every other repo's) and, when the code shows it, `run_with:`. `A`: add it. On yes, first, when the repo lies inside a home that is a git repo and `home.py scan`, run in the home, calls it `not ignored: <line>`, add that line to `<home>/.gitignore` and the same with `!` in front to `<home>/.ignore`, so that a search from the home still looks inside; then add the entry to `home.yml`. Change no other line in these files.
 
 ## In place of step 7
 
@@ -26,7 +26,7 @@ The board is the home's; `home.py show` prints it. Never write `ticket:` into th
 
    | Date | Repo | dev-kit | Baseline | Report |
    |---|---|---|---|---|
-   | 2026-01-31 | web | 1.28.0 | green | `web/.dev-kit/init-report.md` |
+   | 2026-01-31 | web | 1.28.0 | green | `repos/web/.dev-kit/init-report.md` |
    ```
 
 2. Run `home.py check`. Fix a `problem:` about this repo; name the others in the reply.

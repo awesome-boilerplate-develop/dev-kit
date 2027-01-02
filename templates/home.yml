@@ -4,11 +4,11 @@ version: 1
 standards: .dev-kit/standards/ # rules shared by all repos (templates/standard.md); a repo's own rule with the same id wins
 repos:
   # web:
-  #   path: ./web              # from this folder, absolute, or ~
+  #   path: ./repos/web        # from this folder, absolute, or ~
   #   clone: git@example.com:org/web.git
   #   owns: "login, menu"      # which work belongs to this repo
   # charts:
-  #   path: ./charts
+  #   path: ./repos/charts
   #   owns: "the charts"
   #   run_with: [web]          # repos of this file it needs on screen, in the order to start them
   #   run: .dev-kit/docs/run-charts.md  # how to run them together

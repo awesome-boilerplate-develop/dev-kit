@@ -1,5 +1,12 @@
 # dev-kit changelog
 
+## Unreleased
+
+- **The repos of a home may lie in `repos/`:** `home.py scan`, `show` and `check` look one folder further down, so `/dk:init home` finds them and a new repo there is noticed. Any folder name works (`apps/`). One line, `/repos/`, keeps them all out of the home's git.
+- **`repos/` is the recommended place:** in an empty home, repos are cloned there. When the repos lie directly in the folder, the first `/dk:init home` recommends moving them; nothing moves without a yes. A home that is set up already gets one line that says so, and moves them when you ask. Repos that stay where they are work as before.
+- **`move_repos.py`:** moves repos with their uncommitted work, keeps their git worktrees working, compares `git status` with before, and refuses all when one repo cannot move.
+- **Checked** (Sonnet 5.6, headless, small repos, seven runs): repos at the top moved after a yes, with an uncommitted edit and two git worktrees intact, 2 of 2; after a no they stayed, 1 of 1; repos in `repos/` were found, 2 of 2; an empty home cloned into `repos/`, 1 of 1; a finished home moved them when asked and passed `home.py check`, 1 of 1. A card for a repo added later to `repos/` changed nothing and offered `dk:init` first, 1 of 1. Not tried by hand on Windows; its CI runs the tests of the move.
+
 ## 1.35.0 (2027-01-01)
 
 - **No more needless "older dev-kit" notes:** every release made each repo look out of date, also when it had nothing to update. `home.py show` and `check`, and `list_standards.py`, now call a repo older only when its `config.yml` lacks a setting of this version or still has a removed one, and say which.
