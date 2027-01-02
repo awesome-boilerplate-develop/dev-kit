@@ -1,6 +1,6 @@
 # dev-kit changelog
 
-## Unreleased
+## 1.37.0 (2027-01-02)
 
 - **Commands run on the right runtime:** when this machine's default Node (or Python, .NET, …) is not the version the repo asks for, `dk:init` now writes the switch into each command of `config.yml`. Before, the version stood only in a comment, so a later session could run the tests on the wrong one. Run `dk:init` again in a repo to fix its commands.
 - **Your rules come before the first commit of a home:** `/dk:init home` asks for the rules for all repos (commit author, message form, AI lines, PRs), keeps them once in the home, and its own commits follow them.
