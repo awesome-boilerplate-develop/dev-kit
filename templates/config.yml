@@ -3,7 +3,8 @@ kit_version: ""   # dev-kit version that wrote this file; dk:init sets it on eve
 base_branch: main
 home: ""         # folder with the home.yml of several repos (absolute or ~), or "" for a repo on its own
 worktree: auto   # auto: small work on a branch in this checkout, large work in a git worktree | always: a worktree for each card
-commands:
+commands:    # each works as it stands in a new shell: a runtime other than the machine's default is switched to in the command itself;
+             # put the same switch before installs, single tests and dev servers
   check: ""   # one command that runs everything below that exists, e.g. "make check"
   test: ""
   lint: ""

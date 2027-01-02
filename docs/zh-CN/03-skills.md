@@ -34,7 +34,7 @@
 **步骤与问题，按顺序**（完整运行最多问六个问题：命令、索引、大型测试套件、红色 baseline、standards 读回、是否使用看板；最后一题答“是”会再多最多三个问题）：
 1. **Graph 工具：** 用 `scripts/graph.py check` 检查。*仅当缺少 Graphify 时提问：* 是否安装？如果你拒绝，就以 "G1 off" 继续。它从不运行 Graphify 自己的 `install` 或 `hook` 命令（它们会注册 skill、hook 和指令文件）。
 2. **探查，不提问：** 命令、基础分支、技术栈、linter 已经强制执行的内容、`.dev-kit/` 下已被跟踪的文件、项目自己的 `GLOSSARY.md`、`docs/adr/`、`CONSTRAINTS.md`。
-3. *提问：* **命令和基础分支**（确认或更正）。基础分支不仅看 `origin/HEAD`，还会与最近的 pull request 合并到的分支对照；两者不一致时，附上日期和提交数作为选项来问。然后创建 `.dev-kit/`（带一个内容为 `*` 的 `.gitignore`）并写入 `config.yml`。
+3. *提问：* **命令和基础分支**（确认或更正）。基础分支不仅看 `origin/HEAD`，还会与最近的 pull request 合并到的分支对照；两者不一致时，附上日期和提交数作为选项来问。然后创建 `.dev-kit/`（带一个内容为 `*` 的 `.gitignore`）并写入 `config.yml`。如果本机默认的运行时不是仓库要求的版本，切换版本的部分会写进每条命令，这样在任何会话中都能正确运行。
 4. *提问：* **graph 索引**（默认是；预计大小约为每个被索引的源文件 0.16 MB 和 0.6 MB）。仍出现在 `git status` 中的索引目录会加入仓库的 exclude 文件（`git rev-parse --git-path info/exclude`，所有 worktree 共用）；`.dev-kit/` 从不加入其中。
 5. **Baseline：** 测试文件达到 500 个或以上时，先询问是现在运行测试（Recommended）还是**稍后测量**（baseline 为 `not-measured`；方便时运行 `dk:init baseline`）。否则运行一次测试和构建，输出保存到 `.dev-kit/baseline-test.log` 和 `.dev-kit/baseline-build.log`。*仅当为红色时提问：* **接受为已知 baseline**（Recommended）还是**停止**（先修复），写入 `.dev-kit/baseline.md`；此后只有该列表**之外**的测试失败才算失败（规则 B1）。如果测试**无法运行**（包还原、认证、缺少某个服务），它会先用仓库指定的运行时版本重试一次，然后询问是**现在修复**（Recommended：它会说明你需要做什么，之后重新运行 baseline）、以 `not-measured` 标记的 baseline 继续，还是停止。测试无法运行时，`dk:story-runner` 就无法测试先行。无人回答时它会继续；环境正常后重新运行 `dk:init baseline`。
 6. **Standards：** 探查、起草、一个关于你自己的规则的问题、一次清单形式的读回（见下）。规格：[`skills/init/references/standards.md`](../../skills/init/references/standards.md)。
